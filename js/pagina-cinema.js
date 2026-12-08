@@ -8,14 +8,16 @@ const $ = id => document.getElementById(id);
 const cartoes = new Map(); // id do filme -> elemento
 
 function ficha(f) {
-  const partes = [f.ano, f.duracao ? `${Math.floor(f.duracao / 60)}h${String(f.duracao % 60).padStart(2, "0")}` : null, (f.generos || []).slice(0, 2).join(", ")].filter(Boolean);
+  const dur = f.duracaoTexto || (f.duracao ? `${Math.floor(f.duracao / 60)}h${String(f.duracao % 60).padStart(2, "0")}` : null);
+  const partes = [f.ano, dur, (f.generos || []).slice(0, 2).join(", "), f.notaImdb ? `IMDb ${f.notaImdb}` : null].filter(Boolean);
   return partes.join(" · ");
 }
+const quando = ms => new Date(ms).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
 
 function desenharFilmes(opcoes) {
   const box = $("filmes");
   const ordem = ordenar(opcoes);
-  if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">A seleção de filmes sai em breve. Fique de olho no Discord.</p>`; cartoes.clear(); return; }
+  if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">Nenhum filme na disputa agora. A próxima seleção sai em breve: fique de olho no Discord.</p>`; cartoes.clear(); return; }
   if (!cartoes.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
   const ids = new Set(ordem.map(f => f.id));
@@ -90,6 +92,38 @@ function desenharUltimos(destacar) {
     </span>`).join("");
 }
 
+/* próximas sessões: os vencedores na ordem */
+let assinaturaFila = "", filaAnterior = null;
+function desenharFila(fila = []) {
+  $("secFila").hidden = !fila.length;
+  const a = JSON.stringify(fila.map(f => [f.id, f.capa]));
+  if (a === assinaturaFila) return;
+  assinaturaFila = a;
+  $("fila").innerHTML = fila.map((f, i) => `
+    <li><a ${f.imdbUrl ? `href="${esc(f.imdbUrl)}" target="_blank" rel="noopener"` : ""}>
+      <span class="lista-pos">${i + 1}</span>
+      ${capaHTML(f.capa, f.nome)}
+      <span class="lista-nome">${esc(f.nome)}</span>
+      <span class="lista-direita"><span class="pilula pilula--destaque">Venceu a rodada ${f.rodada}</span></span>
+    </a></li>`).join("");
+}
+/* filme novo na fila: aviso de vencedor no topo */
+function avisarVencedor(fila = []) {
+  const ids = fila.map(f => f.id);
+  if (filaAnterior) {
+    const novo = fila.find(f => !filaAnterior.includes(f.id));
+    if (novo) {
+      const box = $("avisoVencedor");
+      box.innerHTML = `<span class="vencedor-icone">🏆</span><div><b>${esc(novo.nome)}</b> venceu a rodada ${novo.rodada}!<span>Entrou na fila de sessões do Discord. Nova rodada começando.</span></div>`;
+      box.hidden = false;
+      box.classList.remove("vencedor--novo"); void box.offsetWidth; box.classList.add("vencedor--novo");
+      clearTimeout(avisarVencedor.t);
+      avisarVencedor.t = setTimeout(() => { box.hidden = true; }, 20000);
+    }
+  }
+  filaAnterior = ids;
+}
+
 let assinaturaAssistidos = "";
 function desenharAssistidos(lista = []) {
   $("secAssistidos").hidden = !lista.length;
@@ -100,7 +134,7 @@ function desenharAssistidos(lista = []) {
     <div class="capa-jogo">
       ${capaHTML(f.capa, f.nome)}
       <strong>${esc(f.nome)}</strong>
-      <span>${f.assistidoEm ? "assistido em " + new Date(f.assistidoEm + "T12:00").toLocaleDateString("pt-BR") : esc(String(f.ano || ""))}</span>
+      <span>${f.assistidoEm ? "sessão em " + quando(f.assistidoEm) : esc(String(f.ano || ""))}</span>
     </div>`).join("");
 }
 
@@ -111,6 +145,9 @@ conectar({
     recentes = (s.ultimos || []).slice();
     desenharUltimos();
     desenharAssistidos(s.assistidos);
+    desenharFila(s.fila);
+    avisarVencedor(s.fila);
+    if (s.rodada) $("rodada").textContent = s.rodada;
   },
   aoVoto: v => {
     if (v.lista !== "cinema") return;

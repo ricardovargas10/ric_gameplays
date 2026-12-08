@@ -26,9 +26,18 @@
     </div>
   </section>
 
+  <div class="container"><div class="vencedor-aviso" id="avisoVencedor" hidden></div></div>
+
+  <section class="secao" id="secFila" hidden style="padding-top: 0">
+    <div class="container">
+      <div class="secao-topo"><h2>Próximas sessões</h2><p class="sub">os vencedores, na ordem em que ganharam</p></div>
+      <div class="cartao lista-cartao"><ul class="lista-jogos" id="fila"></ul></div>
+    </div>
+  </section>
+
   <section class="secao secao--cinza">
     <div class="container">
-      <div class="secao-topo"><h2>Na votação</h2><p class="sub" id="subVotacao">cada filme precisa de <span class="meta-votos">20</span> votos</p></div>
+      <div class="secao-topo"><h2>Na disputa</h2><p class="sub" id="subVotacao">rodada <span id="rodada">1</span> · o primeiro a bater <span class="meta-votos">20</span> votos vence e os outros zeram</p></div>
       <div class="grade filmes" style="--colunas: 3" id="filmes"><p style="color: var(--muted)">Carregando os filmes…</p></div>
       <div class="ultimos" id="ultimosBox" hidden>
         <span class="ultimos-rotulo">Últimos votos:</span>
@@ -43,7 +52,7 @@
       <div class="grade" style="--colunas: 3">
         <div class="cartao passo"><p class="passo-n">1</p><p class="passo-titulo">Acumule RicPoints</p><p class="passo-texto">Os pontos sobem sozinhos enquanto você assiste à live na Twitch.</p></div>
         <div class="cartao passo"><p class="passo-n">2</p><p class="passo-titulo">Resgate o filme</p><p class="passo-texto">No chat, resgate "Filme: nome do filme" por <span class="custo-voto">100</span> RicPoints.</p></div>
-        <div class="cartao passo"><p class="passo-n">3</p><p class="passo-titulo">Sessão no Discord</p><p class="passo-texto">O filme que bater a meta primeiro é o próximo do cinema da comunidade no Discord.</p></div>
+        <div class="cartao passo"><p class="passo-n">3</p><p class="passo-titulo">Vence quem chegar primeiro</p><p class="passo-texto">O primeiro filme a bater a meta ganha a rodada e entra na fila de sessões do Discord. Os outros zeram e a disputa recomeça.</p></div>
       </div>
     </div>
   </section>
