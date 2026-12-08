@@ -97,6 +97,7 @@ import { Roleta } from "/js/roleta.js";
 const $ = id => document.getElementById(id);
 // no PC (o que vai para a live) não tem "voltar"; no site tem
 if (LOCAL) $("voltar").remove();
+else $("voltar").href = { cinema: "/cinema", frequentes: "/jogos#frequentes" }[LISTA] || "/series";
 
 // em janela menor que 1920x1080, o telão encolhe inteiro para caber
 function caber() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $("tela").style.transform = k < 1 ? `scale(${k})` : ""; }
