@@ -103,6 +103,7 @@ function caber() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $(
 addEventListener("resize", caber); caber();
 
 const FREQUENTES = LISTA === "frequentes";
+if (LISTA === "cinema") $("titulo").textContent = "Qual filme a gente assiste?";
 if (FREQUENTES) {
   $("titulo").textContent = "Os jogos de sempre";
   $("selo").innerHTML = "<i></i>Sempre no canal";
@@ -184,7 +185,7 @@ conectar({
     feed();
   },
   aoVoto: v => {
-    if (FREQUENTES || (v.lista || "principal") !== "principal") return;
+    if (FREQUENTES || (v.lista || "principal") !== LISTA) return; // só os votos da votação que está na tela
     linhas.get(v.jogoId)?.roleta.votar(v.quem, v.votos);
     recentes = [{ quem: v.quem, jogoId: v.jogoId, jogo: v.jogo, n: v.n, t: v.t }, ...recentes.filter(u => u.t !== v.t)].slice(0, 30);
     feed(v);

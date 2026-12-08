@@ -7,7 +7,8 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import { criarIgdb } from "./lib/igdb.js";
 import { ler, gravar, gravarAgora, gravarPendentes } from "./lib/store.js";
-import { buscarJogos } from "./lib/notion.js";
+import { buscarJogos, buscarFilmes } from "./lib/notion.js";
+import { infoFilme, idImdb } from "./lib/filmes.js";
 import { acharAppId, detalhes, limparCache, normalizar } from "./lib/steam.js";
 import { criarTwitch, PREFIXO, PREFIXO_ENTRE, tituloRecompensa } from "./lib/twitch.js";
 import { criarPublicador } from "./lib/publico.js";
@@ -20,6 +21,7 @@ const PUBLICO = path.join(import.meta.dirname, "public");
 // o admin fica fora de public/: só este servidor (no PC do Ric) entrega a página; a Vercel nem tem o arquivo
 const ADMIN_HTML = path.join(import.meta.dirname, "privado", "admin.html");
 const DATABASE_PADRAO = "40218ed4dd2a801d9f3df813afb0342f"; // Ideias de jogos
+const FILMES_PADRAO = "43018ed4dd2a81bcbbd5cf04e8780d1c"; // Votação de Cinema > Filmes
 
 /* ---------- dados ---------- */
 let conta = ler("conta.json", { notion: { databaseId: DATABASE_PADRAO }, steamManual: {} });
@@ -38,13 +40,17 @@ let votacao = ler("votos.json", { votos: {}, ultimos: [], vistos: [] });
 votacao.vistos = votacao.vistos || [];
 votacao.votosEntre = votacao.votosEntre || {};
 votacao.ultimosEntre = votacao.ultimosEntre || [];
+votacao.votosCinema = votacao.votosCinema || {};
+votacao.ultimosCinema = votacao.ultimosCinema || [];
 
 // Duas votações: Séries (jogos longos, "É opção?" no Notion) e Jogos (rápidos, entre lives, "Jogo curto?")
 // prefixosAntigos: nomes que as recompensas já tiveram, para ainda reconhecer resgates feitos com eles
 const LISTAS = {
   // cada lista tem uma meta só em votos, igual para todos os jogos dela (ajustável no admin)
-  principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Voto: "], chave: id => id, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para a próxima série." },
-  entre: { campo: "entreLives", votos: "votosEntre", ultimos: "ultimosEntre", zerado: "zeradoEmEntre", prefixo: PREFIXO_ENTRE, prefixosAntigos: ["Entre lives: "], chave: id => "entre:" + id, custo: () => conta.twitch.custoEntre || 100, semVotacao: true, metaFixaVotos: () => conta.twitch.metaCurtos || 20, prompt: "Seu voto soma pontos para o próximo jogo entre lives." }
+  principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Voto: "], chave: id => id, itens: () => jogos, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para a próxima série." },
+  entre: { campo: "entreLives", votos: "votosEntre", ultimos: "ultimosEntre", zerado: "zeradoEmEntre", prefixo: PREFIXO_ENTRE, prefixosAntigos: ["Entre lives: "], chave: id => "entre:" + id, itens: () => jogos, custo: () => conta.twitch.custoEntre || 100, semVotacao: true, metaFixaVotos: () => conta.twitch.metaCurtos || 20, prompt: "Seu voto soma pontos para o próximo jogo entre lives." },
+  // Cinema no Discord: filmes da base "Filmes" do Notion, recompensa "Filme: nome do filme"
+  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, itens: () => filmes, custo: () => conta.twitch.custoCinema || 100, metaFixaVotos: () => conta.twitch.metaCinema || 20, prompt: "Seu voto ajuda a escolher o filme do cinema no Discord." }
 };
 const nomeLista = l => (LISTAS[l] ? l : "principal");
 
@@ -86,6 +92,9 @@ function atualizarFilas() {
 const salvarVotos = () => gravarAgora("votos.json", votacao);
 
 let jogos = ler("jogos.json", null) || ler("../exemplo/jogos-exemplo.json", []);
+let filmes = ler("filmes.json", []);
+const filmeInfo = ler("filmes-info.json", {}); // id da página -> capa, sinopse... (TMDB ou Wikipédia)
+const fonteFilmes = { ultimaSync: null, erro: null };
 const fonte = { origem: conta.notion.token ? "notion" : "exemplo", ultimaSync: null, erro: null };
 let steamInfo = {}; // id da página -> dados da Steam
 const igdbInfo = ler("igdb.json", {}); // id da página -> { nome, generos, quando } (gêneros pela base da Twitch)
@@ -115,6 +124,25 @@ function jogoPublico(j, lista = "principal") {
     afiliado: !!j.afiliado
   };
 }
+function filmePublico(f) {
+  const i = filmeInfo[f.id] || {};
+  return {
+    id: f.id, nome: f.nome, opcao: f.opcao, status: f.status, assistidoEm: f.assistidoEm,
+    ano: f.ano || i.ano || null, duracao: i.duracao || null, generos: i.generos || [], nota: i.nota || null,
+    capa: f.capaNotion || i.capa || i.poster || null, poster: i.poster || null,
+    sinopse: f.sinopseNotion || i.sinopse || null,
+    imdbUrl: f.imdbUrl || (i.imdb ? `https://www.imdb.com/title/${i.imdb}/` : null),
+    votos: votosDe(f, "cinema"), ...metaDoJogo(f, "cinema"), ordemMeta: posicaoNaFila(f.id, "cinema")
+  };
+}
+function estadoCinema() {
+  const todos = filmes.map(filmePublico);
+  const opcoes = todos.filter(f => f.opcao);
+  return {
+    opcoes, total: opcoes.reduce((a, f) => a + f.votos, 0), ultimos: votacao.ultimosCinema, custo: LISTAS.cinema.custo(),
+    assistidos: todos.filter(f => f.status === "Assistido").sort((a, b) => String(b.assistidoEm || "").localeCompare(String(a.assistidoEm || "")))
+  };
+}
 function estadoPublico() {
   const todos = jogos.map(j => jogoPublico(j));
   const opcoes = todos.filter(j => j.opcao);
@@ -131,7 +159,9 @@ function estadoPublico() {
     frequentes: todos.filter(j => j.frequente),
     // série em andamento: Status "Jogando" no Notion, tirando frequentes e jogos curtos
     jogandoAgora: todos.filter(j => j.status === "Jogando" && !j.frequente && !j.entreLives),
-    aoVivo: twitch.status().conectado
+    aoVivo: twitch.status().conectado,
+    // cinema no Discord: as telas abertas com ?lista=cinema usam este bloco
+    cinema: estadoCinema()
   };
 }
 
@@ -161,7 +191,7 @@ setInterval(() => clientes.forEach(res => res.write(": ping\n\n")), 25000);
 /* ---------- votos ---------- */
 function registrarVoto(jogoId, quem, lista = "principal") {
   const L = LISTAS[lista];
-  const j = jogos.find(x => x.id === jogoId && x[L.campo]);
+  const j = L.itens().find(x => x.id === jogoId && x[L.campo]);
   if (!j) return false;
   const votos = votacao[L.votos];
   if (votosDe(j, lista) >= L.metaFixaVotos()) return false; // já bateu a meta: não soma mais
@@ -174,7 +204,7 @@ function registrarVoto(jogoId, quem, lista = "principal") {
   const bateuMeta = atualizarFilas();
   salvarVotos();
   if (bateuMeta) atualizarRecompensasSozinho(); // desliga a recompensa de quem bateu a meta
-  const total = jogos.filter(x => x[L.campo]).reduce((a, x) => a + votosDe(x, lista), 0);
+  const total = L.itens().filter(x => x[L.campo]).reduce((a, x) => a + votosDe(x, lista), 0);
   enviar("voto", { lista, jogoId: j.id, jogo: j.nome, quem, n: doJogo[quem], votos: votos[j.id], total, t: Date.now() });
   avisarEstado();
   return true;
@@ -197,14 +227,16 @@ function processarResgate({ id, quem, rewardId, titulo, t }) {
   let chave = conta.twitch.recompensas?.[rewardId];
   let lista = "principal", jogoId = null;
   if (chave) {
-    if (chave.startsWith("entre:")) { lista = "entre"; jogoId = chave.slice(6); } else jogoId = chave;
+    if (chave.startsWith("entre:")) { lista = "entre"; jogoId = chave.slice(6); }
+    else if (chave.startsWith("filme:")) { lista = "cinema"; jogoId = chave.slice(6); }
+    else jogoId = chave;
   } else {
     let prefixo;
     const [nome, L] = Object.entries(LISTAS).find(([, L]) => (prefixo = [L.prefixo, ...L.prefixosAntigos].find(p => titulo.startsWith(p)))) || [];
     if (L) {
       lista = nome;
       const alvo = normalizar(titulo.slice(prefixo.length));
-      jogoId = jogos.find(j => tituloBate(j.nome, alvo))?.id;
+      jogoId = L.itens().find(j => tituloBate(j.nome, alvo))?.id;
     }
   }
   const zerado = votacao[LISTAS[lista].zerado];
@@ -238,7 +270,7 @@ const chaveOpcoes = lista => lista.filter(j => j.opcao || j.entreLives).map(j =>
 function itensRecompensa() {
   // quem bateu a meta não tem mais recompensa: a vaga já está garantida;
   // jogos curtos não têm votação (o Ric joga quando quiser), então nunca têm recompensa
-  return Object.entries(LISTAS).filter(([, L]) => !L.semVotacao).flatMap(([lista, L]) => jogos.filter(j => j[L.campo] && posicaoNaFila(j.id, lista) === null).map(j => ({
+  return Object.entries(LISTAS).filter(([, L]) => !L.semVotacao).flatMap(([lista, L]) => L.itens().filter(j => j[L.campo] && posicaoNaFila(j.id, lista) === null).map(j => ({
     chave: L.chave(j.id), titulo: tituloRecompensa(j.nome, L.prefixo), custo: L.custo(), prompt: L.prompt
   })));
 }
@@ -257,6 +289,43 @@ async function sincronizarNotion() {
   } catch (e) {
     Object.assign(fonte, { erro: e.message });
   }
+  await sincronizarFilmes();
+}
+
+// filmes do cinema (base "Filmes" no Notion); a página precisa estar ligada à integração, como a de jogos
+async function sincronizarFilmes() {
+  try {
+    const antes = filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|");
+    filmes = await buscarFilmes({ token: conta.notion.token, databaseId: conta.notion.filmesId || FILMES_PADRAO });
+    gravar("filmes.json", filmes);
+    Object.assign(fonteFilmes, { ultimaSync: Date.now(), erro: null });
+    avisarEstado();
+    completarFilmes();
+    if (filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|") !== antes) atualizarRecompensasSozinho();
+  } catch (e) {
+    Object.assign(fonteFilmes, { erro: e.message });
+  }
+}
+// capa e sinopse de cada filme: busca quem é novo, mudou de nome/ano/IMDb ou foi buscado há mais de 30 dias
+let completandoFilmes = false;
+async function completarFilmes(forcar = false) {
+  if (completandoFilmes) return;
+  completandoFilmes = true;
+  let mudou = false;
+  const chaveTmdb = conta.tmdb?.chave || null;
+  for (const f of filmes) {
+    const imdb = idImdb(f.imdbUrl);
+    const marca = [f.nome, f.ano, imdb, !!chaveTmdb].join("|");
+    const atual = filmeInfo[f.id];
+    if (!forcar && atual && atual.marca === marca && Date.now() - atual.quando < 30 * 86400000) continue;
+    try {
+      const d = await infoFilme({ nome: f.nome, ano: f.ano, imdb }, chaveTmdb);
+      filmeInfo[f.id] = { ...(d || {}), marca, quando: Date.now() };
+      mudou = true;
+    } catch (e) { console.error("Filme " + f.nome + ":", e.message); }
+  }
+  if (mudou) { gravarAgora("filmes-info.json", filmeInfo); avisarEstado(); }
+  completandoFilmes = false;
 }
 
 // Marcou ou desmarcou "É opção?" no Notion: liga ou desliga a recompensa na Twitch sozinho.
@@ -311,7 +380,7 @@ async function completarIgdb() {
 
 /* ---------- servidor ---------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
-const PAGINAS = { "/": "index.html", "/series": "series.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/telao-antigo": "telao-antigo.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html" };
+const PAGINAS = { "/": "index.html", "/series": "series.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/telao-antigo": "telao-antigo.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/cinema": "cinema.html" };
 
 function json(res, codigo, dados) {
   res.writeHead(codigo, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -422,6 +491,7 @@ async function medirTwitch() {
 function estadoAdmin() {
   return {
     twitch: { ...twitch.status(), temClientId: !!conta.twitch.clientId, temSecret: !!conta.twitch.clientSecret, clientId: conta.twitch.clientId || "", custo: conta.twitch.custo || null, custoEntre: LISTAS.entre.custo(), metaSeries: LISTAS.principal.metaFixaVotos(), metaCurtos: LISTAS.entre.metaFixaVotos(), redirect: `${BASE}/auth/callback` },
+    cinema: { custo: LISTAS.cinema.custo(), meta: LISTAS.cinema.metaFixaVotos(), temTmdb: !!conta.tmdb?.chave, ...fonteFilmes, filmes: filmes.length, naVotacao: filmes.filter(f => f.opcao).length },
     notion: { configurado: !!conta.notion.token, databaseId: conta.notion.databaseId || DATABASE_PADRAO, ...fonte },
     hostinger: { url: hostinger.url, chaveHash: crypto.createHash("sha256").update(hostinger.chave).digest("hex"), ...publicadorHostinger.status() },
     supabase: { url: conta.supabase.url || "", temSecreta: !!conta.supabase.secreta, temPublica: !!conta.supabase.publica, ...publicador.status() },
@@ -449,6 +519,18 @@ async function rotaAdmin(req, res, url) {
       numeros.instagram = { seguidores: num(ig.seguidores), visualizacoes30: num(ig.visualizacoes30), alcance30: num(ig.alcance30), interacoes30: num(ig.interacoes30), atualizado: Date.now() };
       gravarAgora("numeros.json", numeros);
       publicarNumeros();
+      return json(res, 200, estadoAdmin());
+    }
+    if (r === "cinema") {
+      const custo = parseInt(corpo.custo, 10), meta = parseInt(corpo.meta, 10);
+      if (custo >= 1) conta.twitch.custoCinema = custo;
+      if (meta >= 1) conta.twitch.metaCinema = meta;
+      if (typeof corpo.tmdb === "string" && corpo.tmdb.trim()) conta.tmdb = { chave: corpo.tmdb.trim() };
+      salvarConta();
+      atualizarFilas();
+      await sincronizarFilmes();
+      completarFilmes(true);
+      atualizarRecompensasSozinho();
       return json(res, 200, estadoAdmin());
     }
     if (r === "twitch/desconectar") { twitch.desconectar(); return json(res, 200, estadoAdmin()); }
@@ -503,7 +585,7 @@ async function rotaAdmin(req, res, url) {
     }
     const lista = nomeLista(corpo.lista), L = LISTAS[lista];
     if (r === "votos") {
-      const j = jogos.find(x => x.id === corpo.id);
+      const j = L.itens().find(x => x.id === corpo.id);
       if (!j) return json(res, 404, { erro: "Jogo não encontrado" });
       const atual = votosDe(j, lista);
       const novo = typeof corpo.valor === "number" ? corpo.valor : atual + (Number(corpo.delta) || 0);
@@ -521,7 +603,7 @@ async function rotaAdmin(req, res, url) {
       return json(res, 200, estadoPublico());
     }
     if (r === "simular") {
-      const opcoes = jogos.filter(j => j[L.campo]);
+      const opcoes = L.itens().filter(j => j[L.campo]);
       const nomes = ["Dani", "Isa", "Pikachu", "Max", "Kastiel", "Teste"];
       const qtd = Math.max(1, Math.min(30, parseInt(corpo.quantidade, 10) || 1));
       for (let i = 0; i < qtd; i++) {

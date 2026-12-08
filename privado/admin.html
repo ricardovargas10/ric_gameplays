@@ -118,12 +118,21 @@
     </section>
 
     <section class="bloco">
-      <h2>Votos dos jogos curtos</h2>
-      <p>Jogos marcados em Jogo curto? no Notion. Placar separado das séries.</p>
-      <div id="votosEntre"></div>
+      <h2>Cinema no Discord</h2>
+      <p>Filmes da base "Filmes" (Notion, página Votação de Cinema) com "Na votação?" marcado. Cada um ganha a recompensa "Filme: nome" na Twitch. Depois da sessão, marque o filme como Assistido no Notion e zere os votos.</p>
+      <div class="estado" id="cnEstado"><span class="luz"></span><span id="cnTxt">Carregando…</span></div>
+      <label for="custoCinema">Custo de cada voto no cinema (RicPoints)</label>
+      <input class="campo" id="custoCinema" type="number" min="1">
+      <label for="metaCinema">Meta de cada filme (votos)</label>
+      <input class="campo" id="metaCinema" type="number" min="1">
+      <label for="tmdbChave">Chave do TMDB (opcional: capa 16:9 e sinopse em português)</label>
+      <input class="campo sensivel" id="tmdbChave" type="password" autocomplete="off">
+      <div class="dica">Sem a chave, capa e sinopse vêm da Wikipédia. Com o link do IMDb no Notion, o filme é achado certinho.</div>
+      <div class="acoes"><button class="btn primario" id="salvarCinema">Salvar e atualizar filmes</button></div>
+      <div id="votosCinema"></div>
       <div class="acoes">
-        <button class="btn" id="simularEntre">Simular 12 votos nos jogos curtos</button>
-        <button class="btn perigo" id="zerarEntre">Zerar jogos curtos</button>
+        <button class="btn" id="simularCinema">Simular 12 votos no cinema</button>
+        <button class="btn perigo" id="zerarCinema">Zerar o cinema</button>
       </div>
     </section>
 
@@ -245,6 +254,13 @@ function renderAdmin() {
   const tn = admin.numeros?.twitch;
   if (tn) $("twNumeros").textContent = `Twitch: ${tn.seguidores ?? "?"} seguidores · média de ${tn.mediaEspectadores} espectadores · ${tn.horasMes} h ao vivo por mês (${tn.fonte})`;
 
+  const cn = admin.cinema || {};
+  if (cn.erro) estadoBox("cnEstado", "cnTxt", "erro", "Erro no Notion: " + cn.erro + " (ligue a integração na página Votação de Cinema: três pontinhos > Conexões)");
+  else estadoBox("cnEstado", "cnTxt", "ok", `${cn.filmes || 0} filmes na base · ${cn.naVotacao || 0} na votação · capas pela ${cn.temTmdb ? "TMDB" : "Wikipédia"}`);
+  if (cn.custo && !$("custoCinema").value) $("custoCinema").value = cn.custo;
+  if (cn.meta && !$("metaCinema").value) $("metaCinema").value = cn.meta;
+  $("tmdbChave").placeholder = cn.temTmdb ? "Salva (cole outra para trocar)" : "Cole a chave de leitura ou a chave da API";
+
   const sb = admin.supabase;
   if (!sb.ativo) estadoBox("sbEstado", "sbTxt", "", "Não configurado. O site só funciona no seu PC.");
   else if (sb.erro) estadoBox("sbEstado", "sbTxt", "erro", "Erro: " + sb.erro);
@@ -290,7 +306,7 @@ function renderAdmin() {
 
 function renderLista(boxId, opcoes, lista) {
   const box = $(boxId); box.replaceChildren();
-  if (!opcoes.length) box.append(el("div", "dica", lista === "entre" ? "Nenhum jogo marcado em Jogo curto? no Notion." : "Nenhum jogo marcado em É opção? no Notion."));
+  if (!opcoes.length) box.append(el("div", "dica", lista === "cinema" ? "Nenhum filme marcado em Na votação? no Notion." : "Nenhum jogo marcado em Na votação? no Notion."));
   opcoes.forEach(j => {
     const linha = el("div", "linha-voto");
     const g = el("div", "grupo");
@@ -305,7 +321,7 @@ function renderLista(boxId, opcoes, lista) {
 }
 function renderVotos() {
   renderLista("votos", estado.opcoes, "principal");
-  renderLista("votosEntre", estado.entre?.opcoes || [], "entre");
+  renderLista("votosCinema", estado.cinema?.opcoes || [], "cinema");
 }
 
 $("salvarTwitch").onclick = async () => {
@@ -326,8 +342,14 @@ $("criarRecompensas").onclick = async e => {
 $("simular1").onclick = () => post("simular", { quantidade: 1 });
 $("simular12").onclick = () => post("simular", { quantidade: 12 });
 $("zerarTudo").onclick = () => confirm("Zerar os votos de todos os jogos?") && post("zerar");
-$("simularEntre").onclick = () => post("simular", { quantidade: 12, lista: "entre" });
-$("zerarEntre").onclick = () => confirm("Zerar os votos de todos os jogos entre lives?") && post("zerar", { lista: "entre" });
+$("simularCinema").onclick = () => post("simular", { quantidade: 12, lista: "cinema" });
+$("zerarCinema").onclick = () => confirm("Zerar os votos de todos os filmes do cinema?") && post("zerar", { lista: "cinema" });
+$("salvarCinema").onclick = async () => {
+  try {
+    admin = await post("cinema", { custo: $("custoCinema").value, meta: $("metaCinema").value, tmdb: $("tmdbChave").value });
+    $("tmdbChave").value = ""; renderAdmin(); toast("Cinema salvo. Capas e sinopses atualizando.");
+  } catch (e) { toast(e.message); }
+};
 $("salvarInstagram").onclick = async () => {
   try {
     admin = await post("numeros", { instagram: { seguidores: $("igSeguidores").value, visualizacoes30: $("igVisualizacoes").value, alcance30: $("igAlcance").value, interacoes30: $("igInteracoes").value } });

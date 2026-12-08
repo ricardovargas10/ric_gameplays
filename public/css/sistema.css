@@ -566,6 +566,27 @@ tbody tr:hover { background: var(--surface-2); }
 .filtros-generos .filtro { min-height: 34px; padding: 0 12px; font-size: 13px; }
 .filtro small { margin-left: 6px; opacity: .6; }
 
+/* ---------- 14h. Cinema ---------- */
+.filmes { align-items: start; }
+.filme { display: flex; flex-direction: column; transition: transform var(--crescer), box-shadow .3s ease, border-color .3s ease; }
+@media (hover: hover) { .filme:hover { transform: translateY(-4px); box-shadow: 0 22px 44px -28px rgba(0,0,0,.35); } }
+.filme--lider { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line); }
+.filme-capa .capa { border: 0; border-radius: 0; }
+.filme-corpo { padding: var(--e-5); display: flex; flex-direction: column; gap: 10px; }
+.filme-nome { font-size: var(--t-d3); }
+.filme-ficha { font-size: var(--t-peq); color: var(--muted); }
+.filme-sinopse { font-size: 15px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.filme--aberto .filme-sinopse { -webkit-line-clamp: unset; }
+.filme-mais { align-self: flex-start; border: 0; background: none; padding: 0; min-height: 32px; font-weight: 600; font-size: var(--t-peq); color: var(--text); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.filme-votos { margin-top: var(--e-2); }
+.filme-votos .voto-linha { margin-bottom: 8px; }
+.filme-votos .voto-pct { font-size: 17px; }
+.filme-imdb { align-self: flex-start; font-size: var(--t-peq); font-weight: 600; text-decoration: none; padding: 4px 10px; border-radius: 6px; background: #F5C518; color: #000; transition: transform var(--crescer); }
+.filme-imdb:hover { transform: scale(1.05); }
+.filme-imdb[hidden] { display: none; }
+.pilula[hidden] { display: none; }
+#filmes + .ultimos { margin-top: var(--e-6); }
+
 /* ---------- 15. Celular ---------- */
 @media (max-width: 860px) {
   :root { --t-d1: 40px; --t-d2: 34px; --t-lead: 16px; }

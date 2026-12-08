@@ -35,6 +35,7 @@ const MENU = [
   { id: 'series',     rotulo: 'Votação',    href: '/series' },
   { id: 'videos',     rotulo: 'Vídeos',     href: '/videos' },
   { id: 'biblioteca', rotulo: 'Biblioteca', href: '/biblioteca' },
+  { id: 'cinema',     rotulo: 'Cinema',     href: '/cinema' },
   { id: 'sobre',      rotulo: 'Sobre',      href: '/sobre' },
   { id: 'anuncie',    rotulo: 'Anuncie',    href: '/anuncie' }
 ];
