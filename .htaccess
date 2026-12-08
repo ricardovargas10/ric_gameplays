@@ -1,6 +1,7 @@
 # Site do Ric Gameplays na Hostinger (lives.temeron.com.br)
 Options -Indexes
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 RewriteEngine On
 # página de cada jogo: /jogos/hytale abre jogo.html (o script lê o nome no endereço)

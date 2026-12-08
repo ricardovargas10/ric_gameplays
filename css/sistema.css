@@ -685,3 +685,18 @@ tbody tr:hover { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* aviso de cookies (Google Analytics): barra padrão no pé da tela */
+.aviso-cookies { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -8px 30px rgba(0,0,0,.08); font-size: 15px; line-height: 1.5; }
+.aviso-cookies-dentro { max-width: 1200px; margin: 0 auto; padding: var(--e-4) var(--e-5); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-4); }
+.aviso-cookies p { margin: 0; flex: 1 1 420px; }
+.aviso-cookies-botoes { display: flex; gap: var(--e-3); }
+.botao--escuro { background: var(--text); border-color: var(--text); color: var(--bg); }
+.botao--escuro:hover { opacity: .85; }
+
+/* páginas de texto (privacidade, termos) */
+.texto-legal { max-width: 760px; font-size: 17px; line-height: 1.7; }
+.texto-legal h2 { font-size: var(--t-d3); margin: var(--e-7) 0 var(--e-3); }
+.texto-legal ul { padding-left: 22px; }
+.texto-legal li { margin-bottom: 8px; }
+.texto-legal a, .aviso-cookies a { color: inherit; text-decoration: underline; }

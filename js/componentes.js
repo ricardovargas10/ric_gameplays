@@ -3,6 +3,7 @@
    Mudou o menu ou um link do rodapé? Mude SÓ aqui. (Sistema do Claude Design.) */
 
 import "./animacoes.js"; // animações valem em todas as páginas
+import "./medicao.js"; // visitas (Google Analytics) com aviso de cookies; fora do PC e do telão
 
 /* ---------- Dados que mais de um componente usa ---------- */
 const CANAL = {
@@ -153,6 +154,8 @@ class RicRodape extends HTMLElement {
             <a href="/anuncie" style="margin-left: auto; color: var(--muted)">Anuncie</a>
             <a href="/sobre" style="color: var(--muted)">Sobre</a>
             <a href="/links" style="color: var(--muted)">Links</a>
+            <a href="/privacidade" style="color: var(--muted)">Privacidade</a>
+            <a href="/termos" style="color: var(--muted)">Termos de uso</a>
           </div>
         </div>
       </footer>`;
