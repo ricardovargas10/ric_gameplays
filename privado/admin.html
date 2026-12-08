@@ -119,7 +119,7 @@
 
     <section class="bloco">
       <h2>Cinema no Discord</h2>
-      <p>Filmes da base "Filmes" (Notion, página Votação de Cinema) com "Na votação?" marcado. Cada um ganha a recompensa "Filme: nome" na Twitch. Depois da sessão, marque o filme como Assistido no Notion e zere os votos.</p>
+      <p>Filmes da sua base de filmes no Notion com "Votação?" marcado. Cada um ganha a recompensa "Filme: nome" na Twitch. Depois da sessão, marque o filme como Assistido no Notion e zere os votos.</p>
       <div class="estado" id="cnEstado"><span class="luz"></span><span id="cnTxt">Carregando…</span></div>
       <label for="custoCinema">Custo de cada voto no cinema (RicPoints)</label>
       <input class="campo" id="custoCinema" type="number" min="1">
@@ -129,6 +129,10 @@
       <input class="campo sensivel" id="tmdbChave" type="password" autocomplete="off">
       <div class="dica">Sem a chave, capa e sinopse vêm da Wikipédia. Com o link do IMDb no Notion, o filme é achado certinho.</div>
       <div class="acoes"><button class="btn primario" id="salvarCinema">Salvar e atualizar filmes</button></div>
+      <h3 style="margin-top: 16px">Fila de sessões</h3>
+      <div class="dica">Cada rodada é uma disputa: o primeiro filme a bater a meta vence, entra aqui e os votos dos outros zeram. Depois da sessão no Discord, clique em Assistido.</div>
+      <div id="filaCinema"></div>
+      <h3 style="margin-top: 16px">Rodada atual</h3>
       <div id="votosCinema"></div>
       <div class="acoes">
         <button class="btn" id="simularCinema">Simular 12 votos no cinema</button>
@@ -256,9 +260,21 @@ function renderAdmin() {
 
   const cn = admin.cinema || {};
   if (cn.erro) estadoBox("cnEstado", "cnTxt", "erro", "Erro no Notion: " + cn.erro + " (ligue a integração na página Votação de Cinema: três pontinhos > Conexões)");
-  else estadoBox("cnEstado", "cnTxt", "ok", `${cn.filmes || 0} filmes na base · ${cn.naVotacao || 0} na votação · capas pela ${cn.temTmdb ? "TMDB" : "Wikipédia"}`);
+  else estadoBox("cnEstado", "cnTxt", "ok", `${cn.naVotacao || 0} filmes na disputa (rodada ${cn.rodada || 1}) · ${cn.fila?.length || 0} na fila · ${cn.assistidos || 0} já assistidos`);
   if (cn.custo && !$("custoCinema").value) $("custoCinema").value = cn.custo;
   if (cn.meta && !$("metaCinema").value) $("metaCinema").value = cn.meta;
+  const fc = $("filaCinema"); fc.replaceChildren();
+  if (!cn.fila?.length) fc.append(el("div", "dica", "Nenhum filme venceu ainda."));
+  (cn.fila || []).forEach((x, i) => {
+    const linha = el("div", "linha-voto");
+    const g = el("div", "grupo");
+    const feito = el("button", "btn mini", "Assistido"), tirar = el("button", "btn mini perigo", "Tirar da fila");
+    feito.onclick = async () => { admin = await post("cinema/assistido", { id: x.id }); renderAdmin(); toast(`${x.nome} marcado como assistido`); };
+    tirar.onclick = async () => { if (!confirm(`Tirar ${x.nome} da fila? Ele volta para a disputa.`)) return; admin = await post("cinema/tirar", { id: x.id }); renderAdmin(); };
+    g.append(feito, tirar);
+    linha.append(el("span", "n", `${i + 1}º · ${x.nome}`), el("span", "v", `rodada ${x.rodada}`), g);
+    fc.append(linha);
+  });
   $("tmdbChave").placeholder = cn.temTmdb ? "Salva (cole outra para trocar)" : "Cole a chave de leitura ou a chave da API";
 
   const sb = admin.supabase;

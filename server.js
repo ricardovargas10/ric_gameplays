@@ -21,7 +21,7 @@ const PUBLICO = path.join(import.meta.dirname, "public");
 // o admin fica fora de public/: só este servidor (no PC do Ric) entrega a página; a Vercel nem tem o arquivo
 const ADMIN_HTML = path.join(import.meta.dirname, "privado", "admin.html");
 const DATABASE_PADRAO = "40218ed4dd2a801d9f3df813afb0342f"; // Ideias de jogos
-const FILMES_PADRAO = "43018ed4dd2a81bcbbd5cf04e8780d1c"; // Votação de Cinema > Filmes
+const FILMES_PADRAO = "7ab23381-a8e9-4195-85fa-4da96e1c23ff"; // base de filmes do Ric (biblioteca_filmes_database)
 
 /* ---------- dados ---------- */
 let conta = ler("conta.json", { notion: { databaseId: DATABASE_PADRAO }, steamManual: {} });
@@ -42,6 +42,9 @@ votacao.votosEntre = votacao.votosEntre || {};
 votacao.ultimosEntre = votacao.ultimosEntre || [];
 votacao.votosCinema = votacao.votosCinema || {};
 votacao.ultimosCinema = votacao.ultimosCinema || [];
+// cinema é disputa: o primeiro filme a bater a meta vence a rodada e entra na fila de sessões; os outros zeram
+votacao.cinema = votacao.cinema || { fila: [], assistidos: [], rodada: 1 };
+const jaVenceu = id => votacao.cinema.fila.some(x => x.id === id) || votacao.cinema.assistidos.some(x => x.id === id);
 
 // Duas votações: Séries (jogos longos, "É opção?" no Notion) e Jogos (rápidos, entre lives, "Jogo curto?")
 // prefixosAntigos: nomes que as recompensas já tiveram, para ainda reconhecer resgates feitos com eles
@@ -50,7 +53,7 @@ const LISTAS = {
   principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Voto: "], chave: id => id, itens: () => jogos, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para a próxima série." },
   entre: { campo: "entreLives", votos: "votosEntre", ultimos: "ultimosEntre", zerado: "zeradoEmEntre", prefixo: PREFIXO_ENTRE, prefixosAntigos: ["Entre lives: "], chave: id => "entre:" + id, itens: () => jogos, custo: () => conta.twitch.custoEntre || 100, semVotacao: true, metaFixaVotos: () => conta.twitch.metaCurtos || 20, prompt: "Seu voto soma pontos para o próximo jogo entre lives." },
   // Cinema no Discord: filmes da base "Filmes" do Notion, recompensa "Filme: nome do filme"
-  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, itens: () => filmes, custo: () => conta.twitch.custoCinema || 100, metaFixaVotos: () => conta.twitch.metaCinema || 20, prompt: "Seu voto ajuda a escolher o filme do cinema no Discord." }
+  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, disputa: true, itens: () => filmes.filter(f => !jaVenceu(f.id)), custo: () => conta.twitch.custoCinema || 100, metaFixaVotos: () => conta.twitch.metaCinema || 20, prompt: "Seu voto ajuda a escolher o filme do cinema no Discord." }
 };
 const nomeLista = l => (LISTAS[l] ? l : "principal");
 
@@ -72,13 +75,14 @@ function votosDe(j, lista) {
 votacao.batidas = votacao.batidas || {};
 const filaDe = lista => (votacao.batidas[lista] = votacao.batidas[lista] || []);
 function posicaoNaFila(id, lista) {
-  const i = filaDe(lista).indexOf(id);
+  const i = LISTAS[lista]?.disputa ? votacao.cinema.fila.findIndex(x => x.id === id) : filaDe(lista).indexOf(id);
   return i < 0 ? null : i;
 }
 // devolve true se a fila mudou (aí as recompensas precisam ser revistas)
 function atualizarFilas() {
   let mudou = false;
   for (const [lista, L] of Object.entries(LISTAS)) {
+    if (L.disputa) continue; // o cinema tem a fila própria de vencedores
     const meta = L.metaFixaVotos(), votos = votacao[L.votos];
     const fila = filaDe(lista).filter(id => (votos[id] || 0) >= meta);
     const novos = Object.keys(votos).filter(id => votos[id] >= meta && !fila.includes(id)).sort((a, b) => votos[b] - votos[a]);
@@ -128,19 +132,23 @@ function filmePublico(f) {
   const i = filmeInfo[f.id] || {};
   return {
     id: f.id, nome: f.nome, opcao: f.opcao, status: f.status, assistidoEm: f.assistidoEm,
-    ano: f.ano || i.ano || null, duracao: i.duracao || null, generos: i.generos || [], nota: i.nota || null,
+    ano: f.ano || i.ano || null, duracao: i.duracao || null, generos: f.generos?.length ? f.generos : (i.generos || []), nota: i.nota || null,
     capa: f.capaNotion || i.capa || i.poster || null, poster: i.poster || null,
     sinopse: f.sinopseNotion || i.sinopse || null,
     imdbUrl: f.imdbUrl || (i.imdb ? `https://www.imdb.com/title/${i.imdb}/` : null),
+    original: f.original || null, duracaoTexto: f.duracaoTexto || null, direcao: f.direcao || [], elenco: f.elenco || [], notaImdb: f.notaImdb || null, trailer: f.trailer || null,
     votos: votosDe(f, "cinema"), ...metaDoJogo(f, "cinema"), ordemMeta: posicaoNaFila(f.id, "cinema")
   };
 }
 function estadoCinema() {
-  const todos = filmes.map(filmePublico);
-  const opcoes = todos.filter(f => f.opcao);
+  const porId = id => filmes.find(f => f.id === id);
+  const vencedor = x => { const f = porId(x.id); return { ...(f ? filmePublico(f) : { id: x.id, nome: x.nome }), ganhouEm: x.ganhouEm, rodada: x.rodada, assistidoEm: x.assistidoEm || null }; };
+  const opcoes = LISTAS.cinema.itens().filter(f => f.opcao).map(filmePublico);
   return {
     opcoes, total: opcoes.reduce((a, f) => a + f.votos, 0), ultimos: votacao.ultimosCinema, custo: LISTAS.cinema.custo(),
-    assistidos: todos.filter(f => f.status === "Assistido").sort((a, b) => String(b.assistidoEm || "").localeCompare(String(a.assistidoEm || "")))
+    rodada: votacao.cinema.rodada || 1,
+    fila: votacao.cinema.fila.map(vencedor),                         // próximas sessões, na ordem em que venceram
+    assistidos: [...votacao.cinema.assistidos].reverse().map(vencedor) // sessões que já rolaram, da mais recente
   };
 }
 function estadoPublico() {
@@ -201,7 +209,17 @@ function registrarVoto(jogoId, quem, lista = "principal") {
   const doJogo = ((pessoas[lista] = pessoas[lista] || {})[j.id] = pessoas[lista][j.id] || {});
   doJogo[quem] = (doJogo[quem] || 0) + 1;
   votacao[L.ultimos] = [{ quem, jogoId: j.id, jogo: j.nome, n: doJogo[quem], t: Date.now() }, ...votacao[L.ultimos]].slice(0, 30);
-  const bateuMeta = atualizarFilas();
+  let bateuMeta = atualizarFilas();
+  if (L.disputa && votos[j.id] >= L.metaFixaVotos()) {
+    // venceu a rodada: vai para a fila de sessões e a próxima rodada começa do zero
+    const r = votacao.cinema.rodada || 1;
+    votacao.cinema.fila.push({ id: j.id, nome: j.nome, ganhouEm: Date.now(), votos: votos[j.id], rodada: r });
+    votacao.cinema.rodada = r + 1;
+    votacao[L.votos] = {};
+    if (votacao.porPessoa) votacao.porPessoa[lista] = {};
+    enviar("vencedor", { lista, jogoId: j.id, jogo: j.nome, rodada: r });
+    bateuMeta = true;
+  }
   salvarVotos();
   if (bateuMeta) atualizarRecompensasSozinho(); // desliga a recompensa de quem bateu a meta
   const total = L.itens().filter(x => x[L.campo]).reduce((a, x) => a + votosDe(x, lista), 0);
@@ -296,7 +314,8 @@ async function sincronizarNotion() {
 async function sincronizarFilmes() {
   try {
     const antes = filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|");
-    filmes = await buscarFilmes({ token: conta.notion.token, databaseId: conta.notion.filmesId || FILMES_PADRAO });
+    // a base tem séries e animes também; o cinema usa só os filmes
+    filmes = (await buscarFilmes({ token: conta.notion.token, databaseId: conta.notion.filmesId || FILMES_PADRAO })).filter(f => f.opcao || jaVenceu(f.id));
     gravar("filmes.json", filmes);
     Object.assign(fonteFilmes, { ultimaSync: Date.now(), erro: null });
     avisarEstado();
@@ -314,6 +333,8 @@ async function completarFilmes(forcar = false) {
   let mudou = false;
   const chaveTmdb = conta.tmdb?.chave || null;
   for (const f of filmes) {
+    if (!f.opcao && !jaVenceu(f.id)) continue; // só os filmes da votação
+    if (f.capaNotion && f.sinopseNotion) continue; // já tem tudo no Notion
     const imdb = idImdb(f.imdbUrl);
     const marca = [f.nome, f.ano, imdb, !!chaveTmdb].join("|");
     const atual = filmeInfo[f.id];
@@ -491,7 +512,7 @@ async function medirTwitch() {
 function estadoAdmin() {
   return {
     twitch: { ...twitch.status(), temClientId: !!conta.twitch.clientId, temSecret: !!conta.twitch.clientSecret, clientId: conta.twitch.clientId || "", custo: conta.twitch.custo || null, custoEntre: LISTAS.entre.custo(), metaSeries: LISTAS.principal.metaFixaVotos(), metaCurtos: LISTAS.entre.metaFixaVotos(), redirect: `${BASE}/auth/callback` },
-    cinema: { custo: LISTAS.cinema.custo(), meta: LISTAS.cinema.metaFixaVotos(), temTmdb: !!conta.tmdb?.chave, ...fonteFilmes, filmes: filmes.length, naVotacao: filmes.filter(f => f.opcao).length },
+    cinema: { custo: LISTAS.cinema.custo(), meta: LISTAS.cinema.metaFixaVotos(), temTmdb: !!conta.tmdb?.chave, ...fonteFilmes, filmes: filmes.length, naVotacao: LISTAS.cinema.itens().filter(f => f.opcao).length, fila: votacao.cinema.fila, assistidos: votacao.cinema.assistidos.length, rodada: votacao.cinema.rodada },
     notion: { configurado: !!conta.notion.token, databaseId: conta.notion.databaseId || DATABASE_PADRAO, ...fonte },
     hostinger: { url: hostinger.url, chaveHash: crypto.createHash("sha256").update(hostinger.chave).digest("hex"), ...publicadorHostinger.status() },
     supabase: { url: conta.supabase.url || "", temSecreta: !!conta.supabase.secreta, temPublica: !!conta.supabase.publica, ...publicador.status() },
@@ -519,6 +540,14 @@ async function rotaAdmin(req, res, url) {
       numeros.instagram = { seguidores: num(ig.seguidores), visualizacoes30: num(ig.visualizacoes30), alcance30: num(ig.alcance30), interacoes30: num(ig.interacoes30), atualizado: Date.now() };
       gravarAgora("numeros.json", numeros);
       publicarNumeros();
+      return json(res, 200, estadoAdmin());
+    }
+    if (r === "cinema/assistido" || r === "cinema/tirar") {
+      const i = votacao.cinema.fila.findIndex(x => x.id === corpo.id);
+      if (i < 0) return json(res, 404, { erro: "Filme não está na fila" });
+      const [x] = votacao.cinema.fila.splice(i, 1);
+      if (r === "cinema/assistido") votacao.cinema.assistidos.push({ ...x, assistidoEm: Date.now() }); // sessão feita
+      salvarVotos(); atualizarRecompensasSozinho(); avisarEstado();          // tirar da fila: volta para a disputa
       return json(res, 200, estadoAdmin());
     }
     if (r === "cinema") {

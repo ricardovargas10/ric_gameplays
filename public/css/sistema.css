@@ -587,6 +587,17 @@ tbody tr:hover { background: var(--surface-2); }
 .pilula[hidden] { display: none; }
 #filmes + .ultimos { margin-top: var(--e-6); }
 
+/* aviso de vencedor da rodada do cinema */
+.vencedor-aviso { display: flex; align-items: center; gap: var(--e-4); margin-bottom: var(--e-6); padding: var(--e-5) var(--e-6); border-radius: var(--raio-lg); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.vencedor-aviso[hidden] { display: none; }
+.vencedor-aviso b { font-size: 20px; }
+.vencedor-aviso span:not(.vencedor-icone) { display: block; color: var(--muted); font-size: var(--t-peq); }
+.vencedor-icone { font-size: 36px; }
+.vencedor--novo { animation: vencedor-entra .7s cubic-bezier(.2,.8,.2,1); }
+.vencedor--novo .vencedor-icone { animation: vencedor-pula 1s ease 2; }
+@keyframes vencedor-entra { from { opacity: 0; transform: translateY(-12px) scale(.97); } }
+@keyframes vencedor-pula { 30% { transform: translateY(-8px) rotate(-8deg); } 60% { transform: none; } }
+
 /* ---------- 15. Celular ---------- */
 @media (max-width: 860px) {
   :root { --t-d1: 40px; --t-d2: 34px; --t-lead: 16px; }
