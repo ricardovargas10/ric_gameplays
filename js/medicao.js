@@ -1,7 +1,7 @@
 // Medição de visitas (Google Analytics pela tag do Google) com aviso de cookies (LGPD).
 // Só roda no site publicado: no PC (localhost) e no telão (vai para a live) não mede nem mostra aviso.
 // Até a pessoa aceitar, o Google não grava cookie (modo de consentimento negado por padrão).
-const ID = "GTM-TB5XFKC3";
+const IDS = ["GTM-TB5XFKC3", "GTM-PRXDKVMK"]; // Temeron e pessoal
 const CHAVE = "ric-cookies"; // "sim" ou "nao"
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 const telao = location.pathname.startsWith("/telao");
@@ -19,10 +19,12 @@ if (!local && !telao) {
     wait_for_update: 500
   });
   gtag("js", new Date());
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = "https://www.googletagmanager.com/gtm.js?id=" + ID;
-  document.head.appendChild(s);
+  for (const id of IDS) {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
+    document.head.appendChild(s);
+  }
 }
 
 function decidir(sim) {
