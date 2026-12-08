@@ -5,8 +5,7 @@
   var CHAVE = 'ric-tema';
   var salvo = null;
   try { salvo = localStorage.getItem(CHAVE); } catch (e) {}
-  var sistemaEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var tema = salvo || (sistemaEscuro ? 'escuro' : 'claro');
+  var tema = salvo || 'claro'; // o site abre sempre claro; o escuro é opcional, pelo botão do topo
   document.documentElement.setAttribute('data-tema', tema);
 
   window.Tema = {
