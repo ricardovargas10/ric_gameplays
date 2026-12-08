@@ -696,7 +696,7 @@ tbody tr:hover { background: var(--surface-2); }
 
 /* páginas de texto (privacidade, termos) */
 .texto-legal { max-width: 760px; font-size: 17px; line-height: 1.7; }
-.texto-legal h2 { font-size: var(--t-d3); margin: var(--e-7) 0 var(--e-3); }
+.texto-legal h2 { font-family: var(--fonte-texto); font-weight: 700; font-size: 20px; letter-spacing: 0; text-transform: none; line-height: 1.3; margin: var(--e-7) 0 var(--e-3); }
 .texto-legal ul { padding-left: 22px; }
 .texto-legal li { margin-bottom: 8px; }
 .texto-legal a, .aviso-cookies a { color: inherit; text-decoration: underline; }
