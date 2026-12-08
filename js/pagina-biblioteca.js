@@ -15,7 +15,7 @@ const FILTROS = {
   "Não tem": j => !jaTem(j)
 };
 const estado = { busca: "", filtro: "Todos", genero: null, ordem: "nome", dir: 1, jogos: [], ranking: [] };
-const pilula = (sim, destaque) => `<span class="pilula${sim && destaque ? " pilula--destaque" : ""}">${sim ? "Sim" : "Não"}</span>`;
+const pilula = (sim, destaque) => `<span class="pilula${sim && destaque ? " pilula--positiva" : ""}">${sim ? "Sim" : "Não"}</span>`;
 
 function montarFiltros() {
   $("filtros").innerHTML = Object.keys(FILTROS).map(f => `<button type="button" class="filtro" aria-pressed="${estado.filtro === f}">${f}</button>`).join("");

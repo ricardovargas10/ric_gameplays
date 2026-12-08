@@ -6,7 +6,7 @@ const LIVE = [
 ];
 const GRUPOS = [
   { titulo: "Redes sociais", links: [
-    { nome: "Instagram", usuario: "ric_gameplays", url: "https://instagram.com/ric_gameplays" },
+    { nome: "Instagram", usuario: "@ric_gameplays", url: "https://instagram.com/ric_gameplays" },
     { nome: "TikTok", usuario: "@ric_gameplays", url: "https://tiktok.com/@ric_gameplays" },
     { nome: "Twitter / X", usuario: "ric_gameplays", url: "https://x.com/ric_gameplays" }
   ] },

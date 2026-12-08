@@ -23,15 +23,16 @@
   .t-rank { flex: 1 1 0; max-height: 132px; min-height: 0; display: grid; grid-template-columns: 56px 128px minmax(0, 1fr) 150px; align-items: center; gap: 24px; padding: 8px 20px; border-radius: 16px; transition: background-color .3s ease; }
   .t-rank--lider { background: var(--surface-2); }
   .t-pos { font-family: var(--fonte-titulo); font-size: 46px; color: var(--muted); text-align: center; line-height: 1; }
+  .t-pos small { display: block; font-family: var(--fonte-texto, Inter, sans-serif); font-size: 13px; font-weight: 600; line-height: 1.2; }
   .t-rank--lider .t-pos { color: var(--text); }
   .t-rank .capa { border-radius: 8px; }
   .t-meio { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .t-nome { font-size: 28px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .t-fila { font-size: 15px; font-weight: 600; color: var(--accent); }
+  .t-fila { font-size: 15px; font-weight: 600; color: var(--positivo); }
   .t-trilho { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
   .t-rank--lider .t-trilho { background: var(--bg); }
   .t-trilho i { position: relative; display: block; height: 100%; width: 0; border-radius: 99px; background: var(--border); overflow: hidden; transition: width .8s cubic-bezier(.2,.8,.2,1); }
-  .t-rank--lider .t-trilho i { background: var(--accent); box-shadow: 0 0 14px rgba(196,32,60,.45); }
+  .t-rank--lider .t-trilho i { background: var(--positivo); box-shadow: 0 0 14px var(--positivo-brilho); }
   .t-rank--lider .t-trilho i::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: brilho-barra 2.4s ease-in-out infinite; }
   .t-votos { display: flex; flex-direction: column; align-items: flex-end; }
   .t-numero { font-family: var(--fonte-titulo); font-size: 60px; line-height: .9; }
@@ -88,16 +89,15 @@
 </div>
 
 <script type="module">
-import { conectar, ordenar, porcentagemMeta, LISTA, LOCAL } from "/js/ao-vivo.js";
+import { conectar, ordenar, porcentagemMeta, posicoes, naFrente, juntarNomes, LISTA, LOCAL } from "/js/ao-vivo.js";
 import { esc } from "/js/componentes.js";
 import { contar, antesDeReordenar } from "/js/animacoes.js";
 import { capaHTML, capaJogo, ordenarFrequentes, agruparVotos, textoVotos } from "/js/util.js";
 import { Roleta } from "/js/roleta.js";
 
 const $ = id => document.getElementById(id);
-// no PC (o que vai para a live) não tem "voltar"; no site tem
-if (LOCAL) $("voltar").remove();
-else $("voltar").href = { cinema: "/cinema", frequentes: "/jogos#frequentes" }[LISTA] || "/series";
+// "voltar" sempre aparece (no PC e no site): leva para a página da lista que o telão mostra
+$("voltar").href = { cinema: "/cinema", frequentes: "/jogos#frequentes" }[LISTA] || "/series";
 
 // em janela menor que 1920x1080, o telão encolhe inteiro para caber
 function caber() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $("tela").style.transform = k < 1 ? `scale(${k})` : ""; }
@@ -115,6 +115,7 @@ const linhas = new Map();
 function ranking(opcoes) {
   const box = $("ranking");
   const ordem = ordenar(opcoes);
+  const pos = posicoes(ordem);
   const deslizar = antesDeReordenar(box);
   const ids = new Set(ordem.map(j => j.id));
   for (const [id, l] of linhas) if (!ids.has(id)) { l.el.remove(); linhas.delete(id); }
@@ -134,8 +135,8 @@ function ranking(opcoes) {
     const antes = Number(el.dataset.votos ?? j.votos);
     el.dataset.votos = j.votos;
     if (j.votos > antes) { el.classList.remove("voto-subiu"); void el.offsetWidth; el.classList.add("voto-subiu"); }
-    el.classList.toggle("t-rank--lider", i === 0 && j.votos > 0);
-    el.querySelector(".t-pos").textContent = i + 1;
+    el.classList.toggle("t-rank--lider", pos[i].lider);
+    el.querySelector(".t-pos").innerHTML = pos[i].semVoto ? "–" : pos[i].pos + (pos[i].empate ? "<small>empate</small>" : ""); // empate repete o número
     el.querySelector(".t-nome").textContent = j.ordemMeta != null ? `${j.nome}` : j.nome;
     const capa = el.querySelector(".t-capa");
     if (capa.dataset.url !== (j.capa || "")) { capa.dataset.url = j.capa || ""; capa.innerHTML = capaHTML(j.capa, j.nome); }
@@ -149,9 +150,23 @@ function ranking(opcoes) {
 }
 function lider(ordem) {
   const [a, b] = ordem;
-  if (!a || !a.votos) return;
-  const url = a.fundo || a.capa || "";
   const capa = $("liderCapa");
+  if (!a || !a.votos) {
+    $("liderRotulo").textContent = "Na frente";
+    $("liderNome").textContent = "Nenhum voto ainda";
+    $("liderInfo").textContent = "O primeiro voto abre a corrida.";
+    capa.innerHTML = `<span class="capa-reserva">Nenhum voto ainda</span>`; capa.dataset.url = "";
+    return;
+  }
+  const url = a.fundo || a.capa || "";
+  const frenteJunto = naFrente(ordem);
+  if (frenteJunto.length > 1) {
+    if (capa.dataset.url !== url) { capa.dataset.url = url; capa.innerHTML = capaHTML(url, a.nome).replace(/^<span class="capa">|<\/span>$/g, ""); }
+    $("liderRotulo").textContent = "Empate na frente";
+    $("liderNome").textContent = juntarNomes(frenteJunto.map(j => j.nome));
+    $("liderInfo").textContent = `${a.votos} ${a.votos === 1 ? "voto" : "votos"} cada · o próximo voto desempata`;
+    return;
+  }
   if (capa.dataset.url !== url) { capa.dataset.url = url; capa.innerHTML = capaHTML(url, a.nome).replace(/^<span class="capa">|<\/span>$/g, ""); }
   $("liderRotulo").textContent = a.ordemMeta != null ? "Meta batida · próxima da fila" : "Na frente";
   $("liderNome").textContent = a.nome;

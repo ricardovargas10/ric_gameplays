@@ -21,7 +21,7 @@ function cartaoJogo(j, pilula) {
     <a class="cartao cartao--limpo cartao-link" href="/jogos/${slug(j.nome)}">
       ${capaHTML(j.capa, j.nome)}
       <span style="display: block; padding: var(--e-5)">
-        <span class="pilula pilula--destaque">${pilula}</span>
+        <span class="pilula pilula--positiva">${pilula}</span>
         <h3 style="font-size: var(--t-d3); margin: var(--e-3) 0 6px">${esc(j.nome)}</h3>
         <span style="display: block; font-size: var(--t-peq); color: var(--muted)">${esc([j.tipo, j.plataforma].filter(Boolean).join(" · "))}</span>
       </span>
@@ -49,7 +49,7 @@ conectar({
 
     const fila = (s.opcoes || []).filter(j => j.ordemMeta != null).sort((a, b) => a.ordemMeta - b.ordemMeta);
     mostrar("secFila", fila.length);
-    if (mudou("fila", fila.map(j => [j.id, j.ordemMeta]))) $("fila").innerHTML = fila.map(j => itemLista(j, { pos: j.ordemMeta + 1, direita: `<span class="pilula pilula--destaque">Meta batida</span>` })).join("");
+    if (mudou("fila", fila.map(j => [j.id, j.ordemMeta]))) $("fila").innerHTML = fila.map(j => itemLista(j, { pos: j.ordemMeta + 1, direita: `<span class="pilula pilula--positiva">Meta batida</span>` })).join("");
 
     desenharBarras($("votacao"), (s.opcoes || []).filter(j => j.ordemMeta == null));
 

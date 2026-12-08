@@ -44,7 +44,7 @@ function desenhar(j, todos) {
   loja.hidden = !j.lojaUrl;
   if (j.lojaUrl) { loja.href = j.lojaUrl; loja.textContent = j.lojaNome || "Ver na loja"; }
 
-  const pilulas = [pilulaStatus(j)].filter(Boolean).map(p => `<span class="pilula pilula--destaque">${esc(p)}</span>`)
+  const pilulas = [pilulaStatus(j)].filter(Boolean).map(p => `<span class="pilula pilula--positiva">${esc(p)}</span>`)
     .concat([j.tipo, j.plataforma].filter(Boolean).map(p => `<span class="pilula">${esc(p)}</span>`));
   $("pilulas").innerHTML = pilulas.join("");
   $("nome").textContent = j.nome;

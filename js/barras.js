@@ -1,6 +1,6 @@
 // Barras da votação (Início e Jogos): nome, "N de 40 votos", % da meta e a barra.
 // O líder fica em vermelho com brilho; os números contam; quem passa outro desliza para a posição nova.
-import { ordenar, porcentagemMeta } from "./ao-vivo.js";
+import { ordenar, porcentagemMeta, posicoes } from "./ao-vivo.js";
 import { contar, antesDeReordenar } from "./animacoes.js";
 
 const linhasPorCaixa = new WeakMap();
@@ -9,6 +9,7 @@ export function desenharBarras(box, opcoes) {
   let linhas = linhasPorCaixa.get(box);
   if (!linhas) { linhas = new Map(); linhasPorCaixa.set(box, linhas); }
   const ordem = ordenar(opcoes);
+  const pos = posicoes(ordem);
   if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">Nenhuma série na votação agora.</p>`; linhas.clear(); return ordem; }
   if (!linhas.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
@@ -38,8 +39,8 @@ export function desenharBarras(box, opcoes) {
     if (j.votos > antes) { el.classList.remove("voto-subiu"); void el.offsetWidth; el.classList.add("voto-subiu"); }
     const barra = el.querySelector("ric-barra");
     barra.setAttribute("pct", pct);
-    barra.toggleAttribute("lider", i === 0 && j.votos > 0);
-    el.classList.toggle("voto-lider", i === 0 && j.votos > 0);
+    barra.toggleAttribute("lider", pos[i].lider); // empatados na frente acendem juntos
+    el.classList.toggle("voto-lider", pos[i].lider);
     box.appendChild(el);
   });
   deslizar();

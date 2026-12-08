@@ -100,6 +100,29 @@ export function ordenar(opcoes) {
   return [...opcoes].sort((a, b) => (fila(a) === fila(b) ? 0 : fila(a) - fila(b)) || b.votos - a.votos || a.nome.localeCompare(b.nome));
 }
 
+/* posição de cada opção (lista já ordenada): votos iguais dividem a posição (1º, 1º, 3º);
+   quem ainda não tem voto fica sem posição; quem bateu a meta segue a ordem da fila */
+export function posicoes(ordem) {
+  const r = [];
+  ordem.forEach((j, i) => {
+    const a = ordem[i - 1];
+    const naFila = j.ordemMeta != null;
+    const mesma = a && !naFila && a.ordemMeta == null && a.votos === j.votos;
+    r.push({ pos: mesma ? r[i - 1].pos : i + 1, semVoto: !naFila && !j.votos });
+  });
+  r.forEach(p => {
+    p.empate = !p.semVoto && r.filter(x => x.pos === p.pos).length > 1;
+    p.lider = p.pos === 1 && !p.semVoto;
+  });
+  return r;
+}
+/* quem está na frente: um só ou vários empatados ("A e B", "A, B e C") */
+export function naFrente(ordem) {
+  const p = posicoes(ordem);
+  return ordem.filter((_, i) => p[i].lider);
+}
+export const juntarNomes = nomes => nomes.length < 2 ? (nomes[0] || "") : nomes.slice(0, -1).join(", ") + " e " + nomes[nomes.length - 1];
+
 export function el(tag, cls, texto) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;

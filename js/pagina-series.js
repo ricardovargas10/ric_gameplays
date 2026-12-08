@@ -1,6 +1,6 @@
 // Votação (/series): placar ao vivo, quem está na frente e os últimos votos.
 // Mantém a roleta do painel de votação: no voto novo, o número mostra o nome de quem votou e depois o total.
-import { conectar, ordenar, porcentagemMeta } from "./ao-vivo.js";
+import { conectar, ordenar, porcentagemMeta, posicoes, naFrente, juntarNomes } from "./ao-vivo.js";
 import { esc } from "./componentes.js";
 import { contar, antesDeReordenar } from "./animacoes.js";
 import { Roleta } from "./roleta.js";
@@ -16,6 +16,7 @@ function img(url, nome, cls = "") {
 function desenharRanking(opcoes) {
   const box = $("ranking");
   const ordem = ordenar(opcoes);
+  const pos = posicoes(ordem);
   if (!ordem.length) { box.innerHTML = `<li class="ranking-vazio">Nenhuma série na votação agora.</li>`; linhas.clear(); return ordem; }
   if (!linhas.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
@@ -44,10 +45,10 @@ function desenharRanking(opcoes) {
     }
     const { el } = l;
     const pct = porcentagemMeta(j);
-    const lider = i === 0 && j.votos > 0;
+    const lider = pos[i].lider;
     el.classList.toggle("rank--lider", lider);
     el.classList.toggle("rank--batida", j.ordemMeta != null);
-    el.querySelector(".rank-pos").textContent = i + 1;
+    el.querySelector(".rank-pos").innerHTML = pos[i].semVoto ? "–" : pos[i].pos + (pos[i].empate ? "<small>empate</small>" : ""); // empate repete o número
     el.querySelector(".rank-nome").textContent = j.nome;
     const capa = el.querySelector(".rank-capa");
     if (capa.dataset.url !== (j.capa || "")) { capa.dataset.url = j.capa || ""; capa.innerHTML = img(j.capa, j.nome); }
@@ -67,7 +68,17 @@ function desenharRanking(opcoes) {
 function desenharLider(ordem) {
   const [a, b] = ordem;
   const capa = $("liderCapa");
+  const frenteJunto = naFrente(ordem);
+  if (frenteJunto.length > 1) {
+    const url = a.fundo || a.capa || "";
+    if (capa.dataset.url !== url) { capa.dataset.url = url; capa.innerHTML = img(url, a.nome); }
+    $("liderRotulo").textContent = "Empate na frente";
+    $("liderNome").textContent = juntarNomes(frenteJunto.map(j => j.nome));
+    $("liderInfo").textContent = `${a.votos} ${a.votos === 1 ? "voto" : "votos"} cada · ${porcentagemMeta(a)}% da meta. O próximo voto desempata.`;
+    return;
+  }
   if (!a || !a.votos) {
+    $("liderRotulo").textContent = "Na frente";
     $("liderNome").textContent = "Nenhum voto ainda";
     $("liderInfo").textContent = "O primeiro voto abre a corrida.";
     capa.innerHTML = `<span class="capa-reserva">Nenhum voto ainda</span>`; capa.dataset.url = "";

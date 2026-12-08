@@ -19,11 +19,17 @@
   --accent-ink: #FFFFFF;
   --accent-soft: #FDEBEC;
   --accent-line: #F2D2D6;
+  /* verde: o que é positivo (líder, meta batida, vencedor, votos) */
+  --positivo: #1A7F45;
+  --positivo-soft: #E7F6EC;
+  --positivo-line: #BFE5CC;
+  --positivo-brilho: rgba(26,127,69,.45);
   --discord: #5865F2;
   --twitch: #9146FF;
   --youtube: #FF0000;
   --spotify: #1DB954;
   --livepix: #4BC4EB;
+  --whatsapp: #25D366;
 
   /* tipografia */
   --fonte-titulo: "Bebas Neue", Impact, sans-serif;
@@ -62,6 +68,10 @@
   --accent-ink: #1A0508;
   --accent-soft: #33191D;
   --accent-line: #4A2229;
+  --positivo: #3DBE74;
+  --positivo-soft: #13291C;
+  --positivo-line: #1F4A2F;
+  --positivo-brilho: rgba(61,190,116,.45);
 }
 
 /* ---------- 4. Base ---------- */
@@ -123,6 +133,9 @@ button, input, select { font: inherit; color: inherit; }
 .botao--yt:hover     { background: var(--youtube); border-color: var(--youtube); color: #FFF; }
 .botao--spotify:hover { background: var(--spotify); border-color: var(--spotify); color: #0B0B0B; }
 .botao--livepix:hover { background: var(--livepix); border-color: var(--livepix); color: #0B2530; }
+.faixa-whatsapp { display: flex; flex-wrap: wrap; gap: var(--e-6); align-items: center; padding: var(--e-7); border: 1px solid var(--border); border-radius: var(--raio-lg); background: var(--bg); }
+.faixa-whatsapp .botao { flex: none; }
+.botao--whatsapp:hover { background: var(--whatsapp); border-color: var(--whatsapp); color: #0B2A17; }
 .botao--secundario.botao--discord-hover:hover { background: var(--discord); border-color: var(--discord); color: #FFF; }
 
 .botao-icone {
@@ -147,6 +160,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- 8. Rótulos ---------- */
 .pilula { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 500; color: var(--muted); }
 .pilula--destaque { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+.pilula--positiva { background: var(--positivo-soft); border-color: var(--positivo-line); color: var(--positivo); font-weight: 600; }
 
 .selo { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-line); font-size: 13px; font-weight: 600; color: var(--accent); }
 .selo .ponto { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
@@ -159,7 +173,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- 9. Barra de votos ---------- */
 .barra { height: 14px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
 .barra > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--border); transition: width .8s cubic-bezier(.2,.8,.2,1); }
-.barra--lider > i { background: var(--accent); }
+.barra--lider > i { background: var(--positivo); }
 
 /* ---------- 10. Tabela ---------- */
 .tabela-caixa { border: 1px solid var(--border); border-radius: var(--raio); overflow: hidden; background: var(--surface); }
@@ -223,7 +237,7 @@ td { padding: 12px; border-bottom: 1px solid var(--border); }
 .voto-nome { font-size: 19px; }
 .voto-conta { font-size: var(--t-peq); color: var(--muted); }
 .voto-pct { margin-left: auto; font-size: 20px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.voto-lider .voto-pct { color: var(--accent); }
+.voto-lider .voto-pct { color: var(--positivo); }
 
 /* últimos votos em pílulas; o voto novo entra deslizando */
 .ultimos { margin-top: var(--e-6); padding-top: 26px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; }
@@ -231,7 +245,7 @@ td { padding: 12px; border-bottom: 1px solid var(--border); }
 .ultimos-rotulo { font-size: var(--t-peq); font-weight: 600; color: var(--muted); }
 .ultimos-lista { display: contents; }
 .chip { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: var(--t-peq); }
-.chip--novo { animation: chip-entra .45s cubic-bezier(.2,.8,.2,1); border-color: var(--accent-line); background: var(--accent-soft); }
+.chip--novo { animation: chip-entra .45s cubic-bezier(.2,.8,.2,1); border-color: var(--positivo-line); background: var(--positivo-soft); }
 @keyframes chip-entra { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
 
 /* cartão de vídeo */
@@ -310,7 +324,7 @@ img.carregando { opacity: 0; }
 
 /* barra do líder: brilho correndo e luz em volta */
 .barra > i { position: relative; overflow: hidden; }
-.barra--lider > i { box-shadow: 0 0 14px rgba(196,32,60,.45); }
+.barra--lider > i { box-shadow: 0 0 14px var(--positivo-brilho); }
 .barra--lider > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%); width: 40%; animation: brilho-barra 2.4s ease-in-out infinite; }
 @keyframes brilho-barra { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
 
@@ -320,14 +334,14 @@ img.carregando { opacity: 0; }
 @media (hover: hover) { #votacao > div:hover, .voto-item:hover { background: var(--surface-2); } }
 .voto-pct { transition: color .3s ease, transform .3s ease; }
 .voto-subiu .voto-pct { animation: pct-pulo .6s cubic-bezier(.2,.8,.2,1); }
-@keyframes pct-pulo { 40% { transform: scale(1.25); color: var(--accent); } }
+@keyframes pct-pulo { 40% { transform: scale(1.25); color: var(--positivo); } }
 
 /* últimos votos: nome, jogo e quantos votos a pessoa deu */
 .chip { display: inline-flex; align-items: center; gap: 8px; }
 .chip b { font-weight: 600; }
-.chip-n { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip-n { padding: 1px 8px; border-radius: 999px; background: var(--positivo-soft); border: 1px solid var(--positivo-line); color: var(--positivo); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .chip--novo { animation: chip-entra .45s cubic-bezier(.2,.8,.2,1), chip-luz 1.6s ease; }
-@keyframes chip-luz { 0%, 40% { box-shadow: 0 0 0 4px var(--accent-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes chip-luz { 0%, 40% { box-shadow: 0 0 0 4px var(--positivo-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
 /* fileira de botões da playlist */
 .linha-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-3); }
@@ -347,6 +361,7 @@ img.carregando { opacity: 0; }
 .rank--lider { background: var(--surface-2); border-color: var(--border); }
 @media (hover: hover) { .rank:hover { background: var(--surface-2); transform: translateX(4px); } }
 .rank-pos { font-family: var(--fonte-titulo); font-size: 34px; color: var(--muted); text-align: center; }
+.rank-pos small { display: block; font-family: var(--fonte-texto, Inter, sans-serif); font-size: 11px; font-weight: 600; line-height: 1.2; }
 .rank--lider .rank-pos { color: var(--text); }
 .rank-capa { border-radius: 8px; }
 .rank-meio { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -354,10 +369,10 @@ img.carregando { opacity: 0; }
 .rank-trilho { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .rank--lider .rank-trilho { background: var(--bg); }
 .rank-trilho i { position: relative; display: block; height: 100%; width: 0; border-radius: 99px; background: var(--border); overflow: hidden; transition: width .8s cubic-bezier(.2,.8,.2,1); }
-.rank--lider .rank-trilho i { background: var(--accent); box-shadow: 0 0 12px rgba(196,32,60,.45); }
+.rank--lider .rank-trilho i { background: var(--positivo); box-shadow: 0 0 12px var(--positivo-brilho); }
 .rank--lider .rank-trilho i::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: brilho-barra 2.4s ease-in-out infinite; }
 .rank-fila { align-self: flex-start; }
-.rank-fila:not([hidden]) { display: inline-flex; height: 22px; align-items: center; padding: 0 8px; border-radius: 6px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent); font-size: 12px; font-weight: 600; }
+.rank-fila:not([hidden]) { display: inline-flex; height: 22px; align-items: center; padding: 0 8px; border-radius: 6px; background: var(--positivo-soft); border: 1px solid var(--positivo-line); color: var(--positivo); font-size: 12px; font-weight: 600; }
 .rank-votos { display: flex; flex-direction: column; align-items: flex-end; min-width: 84px; }
 .rank-numero { font-family: var(--fonte-titulo); font-size: 40px; line-height: 1; }
 .rank-pct { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -366,7 +381,7 @@ img.carregando { opacity: 0; }
 .roleta { display: inline-flex; justify-content: flex-end; max-width: 220px; overflow: hidden; white-space: nowrap; }
 .roleta .roleta-txt { display: inline-block; overflow: hidden; text-overflow: ellipsis; }
 .roleta .roleta-txt.troca { animation: roleta-troca .22s ease-out; }
-.roleta.mostrando-nome { color: var(--accent); }
+.roleta.mostrando-nome { color: var(--positivo); }
 @keyframes roleta-troca { from { transform: translateY(55%); opacity: 0; } }
 
 .lider-capa { border: 0; border-radius: 0; }
@@ -379,7 +394,7 @@ img.carregando { opacity: 0; }
 .feed-total { font-family: var(--fonte-titulo); font-size: 40px; line-height: 1; }
 .feed-rotulo { font-size: var(--t-mini); color: var(--muted); }
 .feed li { display: flex; align-items: center; gap: var(--e-3); padding: 10px 0; border-top: 1px solid var(--border); font-size: var(--t-peq); }
-.feed-inicial { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+.feed-inicial { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--positivo-soft); color: var(--positivo); font-size: 12px; font-weight: 700; }
 .feed-texto { color: var(--muted); min-width: 0; flex: 1; }
 .feed-texto b { color: var(--text); font-weight: 600; }
 .feed-vazio { color: var(--muted); }
@@ -468,7 +483,7 @@ tbody tr:hover { background: var(--surface-2); }
 .cartao-titulo { font-size: 22px; margin-bottom: var(--e-4); }
 .lista-check li { position: relative; padding: 10px 0 10px 30px; border-top: 1px solid var(--border); }
 .lista-check li:first-child { border-top: 0; }
-.lista-check li::before { content: ""; position: absolute; left: 4px; top: 18px; width: 12px; height: 7px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+.lista-check li::before { content: ""; position: absolute; left: 4px; top: 18px; width: 12px; height: 7px; border-left: 2px solid var(--positivo); border-bottom: 2px solid var(--positivo); transform: rotate(-45deg); }
 .resgate { border-radius: var(--raio); background: var(--surface-2); border: 1px solid var(--border); padding: var(--e-4) var(--e-5); }
 .resgate p { font-size: var(--t-peq); color: var(--muted); margin-top: 6px; }
 .resgate-nota { font-size: var(--t-peq); color: var(--muted); margin-top: var(--e-4); }
@@ -519,6 +534,8 @@ tbody tr:hover { background: var(--surface-2); }
   .link--discord:hover { border-color: var(--discord); }
   .link--spotify:hover { border-color: var(--spotify); }
   .link--spotify:hover .link-icone { background: var(--spotify); color: #0B0B0B; }
+  .link--whatsapp:hover { border-color: var(--whatsapp); }
+  .link--whatsapp:hover .link-icone { background: var(--whatsapp); color: #0B2A17; }
   .link--instagram:hover { border-color: #E1306C; }
   .link--instagram:hover .link-icone { background: #E1306C; color: #FFF; }
   .link--tiktok:hover, .link--x:hover, .link--threads:hover { border-color: var(--text); }
@@ -570,7 +587,7 @@ tbody tr:hover { background: var(--surface-2); }
 .filmes { align-items: start; }
 .filme { display: flex; flex-direction: column; transition: transform var(--crescer), box-shadow .3s ease, border-color .3s ease; }
 @media (hover: hover) { .filme:hover { transform: translateY(-4px); box-shadow: 0 22px 44px -28px rgba(0,0,0,.35); } }
-.filme--lider { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line); }
+.filme--lider { border-color: var(--positivo-line); box-shadow: 0 0 0 1px var(--positivo-line); }
 .filme-capa .capa { border: 0; border-radius: 0; }
 .filme-corpo { padding: var(--e-5); display: flex; flex-direction: column; gap: 10px; }
 .filme-nome { font-size: var(--t-d3); }
@@ -588,7 +605,7 @@ tbody tr:hover { background: var(--surface-2); }
 #filmes + .ultimos { margin-top: var(--e-6); }
 
 /* aviso de vencedor da rodada do cinema */
-.vencedor-aviso { display: flex; align-items: center; gap: var(--e-4); margin-bottom: var(--e-6); padding: var(--e-5) var(--e-6); border-radius: var(--raio-lg); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.vencedor-aviso { display: flex; align-items: center; gap: var(--e-4); margin-bottom: var(--e-6); padding: var(--e-5) var(--e-6); border-radius: var(--raio-lg); background: var(--positivo-soft); border: 1px solid var(--positivo-line); }
 .vencedor-aviso[hidden] { display: none; }
 .vencedor-aviso b { font-size: 20px; }
 .vencedor-aviso span:not(.vencedor-icone) { display: block; color: var(--muted); font-size: var(--t-peq); }

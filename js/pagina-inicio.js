@@ -13,6 +13,7 @@ $("btnYt").insertAdjacentHTML("afterbegin", ICONES.youtube);
 $("btnSpotify").insertAdjacentHTML("afterbegin", ICONES.spotify);
 $("btnDiscord").insertAdjacentHTML("afterbegin", ICONES.discord);
 $("btnLivepix").insertAdjacentHTML("afterbegin", ICONES.livepix);
+$("btnWhatsapp").insertAdjacentHTML("afterbegin", ICONES.whatsapp);
 
 /* ---------- Últimos vídeos ---------- */
 videos("gameplays").then(lista => {
