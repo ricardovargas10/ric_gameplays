@@ -1,12 +1,12 @@
 // Qual votação esta tela mostra: a principal ou a entre lives (endereço com ?lista=entre)
 // (a página de Jogos do site marca isso no <html data-lista="entre">)
 const PEDIDA = new URLSearchParams(location.search).get("lista") || document.documentElement.dataset.lista;
-export const LISTA = ["entre", "frequentes"].includes(PEDIDA) ? PEDIDA : "principal";
+export const LISTA = ["entre", "frequentes", "cinema"].includes(PEDIDA) ? PEDIDA : "principal";
 
 // No PC do Ric as telas falam direto com o servidor; no site público leem a cópia publicada (Hostinger ou, no antigo, Supabase)
 export const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 // Frequentes não têm votação: a página usa a lista deles no lugar das opções
-const daLista = s => (LISTA === "entre" && s.entre ? { ...s, ...s.entre } : LISTA === "frequentes" ? { ...s, opcoes: s.frequentes || [] } : s);
+const daLista = s => (LISTA === "entre" && s.entre ? { ...s, ...s.entre } : LISTA === "cinema" ? { ...s, opcoes: [], ultimos: [], total: 0, assistidos: [], ...(s.cinema || {}) } : LISTA === "frequentes" ? { ...s, opcoes: s.frequentes || [] } : s);
 
 // Recebe o estado da votação e cada voto na hora em que acontece.
 // Com ?lista=entre, a tela recebe os dados da votação entre lives no lugar da principal.
@@ -26,12 +26,12 @@ export function conectar({ aoEstado, aoVoto, todas = false }) {
 // o site antigo na Vercel continua lendo do Supabase até ser desligado.
 async function conectarPublico({ aoEstado, aoVoto, todas }) {
   const linhas = {};
-  const ultimoVisto = { principal: 0, entre: 0 };
+  const ultimoVisto = { principal: 0, entre: 0, cinema: 0 };
 
   // votos novos = nomes novos em "últimos votos"; viram a roleta de nomes como no PC
   function votosNovos(placar, primeira) {
-    for (const lista of ["principal", "entre"]) {
-      const bloco = lista === "entre" ? placar.entre : placar;
+    for (const lista of ["principal", "entre", "cinema"]) {
+      const bloco = lista === "principal" ? placar : placar[lista];
       const ult = bloco?.ultimos || [];
       if (!primeira && (todas || lista === LISTA)) {
         ult.filter(u => u.t > ultimoVisto[lista]).reverse().forEach(u => {
