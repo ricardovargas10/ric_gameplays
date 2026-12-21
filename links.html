@@ -61,6 +61,11 @@
     <a class="link link--site" href="/"><span class="link-icone" data-icone="site"></span><span class="link-textos"><b>Site</b><span>votação, jogos e biblioteca do canal</span></span><span class="link-seta">→</span></a>
   </div>
 
+  <p class="links-grupo">Fale comigo</p>
+  <div class="links-pilha">
+    <a class="link link--email" href="mailto:contato.ricgameplays@gmail.com" data-copiar-email="contato.ricgameplays@gmail.com"><span class="link-icone" data-icone="email"></span><span class="link-textos"><b>E-mail</b><span>contato.ricgameplays@gmail.com</span></span><span class="link-seta">→</span></a>
+  </div>
+
   <p class="links-horario"><span class="ponto"></span>Live todos os dias às 19h!</p>
 
   <div class="cartao cartao--peq links-sobre">
@@ -77,6 +82,25 @@ import { videos } from "/js/util.js";
 import { esc, ICONES } from "/js/componentes.js";
 const $ = id => document.getElementById(id);
 $("ano").textContent = new Date().getFullYear();
+
+// clique no e-mail: copia o endereço e mostra o aviso; se o navegador não deixar copiar, abre o app de e-mail
+document.querySelector("[data-copiar-email]").addEventListener("click", async e => {
+  e.preventDefault();
+  const link = e.currentTarget;
+  try { await navigator.clipboard.writeText(link.dataset.copiarEmail); }
+  catch { location.href = link.href; return; }
+  let aviso = document.querySelector(".aviso-copiado");
+  if (!aviso) {
+    aviso = document.createElement("div");
+    aviso.className = "aviso-copiado";
+    aviso.setAttribute("role", "status");
+    document.body.appendChild(aviso);
+  }
+  aviso.textContent = "E-mail copiado";
+  aviso.classList.add("aviso-copiado--on");
+  clearTimeout(aviso.tempo);
+  aviso.tempo = setTimeout(() => aviso.classList.remove("aviso-copiado--on"), 2000);
+});
 
 // mesma lógica do link na bio: com a live no ar, o destaque vira "Ao vivo agora"; fora dela, o último vídeo
 async function atualizar() {
