@@ -92,10 +92,10 @@
 
     <section class="bloco">
       <h2>Recompensas</h2>
-      <p>Cria "Série: nome" para cada jogo marcado em É opção? e "Jogo: nome" para cada um marcado em Jogo curto? no Notion. Desmarcou, a recompensa desliga sozinha. Cada lista tem uma meta de votos igual para todos os jogos dela.</p>
-      <label for="custo">Custo de cada voto nas séries (RicPoints)</label>
+      <p>Cria "Jogo: nome" para cada jogo marcado em Na votação? no Notion. Desmarcou, a recompensa desliga sozinha. Cada lista tem uma meta de votos igual para todos os jogos dela.</p>
+      <label for="custo">Custo de cada voto nos jogos (RicPoints)</label>
       <input class="campo" id="custo" type="number" min="1">
-      <label for="metaSeries">Meta de cada série (votos)</label>
+      <label for="metaSeries">Meta de cada jogo (votos)</label>
       <input class="campo" id="metaSeries" type="number" min="1">
       <label for="metaCurtos">Meta de cada jogo curto (votos)</label>
       <input class="campo" id="metaCurtos" type="number" min="1">
@@ -107,7 +107,7 @@
     </section>
 
     <section class="bloco">
-      <h2>Votos das séries</h2>
+      <h2>Votos dos jogos</h2>
       <p>Ajuste manual e testes. Os testes aparecem no site, no telão e no overlay.</p>
       <div id="votos"></div>
       <div class="acoes">
@@ -152,6 +152,14 @@
         <button class="btn primario" id="salvarNotion">Salvar e sincronizar</button>
         <button class="btn" id="sincronizar">Sincronizar agora</button>
       </div>
+    </section>
+
+    <section class="bloco">
+      <h2>Agenda de lives</h2>
+      <p>Você marca as lives no Notion, na página <a href="https://app.notion.com/p/44518ed4dd2a8156a789e8412c7db76a" target="_blank" rel="noopener">Agenda de Lives</a>. Mudanças aparecem no site em até 3 minutos, mesmo com o PC desligado.</p>
+      <p>Clique uma vez para ligar. O token do Notion é guardado também na sua hospedagem (Hostinger), em uma pasta fechada.</p>
+      <div class="acoes"><button class="btn primario" id="ligarAgenda">Ligar a agenda no site</button></div>
+      <div class="dica" id="agendaTxt"></div>
     </section>
 
     <section class="bloco">
@@ -304,7 +312,7 @@ function renderAdmin() {
   });
 
   const l = $("links"); l.replaceChildren();
-  [["Overlay séries", admin.links.overlay, "Largura 470 · Altura 400"], ["Telão séries", admin.links.telao, "Largura 1920 · Altura 1080"],
+  [["Overlay jogos", admin.links.overlay, "Largura 470 · Altura 400"], ["Telão jogos", admin.links.telao, "Largura 1920 · Altura 1080"],
    ["Overlay jogos curtos", admin.links.overlayEntre, "Largura 470 · Altura 400"], ["Telão jogos curtos", admin.links.telaoEntre, "Largura 1920 · Altura 1080"],
    ["Telão frequentes", admin.links.telao + "?lista=frequentes", "Largura 1920 · Altura 1080"],
    ["Site", admin.links.site, "Para abrir no navegador"]].forEach(([nome, url, dica]) => {
@@ -385,6 +393,15 @@ $("salvarSupabase").onclick = async e => {
     $("sbPublica").value = ""; $("sbSecreta").value = ""; renderAdmin();
     toast(admin.supabase.erro ? "Supabase: " + admin.supabase.erro : "Placar enviado para o site público");
   } catch (err) { toast(err.message); }
+  e.target.disabled = false;
+};
+$("ligarAgenda").onclick = async e => {
+  e.target.disabled = true;
+  try {
+    const d = await post("agenda/ligar");
+    $("agendaTxt").textContent = `Agenda ligada. ${d.lives === 1 ? "1 live marcada" : `${d.lives} lives marcadas`} no Notion.`;
+    toast("Agenda ligada no site");
+  } catch (err) { $("agendaTxt").textContent = err.message; toast(err.message); }
   e.target.disabled = false;
 };
 $("sincronizar").onclick = async () => { admin = await post("notion/sincronizar"); renderAdmin(); toast("Lista atualizada"); };

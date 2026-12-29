@@ -46,11 +46,11 @@ votacao.ultimosCinema = votacao.ultimosCinema || [];
 votacao.cinema = votacao.cinema || { fila: [], assistidos: [], rodada: 1 };
 const jaVenceu = id => votacao.cinema.fila.some(x => x.id === id) || votacao.cinema.assistidos.some(x => x.id === id);
 
-// Duas votações: Séries (jogos longos, "É opção?" no Notion) e Jogos (rápidos, entre lives, "Jogo curto?")
+// Votações: principal (os jogos do canal), entre (jogos curtos, sem votação hoje) e cinema (filmes)
 // prefixosAntigos: nomes que as recompensas já tiveram, para ainda reconhecer resgates feitos com eles
 const LISTAS = {
   // cada lista tem uma meta só em votos, igual para todos os jogos dela (ajustável no admin)
-  principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Voto: "], chave: id => id, itens: () => jogos, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para a próxima série." },
+  principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Série: ", "Voto: "], chave: id => id, itens: () => jogos, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para o próximo jogo." },
   entre: { campo: "entreLives", votos: "votosEntre", ultimos: "ultimosEntre", zerado: "zeradoEmEntre", prefixo: PREFIXO_ENTRE, prefixosAntigos: ["Entre lives: "], chave: id => "entre:" + id, itens: () => jogos, custo: () => conta.twitch.custoEntre || 100, semVotacao: true, metaFixaVotos: () => conta.twitch.metaCurtos || 20, prompt: "Seu voto soma pontos para o próximo jogo entre lives." },
   // Cinema no Discord: filmes da base "Filmes" do Notion, recompensa "Filme: nome do filme"
   cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, disputa: true, itens: () => filmes.filter(f => !jaVenceu(f.id)), custo: () => conta.twitch.custoCinema || 100, metaFixaVotos: () => conta.twitch.metaCinema || 20, prompt: "Seu voto ajuda a escolher o filme do cinema no Discord." }
@@ -128,12 +128,59 @@ function jogoPublico(j, lista = "principal") {
     afiliado: !!j.afiliado
   };
 }
+/* capa do filme: o arquivo da coluna Capa no Notion tem link que expira em 1 hora.
+   O PC baixa uma cópia (data/capas-filmes), entrega em /capas-filmes/... e manda a mesma cópia pra Hostinger. */
+const PASTA_CAPAS = path.join(import.meta.dirname, "data", "capas-filmes");
+fs.mkdirSync(PASTA_CAPAS, { recursive: true });
+const capasFilmes = ler("capas-filmes.json", {}); // id do filme -> { nome, origem, naHostinger }
+const linkExpira = u => /X-Amz-|amazonaws\.com|secure\.notion-static\.com|file\.notion\.so/.test(u || "");
+function nomeDaCapa(f) {
+  const semConsulta = String(f.capaNotion).split("?")[0];
+  const ext = (semConsulta.match(/\.(jpe?g|png|webp|gif)$/i)?.[1] || "jpg").toLowerCase().replace("jpeg", "jpg");
+  return `${f.id}-${crypto.createHash("sha1").update(semConsulta).digest("hex").slice(0, 10)}.${ext}`;
+}
+let guardandoCapas = false;
+async function guardarCapasFilmes() {
+  if (guardandoCapas) return;
+  guardandoCapas = true;
+  let mudou = false;
+  for (const f of filmes) {
+    if (!linkExpira(f.capaNotion)) continue;
+    const nome = nomeDaCapa(f);
+    const atual = capasFilmes[f.id];
+    const arquivo = path.join(PASTA_CAPAS, nome);
+    try {
+      if (!atual || atual.nome !== nome || !fs.existsSync(arquivo)) {
+        const r = await fetch(f.capaNotion);
+        if (!r.ok) throw new Error("Notion respondeu " + r.status);
+        fs.writeFileSync(arquivo, Buffer.from(await r.arrayBuffer()));
+        if (atual?.nome && atual.nome !== nome) fs.rmSync(path.join(PASTA_CAPAS, atual.nome), { force: true }); // troca de imagem: a antiga sai
+        capasFilmes[f.id] = { nome, naHostinger: false };
+        mudou = true;
+      }
+      if (!capasFilmes[f.id].naHostinger && hostinger.chave) {
+        const r = await fetch(hostinger.url.replace(/placar\.php$/, "capa.php") + "?nome=" + encodeURIComponent(nome), {
+          method: "POST", headers: { "X-Chave": hostinger.chave, "Content-Type": "application/octet-stream" }, body: fs.readFileSync(arquivo)
+        });
+        if (r.ok) { capasFilmes[f.id].naHostinger = true; mudou = true; }
+      }
+    } catch (e) { console.error("Capa do filme " + f.nome + ":", e.message); }
+  }
+  if (mudou) { gravarAgora("capas-filmes.json", capasFilmes); avisarEstado(); }
+  guardandoCapas = false;
+}
+function capaDoFilme(f, i) {
+  const c = capasFilmes[f.id];
+  if (c && linkExpira(f.capaNotion) && c.nome === nomeDaCapa(f)) return "/capas-filmes/" + c.nome;
+  if (f.capaNotion && !linkExpira(f.capaNotion)) return f.capaNotion;
+  return i.capa || f.capaNotion || null; // pôster não entra: é vertical e tem texto
+}
 function filmePublico(f) {
   const i = filmeInfo[f.id] || {};
   return {
     id: f.id, nome: f.nome, opcao: f.opcao, status: f.status, assistidoEm: f.assistidoEm,
     ano: f.ano || i.ano || null, duracao: i.duracao || null, generos: f.generos?.length ? f.generos : (i.generos || []), nota: i.nota || null,
-    capa: f.capaNotion || i.capa || i.poster || null, poster: i.poster || null,
+    capa: capaDoFilme(f, i), poster: i.poster || null,
     sinopse: f.sinopseNotion || i.sinopse || null,
     imdbUrl: f.imdbUrl || (i.imdb ? `https://www.imdb.com/title/${i.imdb}/` : null),
     original: f.original || null, duracaoTexto: f.duracaoTexto || null, direcao: f.direcao || [], elenco: f.elenco || [], notaImdb: f.notaImdb || null, trailer: f.trailer || null,
@@ -315,11 +362,12 @@ async function sincronizarFilmes() {
   try {
     const antes = filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|");
     // a base tem séries e animes também; o cinema usa só os filmes
-    filmes = (await buscarFilmes({ token: conta.notion.token, databaseId: conta.notion.filmesId || FILMES_PADRAO })).filter(f => f.opcao || jaVenceu(f.id));
+    filmes = (await buscarFilmes({ token: conta.notion.token, databaseId: conta.notion.filmesId || FILMES_PADRAO })).filter(f => (!f.categoria || f.categoria === "Filme") && (f.opcao || jaVenceu(f.id)));
     gravar("filmes.json", filmes);
     Object.assign(fonteFilmes, { ultimaSync: Date.now(), erro: null });
     avisarEstado();
     completarFilmes();
+    guardarCapasFilmes();
     if (filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|") !== antes) atualizarRecompensasSozinho();
   } catch (e) {
     Object.assign(fonteFilmes, { erro: e.message });
@@ -401,7 +449,7 @@ async function completarIgdb() {
 
 /* ---------- servidor ---------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
-const PAGINAS = { "/": "index.html", "/series": "series.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/telao-antigo": "telao-antigo.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/cinema": "cinema.html" };
+const PAGINAS = { "/": "index.html", "/agenda": "agenda.html", "/votacao": "votacao.html", "/series": "votacao.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/telao-antigo": "telao-antigo.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/cinema": "cinema.html", "/privacidade": "privacidade.html", "/termos": "termos.html" };
 
 function json(res, codigo, dados) {
   res.writeHead(codigo, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -575,6 +623,20 @@ async function rotaAdmin(req, res, url) {
       await sincronizarNotion();
       return json(res, 200, estadoAdmin());
     }
+    if (r === "agenda/ligar") {
+      // manda a chave do Notion para o site (api/ligar-notion.php), só por clique no painel: a agenda passa a funcionar com o PC desligado
+      if (!conta.notion.token) return json(res, 400, { erro: "Salve o token do Notion primeiro" });
+      const destino = hostinger.url.replace(/placar\.php$/, "ligar-notion.php");
+      if (!destino.startsWith("https://")) return json(res, 400, { erro: "O endereço do site precisa ser https" });
+      try {
+        const resp = await fetch(destino, { method: "POST", headers: { "X-Chave": hostinger.chave, "Content-Type": "application/json" }, body: JSON.stringify({ token: conta.notion.token }) });
+        const d = await resp.json().catch(() => ({}));
+        if (!resp.ok) return json(res, 400, { erro: d.erro === "sem-acesso"
+          ? "O Notion não deixou ler a agenda. Na página Agenda de Lives, abra os três pontinhos, Conexões, e adicione a mesma conexão da base de jogos."
+          : d.erro || `O site respondeu ${resp.status}` });
+        return json(res, 200, { ok: true, lives: d.lives });
+      } catch { return json(res, 400, { erro: "Não consegui falar com o site" }); }
+    }
     if (r === "supabase") {
       if (typeof corpo.url === "string" && corpo.url.trim()) {
         const u = corpo.url.trim().replace(/\/+$/, "");
@@ -704,7 +766,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   // vídeos e números: quem busca é o site na Hostinger; aqui no PC só repassa
-  if (["/api/videos.php", "/api/numeros.php", "/api/live.php"].includes(url.pathname)) {
+  if (["/api/videos.php", "/api/numeros.php", "/api/live.php", "/api/agenda.php", "/api/playlists.php"].includes(url.pathname)) {
     try {
       const r = await fetch(hostinger.url.replace(/placar\.php$/, url.pathname.split("/").pop()) + url.search);
       res.writeHead(r.status, { "Content-Type": "application/json; charset=utf-8" });
@@ -712,12 +774,27 @@ const servidor = http.createServer(async (req, res) => {
     } catch { res.writeHead(502); return res.end("[]"); }
   }
 
+  // cópia das capas dos filmes (a mesma pasta existe na Hostinger)
+  const capa = url.pathname.match(/^\/capas-filmes\/([a-f0-9-]+\.(jpg|png|webp|gif))$/);
+  if (capa) {
+    return fs.readFile(path.join(PASTA_CAPAS, capa[1]), (err, dados) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { "Content-Type": TIPOS["." + capa[2]] || "image/jpeg", "Cache-Control": "public, max-age=86400" });
+      res.end(dados);
+    });
+  }
+
   // arquivos do site (/jogos/nome-do-jogo abre a página do jogo)
   const arquivo = PAGINAS[url.pathname] || (/^\/jogos\/[a-z0-9-]+\/?$/.test(url.pathname) ? "jogo.html" : url.pathname.slice(1));
   const caminho = url.pathname === "/admin" ? ADMIN_HTML : path.resolve(PUBLICO, arquivo);
   if (caminho !== ADMIN_HTML && !caminho.startsWith(PUBLICO + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(caminho, (err, dados) => {
-    if (err) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Página não encontrada"); }
+    if (err) {
+      return fs.readFile(path.join(PUBLICO, "404.html"), (e2, pagina404) => {
+        res.writeHead(404, { "Content-Type": e2 ? "text/plain; charset=utf-8" : "text/html; charset=utf-8" });
+        res.end(e2 ? "Página não encontrada" : pagina404);
+      });
+    }
     res.writeHead(200, { "Content-Type": TIPOS[path.extname(caminho)] || "application/octet-stream", "Cache-Control": "no-cache" });
     res.end(dados);
   });

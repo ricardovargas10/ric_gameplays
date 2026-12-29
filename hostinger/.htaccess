@@ -1,17 +1,24 @@
 # Site do Ric Gameplays na Hostinger (lives.temeron.com.br)
 Options -Indexes
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 RewriteEngine On
 # página de cada jogo: /jogos/hytale abre jogo.html (o script lê o nome no endereço)
 RewriteRule ^jogos/[a-z0-9-]+/?$ jogo.html [L]
 # a antiga página Frequentes agora é uma seção da página Jogos
 RewriteRule ^frequentes/?$ /jogos#frequentes [R=301,NE,L]
-# endereços sem .html: /series abre series.html
+# a votação dos jogos morava em /series
+RewriteRule ^series/?$ /votacao [R=301,L]
+# endereços sem .html: /votacao abre votacao.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
+# o que não existe abre a página 404 do site (com status 404)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ 404.php [L]
 
 # páginas e scripts sempre frescos depois de cada atualização
 <IfModule mod_headers.c>

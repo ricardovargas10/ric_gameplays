@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/sistema.css">
+<link rel="stylesheet" href="/css/suico.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
@@ -16,9 +17,8 @@
 
 <main>
   <section class="container pagina-topo">
-    <p class="olho">Apoie o canal</p>
-    <h1 class="pagina-titulo">Tem jeito de ajudar sem gastar nada.</h1>
-    <p class="lead">Assistir, se inscrever e aparecer no chat já sustentam o canal. É isso que faz o episódio chegar em mais gente, e não custa nada.</p>
+    <h1 class="pagina-titulo">Apoie o canal</h1>
+    <p class="lead">Inscrição, participação no chat e compartilhamento ajudam o canal sem custo. Também é possível contribuir com um Pix ou uma assinatura na Twitch.</p>
     <div class="linha">
       <a class="botao botao--principal botao--yt" href="https://youtube.com/@ric_gameplays?sub_confirmation=1" target="_blank" rel="noopener" data-icone="youtube">Inscrever-se no canal</a>
       <a class="botao botao--secundario botao--discord-hover" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener" data-icone="discord">Entrar no Discord</a>
@@ -41,8 +41,8 @@
         <div class="cartao">
           <h3 class="cartao-titulo">Como usar</h3>
           <div class="resgate">
-            <div class="linha" style="justify-content: space-between"><b>Série: nome da série</b><span class="pilula pilula--destaque"><span class="custo-voto">250</span>&nbsp;pontos</span></div>
-            <p>Vota na próxima série da fila. Quem bate <span class="meta-votos">40</span> votos trava a posição.</p>
+            <div class="linha" style="justify-content: space-between"><b>Jogo: nome do jogo</b><span class="pilula pilula--destaque"><span class="custo-voto">250</span>&nbsp;pontos</span></div>
+            <p>Vota no próximo jogo do canal. Com <span class="meta-votos">40</span> votos, o jogo garante lugar na fila.</p>
           </div>
           <p class="resgate-nota">Os outros resgates mudam com frequência: veja a lista no chat da Twitch.</p>
         </div>
@@ -52,21 +52,21 @@
 
   <section class="secao">
     <div class="container">
-      <div class="secao-topo"><h2>De graça também ajuda</h2><p class="sub">é assim que o canal cresce</p></div>
+      <div class="secao-topo"><h2>Apoie sem custo</h2></div>
       <div class="grade" style="--colunas: 3">
         <div class="cartao ajuda">
           <h3>Se inscreva no canal</h3>
-          <p>O canal de gameplays é onde os episódios ficam. Inscrição e sino contam para o alcance.</p>
+          <p>Ative o sino para receber avisos de vídeos novos.</p>
           <a class="botao botao--secundario botao--peq botao--yt" href="https://youtube.com/@ric_gameplays?sub_confirmation=1" target="_blank" rel="noopener" data-icone="youtube">@ric_gameplays</a>
         </div>
         <div class="cartao ajuda">
           <h3>Siga na Twitch</h3>
-          <p>Seguir avisa você quando a live começa e acumula RicPoints enquanto você assiste.</p>
+          <p>Receba avisos de live e acumule RicPoints enquanto assiste.</p>
           <a class="botao botao--secundario botao--peq botao--twitch" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">ric_gameplays</a>
         </div>
         <div class="cartao ajuda">
           <h3>Chame alguém</h3>
-          <p>Mandar um episódio para quem joga o mesmo jogo vale mais do que qualquer anúncio.</p>
+          <p>Envie um episódio para alguém que gosta do mesmo jogo.</p>
           <button type="button" class="botao botao--secundario botao--peq" id="compartilhar">Compartilhar o site</button>
         </div>
       </div>
@@ -75,23 +75,23 @@
 
   <section class="secao secao--cinza">
     <div class="container">
-      <div class="secao-topo"><h2>Se quiser ajudar mais</h2><p class="sub">nada disso é obrigatório</p></div>
+      <div class="secao-topo"><h2>Contribua</h2></div>
       <div class="grade" style="--colunas: 2">
         <div class="cartao ajuda">
           <h3>LivePix</h3>
-          <p>Pix de qualquer valor com mensagem. O alerta aparece na live na hora e eu leio em voz alta.</p>
+          <p>Envie um Pix de qualquer valor com uma mensagem, exibida e lida durante a live.</p>
           <a class="botao botao--secundario botao--peq botao--livepix" href="https://livepix.gg/ricgameplays" target="_blank" rel="noopener" data-icone="livepix">Mandar um Pix</a>
         </div>
         <div class="cartao ajuda">
           <h3>Virar sub na Twitch</h3>
-          <p>Assinatura mensal do canal, com emotes e chat sem anúncio. Quem tem Prime assina de graça uma vez por mês.</p>
+          <p>Assinatura mensal do canal na Twitch. Quem tem Prime conta com uma assinatura por mês sem custo adicional.</p>
           <a class="botao botao--secundario botao--peq botao--twitch" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Assinar o canal</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="container" style="padding: var(--e-9) 0"><ric-discord texto="Estar no Discord já é apoio: é de lá que saem as sugestões de jogo e a playlist das lives."></ric-discord></section>
+  <section class="container" style="padding: var(--e-9) 0"><ric-discord texto="Sugira jogos e ajude a montar a playlist das lives."></ric-discord></section>
 </main>
 
 <ric-rodape></ric-rodape>

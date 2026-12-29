@@ -9,20 +9,20 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/sistema.css">
+<link rel="stylesheet" href="/css/suico.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
-<ric-topo pagina="cinema"></ric-topo>
+<ric-topo pagina="votacao"></ric-topo>
 
 <main>
   <section class="container pagina-topo">
-    <span class="selo selo--peq"><span class="ponto"></span>Votação aberta</span>
-    <h1 class="pagina-titulo">Qual filme a gente assiste no Discord?</h1>
-    <p class="lead">Eu separo os filmes, a comunidade escolhe. Resgate <strong style="color: var(--text)">"Filme: nome do filme"</strong> com RicPoints na Twitch, e o mais votado vira a sessão de cinema no Discord.</p>
+    <nav class="abas" aria-label="Votações"><a href="/votacao">Jogos</a><a href="/cinema" aria-current="page">Cinema</a></nav>
+    <h1 class="pagina-titulo">Vote no próximo filme</h1>
+    <p class="lead">O filme mais votado é exibido em uma sessão de cinema no Discord. O voto é feito com RicPoints, no chat da Twitch.</p>
     <div class="linha">
-      <a class="botao botao--discord" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener" data-icone="discord">Entrar no Discord</a>
-      <a class="botao botao--secundario botao--twitch" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Votar na Twitch</a>
-      <a class="botao botao--secundario" href="/telao?lista=cinema" data-icone="tela">Abrir o telão do cinema</a>
+      <a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Votar na Twitch</a>
+      <a class="botao botao--secundario" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener" data-icone="cinefy">Filmes e séries no Cinefy</a>
     </div>
   </section>
 
@@ -30,14 +30,14 @@
 
   <section class="secao" id="secFila" hidden style="padding-top: 0">
     <div class="container">
-      <div class="secao-topo"><h2>Próximas sessões</h2><p class="sub">os vencedores, na ordem em que ganharam</p></div>
+      <div class="secao-topo"><h2>Próximas sessões</h2><p class="sub">filmes escolhidos, em ordem de exibição</p></div>
       <div class="cartao lista-cartao"><ul class="lista-jogos" id="fila"></ul></div>
     </div>
   </section>
 
   <section class="secao secao--cinza">
     <div class="container">
-      <div class="secao-topo"><h2>Na disputa</h2><p class="sub" id="subVotacao">rodada <span id="rodada">1</span> · o primeiro a bater <span class="meta-votos">20</span> votos vence e os outros zeram</p></div>
+      <div class="secao-topo"><h2>Na disputa</h2><p class="sub" id="subVotacao">rodada <span id="rodada">1</span> · vence o primeiro filme com <span class="meta-votos">20</span> votos</p></div>
       <div class="grade filmes" style="--colunas: 3" id="filmes"><p style="color: var(--muted)">Carregando os filmes…</p></div>
       <div class="ultimos" id="ultimosBox" hidden>
         <span class="ultimos-rotulo">Últimos votos:</span>
@@ -50,22 +50,22 @@
     <div class="container">
       <div class="secao-topo"><h2>Como votar</h2></div>
       <div class="grade" style="--colunas: 3">
-        <div class="cartao passo"><p class="passo-n">1</p><p class="passo-titulo">Acumule RicPoints</p><p class="passo-texto">Os pontos sobem sozinhos enquanto você assiste à live na Twitch.</p></div>
-        <div class="cartao passo"><p class="passo-n">2</p><p class="passo-titulo">Resgate o filme</p><p class="passo-texto">No chat, resgate "Filme: nome do filme" por <span class="custo-voto">100</span> RicPoints.</p></div>
-        <div class="cartao passo"><p class="passo-n">3</p><p class="passo-titulo">Vence quem chegar primeiro</p><p class="passo-texto">O primeiro filme a bater a meta ganha a rodada e entra na fila de sessões do Discord. Os outros zeram e a disputa recomeça.</p></div>
+        <div class="cartao passo"><p class="passo-n">1</p><p class="passo-titulo">Assista à live</p><p class="passo-texto">Você recebe RicPoints, os pontos do canal, enquanto assiste na Twitch.</p></div>
+        <div class="cartao passo"><p class="passo-n">2</p><p class="passo-titulo">Resgate seu voto</p><p class="passo-texto">No chat, resgate "Filme: nome do filme" por <span class="custo-voto">100</span> RicPoints.</p></div>
+        <div class="cartao passo"><p class="passo-n">3</p><p class="passo-titulo">Acompanhe o resultado</p><p class="passo-texto">O primeiro filme a atingir a meta vence a rodada. Os votos dos demais voltam a zero na rodada seguinte.</p></div>
       </div>
     </div>
   </section>
 
   <section class="secao secao--cinza" id="secAssistidos" hidden>
     <div class="container">
-      <div class="secao-topo"><h2>Já assistimos</h2><p class="sub">as sessões que já rolaram</p></div>
+      <div class="secao-topo"><h2>Já assistimos</h2><p class="sub">sessões realizadas no Discord</p></div>
       <div class="grade grade--capas" style="--colunas: 4" id="assistidos"></div>
     </div>
   </section>
 
   <section class="container" style="padding: var(--e-9) 0">
-    <ric-discord texto="É no Discord que a sessão de cinema acontece: entre para assistir junto com a galera."></ric-discord>
+    <ric-discord texto="As sessões de cinema acontecem no Discord."></ric-discord>
   </section>
 </main>
 

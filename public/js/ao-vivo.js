@@ -57,7 +57,7 @@ async function conectarPublico({ aoEstado, aoVoto, todas }) {
         if (d?.atualizado && d.atualizado !== visto) {
           visto = d.atualizado;
           if (d.biblioteca) aplicar("biblioteca", d.biblioteca, primeira);
-          if (d.placar) aplicar("placar", d.placar, primeira);
+          if (d.placar) aplicar("placar", { ...d.placar, atualizado: d.atualizado }, primeira);
           primeira = false;
         }
       } catch {} // sem internet: tenta de novo na próxima volta
@@ -79,9 +79,9 @@ async function conectarPublico({ aoEstado, aoVoto, todas }) {
 }
 
 // textos que mudam entre as duas votações
-// Séries = jogos longos (votação principal); Jogos = jogos rápidos entre lives
+// principal = votação dos jogos; entre = jogos curtos, entre lives
 export const TEXTOS_LISTAS = {
-  principal: { titulo: "Próxima série", pergunta: "Qual a próxima série?", chip: "Série: nome da série", singular: "série" },
+  principal: { titulo: "Próximo jogo", pergunta: "Qual o próximo jogo?", chip: "Jogo: nome do jogo", singular: "jogo" },
   entre: { titulo: "Jogos curtos", pergunta: "Qual o próximo jogo curto?", chip: "Jogo: nome do jogo", singular: "jogo curto" },
   frequentes: { titulo: "Frequentes", pergunta: "Os jogos de sempre", chip: "Sempre no canal", singular: "jogo" }
 };
@@ -99,6 +99,29 @@ export function ordenar(opcoes) {
   const fila = j => j.ordemMeta ?? Infinity;
   return [...opcoes].sort((a, b) => (fila(a) === fila(b) ? 0 : fila(a) - fila(b)) || b.votos - a.votos || a.nome.localeCompare(b.nome));
 }
+
+/* posição de cada opção (lista já ordenada): votos iguais dividem a posição (1º, 1º, 3º);
+   quem ainda não tem voto fica sem posição; quem bateu a meta segue a ordem da fila */
+export function posicoes(ordem) {
+  const r = [];
+  ordem.forEach((j, i) => {
+    const a = ordem[i - 1];
+    const naFila = j.ordemMeta != null;
+    const mesma = a && !naFila && a.ordemMeta == null && a.votos === j.votos;
+    r.push({ pos: mesma ? r[i - 1].pos : i + 1, semVoto: !naFila && !j.votos });
+  });
+  r.forEach(p => {
+    p.empate = !p.semVoto && r.filter(x => x.pos === p.pos).length > 1;
+    p.lider = p.pos === 1 && !p.semVoto;
+  });
+  return r;
+}
+/* quem está na frente: um só ou vários empatados ("A e B", "A, B e C") */
+export function naFrente(ordem) {
+  const p = posicoes(ordem);
+  return ordem.filter((_, i) => p[i].lider);
+}
+export const juntarNomes = nomes => nomes.length < 2 ? (nomes[0] || "") : nomes.slice(0, -1).join(", ") + " e " + nomes[nomes.length - 1];
 
 export function el(tag, cls, texto) {
   const e = document.createElement(tag);

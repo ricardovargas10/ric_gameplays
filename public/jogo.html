@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/sistema.css">
+<link rel="stylesheet" href="/css/suico.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
@@ -20,38 +21,43 @@
   </div>
 
   <section class="container jogo-ficha">
-    <div class="jogo-lado">
-      <div id="capaVertical"></div>
-      <a class="botao botao--principal botao--bloco" id="loja" href="#" target="_blank" rel="noopener" hidden>Ver na Steam</a>
-    </div>
     <div class="jogo-texto">
       <div class="linha" id="pilulas" style="gap: var(--e-2); margin-bottom: var(--e-4)"></div>
       <h1 class="jogo-nome" id="nome">Carregando…</h1>
-      <p class="jogo-sinopse" id="sinopse"></p>
-      <dl class="jogo-dados">
-        <div><dt class="rotulo">Gêneros</dt><dd id="generos">—</dd></div>
-        <div><dt class="rotulo">Lançamento</dt><dd id="lancamento">—</dd></div>
-        <div><dt class="rotulo">Desenvolvedora</dt><dd id="desenvolvedora">—</dd></div>
-        <div><dt class="rotulo">Modo</dt><dd id="modo">—</dd></div>
-      </dl>
-      <div class="cartao cartao--peq jogo-status">
-        <p class="rotulo">Status no canal</p>
-        <p id="status"></p>
+      <p class="jogo-status" id="status"></p>
+      <p class="jogo-jogado" id="jogado" hidden></p>
+      <div class="linha jogo-acoes">
+        <a class="botao botao--principal" id="principal" href="#" target="_blank" rel="noopener" hidden></a>
+        <a class="botao botao--secundario" id="loja" href="#" target="_blank" rel="noopener" hidden>Ver na Steam</a>
       </div>
+      <p class="jogo-sinopse" id="sinopse"></p>
     </div>
+    <dl class="cartao jogo-dados">
+      <div><dt>Gêneros</dt><dd id="generos">—</dd></div>
+      <div><dt>Lançamento</dt><dd id="lancamento">—</dd></div>
+      <div><dt>Desenvolvedora</dt><dd id="desenvolvedora">—</dd></div>
+      <div><dt>Modo</dt><dd id="modo">—</dd></div>
+    </dl>
   </section>
 
   <section class="secao secao--cinza" id="secServidores" hidden>
     <div class="container">
-      <div class="secao-topo"><h2>Jogue comigo</h2><p class="sub">os servidores em que eu jogo</p></div>
+      <div class="secao-topo"><h2>Jogue Hytale comigo</h2><p class="sub">servidores em que eu jogo durante as lives</p></div>
       <div class="grade" style="--colunas: 2" id="servidores"></div>
+    </div>
+  </section>
+
+  <section class="secao" id="secPlaylists" hidden>
+    <div class="container">
+      <div class="secao-topo"><h2>Assista no YouTube</h2><p class="sub">começa no primeiro episódio</p></div>
+      <div class="grade videos-lista" style="--colunas: 3" id="playlists"></div>
     </div>
   </section>
 
   <section class="secao" id="secVideos" hidden>
     <div class="container">
-      <div class="secao-topo"><h2 id="tituloVideos">Vídeos</h2><p class="sub">do canal @ric_gameplays</p><a class="acao" href="/videos">Ver todos os vídeos →</a></div>
-      <div class="grade" style="--colunas: 3" id="videos"></div>
+      <div class="secao-topo"><h2>Episódios mais recentes</h2><p class="sub">do canal @ric_gameplays</p><a class="acao" href="/videos">Ver todos os vídeos →</a></div>
+      <div class="grade videos-lista" style="--colunas: 3" id="videos"></div>
     </div>
   </section>
 

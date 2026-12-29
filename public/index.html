@@ -3,79 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ric Gameplays · Lives todo dia às 19h</title>
-<meta name="description" content="Canal de gameplays e lives do Ric, todo dia às 19h na Twitch e no YouTube. A comunidade escolhe a próxima série com RicPoints.">
+<title>Ric Gameplays · Lives na Twitch e gameplays no YouTube</title>
+<meta name="description" content="Lives de jogos todos os dias às 19h, na Twitch e YouTube. Veja a agenda da semana e vote no próximo jogo com RicPoints.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/sistema.css">
+<link rel="stylesheet" href="/css/suico.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="inicio"></ric-topo>
 
 <main>
+  <!-- 1. O que é, onde e quando -->
   <div class="container">
-    <section class="hero">
+    <section class="hero hero--inicio">
       <div class="hero-texto">
-        <p class="olho">Canal de gameplays e lives</p>
-        <h1>Todo dia às 19h,<br>com a comunidade escolhendo o jogo.</h1>
-        <p class="lead">Séries longas, jogos de sempre e votação com RicPoints. Quem assiste decide o que vem depois.</p>
+        <p class="olho">Ric Gameplays</p>
+        <h1>Lives todos os dias às&nbsp;19h, na Twitch e YouTube</h1>
+        <p class="lead" id="proxima" hidden></p>
         <div class="linha">
-          <a class="botao botao--principal botao--twitch" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" id="btnTwitch">Assistir ao vivo na Twitch</a>
-          <a class="botao botao--secundario botao--yt" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener" id="btnYt">Vídeos no @ric_gameplays</a>
+          <!-- fora da live convida a seguir (a Twitch avisa quando começa); com a live no ar, vira Assistir à live -->
+          <a class="botao botao--principal" id="principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Seguir na Twitch</a>
+          <a class="botao botao--secundario" href="#agenda">Ver a agenda</a>
         </div>
       </div>
-      <div class="hero-figura"><div><img src="/img/logo-canal.webp" alt="Ícone do canal: ilustração do rosto do Ric" width="760" height="760"></div></div>
+      <a class="destaque" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" aria-label="Abrir o canal na Twitch"><img src="/img/ric-live.webp" alt="Ric na mesa das lives, com um jogo aberto na tela" width="1200" height="675" fetchpriority="high"></a>
     </section>
-
-    <ric-discord></ric-discord>
   </div>
 
-  <section class="secao secao--cinza" style="margin-top: var(--e-9)">
+  <!-- 2. Quando tem live: a semana, de domingo a sábado -->
+  <section class="secao secao--cinza" id="agenda">
     <div class="container">
       <div class="secao-topo">
-        <h2>Últimos vídeos</h2>
-        <p class="sub">do canal @ric_gameplays</p>
-        <a class="acao" href="/videos">Ver todos os vídeos →</a>
+        <h2>Agenda da semana</h2>
+        <p class="sub"><span id="periodo"></span>horário de Brasília</p>
+        <a class="acao" href="/agenda">Ver a agenda completa →</a>
       </div>
-      <div class="grade" style="--colunas: 3" id="videos"></div>
+      <ol id="semana" class="semana"></ol>
+      <p class="agenda-aviso" id="agendaAviso">&nbsp;</p>
     </div>
   </section>
 
+  <!-- 3. Como participar -->
   <section class="secao">
-    <div class="container">
-      <div class="cartao">
-        <div class="secao-topo" style="margin-bottom: 10px">
-          <h2>Votação da próxima série</h2>
-          <span class="selo selo--peq"><span class="ponto"></span>Placar ao vivo</span>
-          <a class="acao" href="/series">Abrir o placar →</a>
-        </div>
-        <p style="color: var(--muted); margin-bottom: var(--e-7)">Resgate <strong style="color: var(--text); font-weight: 600">"Série: nome da série"</strong> por 250 RicPoints na Twitch. A primeira a bater <span class="meta-votos">40</span> votos trava a posição e entra na fila.</p>
-        <div class="pilha" style="gap: var(--e-5)" id="votacao"><p style="color: var(--muted)">Carregando o placar…</p></div>
-        <div class="ultimos" id="ultimosBox" hidden>
-          <span class="ultimos-rotulo">Últimos votos:</span>
-          <span class="ultimos-lista" id="ultimos"></span>
-        </div>
+    <div class="container participar">
+      <div>
+        <h2>Vote no próximo jogo</h2>
+        <ol class="passos">
+          <li><strong>Assista à live na Twitch</strong><span>Você recebe RicPoints, os pontos do canal, enquanto assiste.</span></li>
+          <li><strong>Resgate seu voto no chat</strong><span>Escolha a recompensa com o nome do jogo. Cada voto custa <span id="custoVoto">250</span> RicPoints.</span></li>
+          <li><strong>Acompanhe a fila</strong><span>Com <span id="metaVotos">40</span> votos, o jogo garante lugar na fila das lives.</span></li>
+        </ol>
+      </div>
+      <div class="cartao votacoes">
+        <h3>Votação de jogos</h3>
+        <p class="votacoes-data" id="atualizado">&nbsp;</p>
+        <div class="pilha" id="votacao"><i class="esqueleto"></i><i class="esqueleto"></i><i class="esqueleto"></i></div>
+        <a class="botao botao--secundario botao--peq botao--bloco" href="/votacao">Ver a votação completa</a>
+        <a class="votacoes-outra" href="/cinema">Ver também a votação de filmes →</a>
       </div>
     </div>
   </section>
 
+  <!-- 4. O que assistir fora da live -->
   <section class="secao secao--cinza">
     <div class="container">
       <div class="secao-topo">
-        <h2>Os jogos de sempre</h2>
-        <p class="sub">voltam toda semana, sem entrar na votação</p>
+        <h2>Vídeos recentes</h2>
+        <p class="sub">do canal @ric_gameplays</p>
+        <a class="acao" href="/videos">Ver todos os vídeos →</a>
       </div>
-      <div class="grade grade--capas" style="--colunas: 4" id="frequentes"></div>
+      <div class="grade videos-lista" style="--colunas: 3" id="videos"><i class="esqueleto esqueleto--video"></i><i class="esqueleto esqueleto--video"></i><i class="esqueleto esqueleto--video"></i></div>
     </div>
   </section>
 
+  <!-- 5. Onde continuar -->
   <section class="secao">
-    <div class="container linha-botoes">
-      <a class="botao botao--secundario botao--discord-hover" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener" id="btnDiscord">Discord</a>
-      <a class="botao botao--secundario botao--spotify" href="https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH" target="_blank" rel="noopener" id="btnSpotify">Playlist dos inscritos</a>
-      <a class="botao botao--secundario botao--livepix" href="https://livepix.gg/ricgameplays" target="_blank" rel="noopener" id="btnLivepix">LivePix</a>
+    <div class="container comunidade">
+      <ric-discord completo></ric-discord>
+      <ric-whatsapp></ric-whatsapp>
     </div>
   </section>
 
@@ -84,6 +92,7 @@
 
 <ric-rodape></ric-rodape>
 
+<script type="module" src="/js/icones-botoes.js"></script>
 <script type="module" src="/js/pagina-inicio.js"></script>
 </body>
 </html>
