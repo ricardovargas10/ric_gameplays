@@ -3,32 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Votação · Qual a próxima série? · Ric Gameplays</title>
-<meta name="description" content="Placar ao vivo da votação da próxima série do Ric Gameplays. Resgate Série: nome da série com RicPoints na Twitch.">
+<title>Votação do próximo jogo · Ric Gameplays</title>
+<meta name="description" content="Vote no próximo jogo do Ric Gameplays com RicPoints na Twitch e acompanhe os votos e a fila.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/sistema.css">
+<link rel="stylesheet" href="/css/suico.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
-<ric-topo pagina="series"></ric-topo>
+<ric-topo pagina="votacao"></ric-topo>
 
 <main>
   <section class="container votacao-topo">
+    <nav class="abas" aria-label="Votações"><a href="/votacao" aria-current="page">Jogos</a><a href="/cinema">Cinema</a></nav>
     <div class="votacao-cabeca">
-      <div style="flex: 999 1 520px; min-width: 0">
-        <span class="selo selo--peq"><span class="ponto"></span>Contando ao vivo</span>
-        <h1 class="votacao-titulo">Qual a próxima série?</h1>
+      <div>
+        <h1 class="votacao-titulo">Vote no próximo jogo</h1>
+        <p class="lead">Use seus RicPoints na Twitch. O jogo que chegar a <span class="meta-votos">40</span> votos garante lugar na fila das lives.</p>
+        <div class="linha">
+          <a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Votar na Twitch</a>
+          <a class="botao botao--secundario" href="#como-votar">Como votar</a>
+        </div>
       </div>
-      <div class="votacao-regra">
-        <p>Resgate <strong>Série: nome da série</strong> com RicPoints na Twitch. Cada série tem meta de <span class="meta-votos">40</span> votos.</p>
-        <a class="botao botao--secundario botao--peq" href="/telao" style="margin-top: var(--e-4)" data-icone="tela">Abrir o telão</a>
-      </div>
+      <p class="votacao-data"><span id="atualizado"></span><a class="acao--ferramenta" href="/telao">Telão</a></p>
     </div>
 
     <div class="votacao-grade">
-      <ol class="ranking" id="ranking" aria-label="Placar das séries"><li class="ranking-vazio">Carregando o placar…</li></ol>
+      <ol class="ranking" id="ranking" aria-label="Placar dos jogos"><li class="ranking-vazio">Carregando o placar…</li></ol>
 
       <aside class="votacao-lado">
         <div class="cartao cartao--limpo lider-cartao">
@@ -36,7 +39,7 @@
           <div style="padding: var(--e-5)">
             <p class="rotulo" id="liderRotulo">Na frente</p>
             <p class="lider-nome" id="liderNome">Nenhum voto ainda</p>
-            <p class="lider-info" id="liderInfo">O primeiro voto abre a corrida.</p>
+            <p class="lider-info" id="liderInfo">Seja a primeira pessoa a votar.</p>
           </div>
         </div>
 
@@ -53,29 +56,29 @@
 
   <section class="secao secao--cinza">
     <div class="container">
-      <div class="secao-topo"><h2>Como votar</h2></div>
+      <div class="secao-topo" id="como-votar"><h2>Como votar</h2></div>
       <div class="grade" style="--colunas: 3">
         <div class="cartao passo">
           <p class="passo-n">1</p>
-          <p class="passo-titulo">Acumule RicPoints</p>
-          <p class="passo-texto">Os pontos sobem sozinhos enquanto você assiste à live na Twitch.</p>
+          <p class="passo-titulo">Assista à live</p>
+          <p class="passo-texto">Você recebe RicPoints, os pontos do canal, enquanto assiste na Twitch.</p>
         </div>
         <div class="cartao passo">
           <p class="passo-n">2</p>
-          <p class="passo-titulo">Resgate a série</p>
-          <p class="passo-texto">No chat, resgate "Série: nome da série" por <span class="custo-voto">250</span> RicPoints e escreva o nome do jogo.</p>
+          <p class="passo-titulo">Resgate seu voto</p>
+          <p class="passo-texto">No chat, abra as recompensas e escolha "Jogo: nome do jogo". Cada voto custa <span class="custo-voto">250</span> RicPoints.</p>
         </div>
         <div class="cartao passo">
           <p class="passo-n">3</p>
-          <p class="passo-titulo">A meta trava a posição</p>
-          <p class="passo-texto">Ao chegar em <span class="meta-votos">40</span> votos, a série entra na fila e a posição dela não muda mais.</p>
+          <p class="passo-titulo">Acompanhe a fila</p>
+          <p class="passo-texto">Com <span class="meta-votos">40</span> votos, o jogo tem a posição garantida na fila.</p>
         </div>
       </div>
     </div>
   </section>
 
   <section class="container" style="padding: var(--e-9) 0">
-    <ric-discord texto="É no Discord que a galera combina a campanha de voto e sugere os próximos jogos."></ric-discord>
+    <ric-discord texto="Sugira os próximos jogos e combine os votos com a comunidade."></ric-discord>
   </section>
 
   <section class="secao-patrocinio container" style="padding-bottom: var(--e-9)"><ric-patrocinio></ric-patrocinio></section>
@@ -84,6 +87,6 @@
 <ric-rodape></ric-rodape>
 <script type="module" src="/js/icones-botoes.js"></script>
 
-<script type="module" src="/js/pagina-series.js"></script>
+<script type="module" src="/js/pagina-votacao.js"></script>
 </body>
 </html>

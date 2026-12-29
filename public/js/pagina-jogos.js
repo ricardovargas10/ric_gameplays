@@ -1,7 +1,7 @@
 // Jogos (/jogos): jogando agora, na fila, na votação, frequentes (com os servidores de Hytale), zerados e pausados.
 import { conectar, ordenar } from "./ao-vivo.js";
 import { esc, slug } from "./componentes.js";
-import { capaHTML, capaJogo, ordenarFrequentes, servidoresHTML } from "./util.js";
+import { capaHTML, capaJogo, ordenarFrequentes, servidoresHTML, playlists, playlistsDoJogo } from "./util.js";
 import { desenharBarras } from "./barras.js";
 
 const $ = id => document.getElementById(id);
@@ -14,6 +14,11 @@ function mudou(chave, dados) {
   assinaturas[chave] = a;
   return true;
 }
+// ano em que cada jogo foi jogado, pela playlist do YouTube
+let listasYT = [], ultimo = null;
+const anosDe = j => [...new Set(playlistsDoJogo(listasYT, j.nome).map(p => p.ano).filter(Boolean))].sort().join(" e ");
+playlists().then(l => { listasYT = l; if (ultimo) desenhar(ultimo); });
+
 const mostrar = (id, sim) => { $(id).hidden = !sim; };
 
 function cartaoJogo(j, pilula) {
@@ -21,7 +26,7 @@ function cartaoJogo(j, pilula) {
     <a class="cartao cartao--limpo cartao-link" href="/jogos/${slug(j.nome)}">
       ${capaHTML(j.capa, j.nome)}
       <span style="display: block; padding: var(--e-5)">
-        <span class="pilula pilula--destaque">${pilula}</span>
+        <span class="pilula pilula--positiva">${pilula}</span>
         <h3 style="font-size: var(--t-d3); margin: var(--e-3) 0 6px">${esc(j.nome)}</h3>
         <span style="display: block; font-size: var(--t-peq); color: var(--muted)">${esc([j.tipo, j.plataforma].filter(Boolean).join(" · "))}</span>
       </span>
@@ -39,17 +44,21 @@ function itemLista(j, { pos, direita } = {}) {
     </li>`;
 }
 
-conectar({
-  aoEstado: s => {
+function desenhar(s) {
+  ultimo = s;
+  {
     const todos = s.biblioteca || [];
 
     const jogando = s.jogandoAgora || [];
     mostrar("secJogando", jogando.length);
-    if (mudou("jogando", jogando.map(j => [j.id, j.capa]))) $("jogando").innerHTML = jogando.map(j => cartaoJogo(j, "Jogando")).join("");
+    if (mudou("jogando", jogando.map(j => [j.id, j.capa]))) {
+      $("jogando").style.setProperty("--colunas", Math.min(3, Math.max(2, jogando.length))); // dois jogos ocupam a linha inteira
+      $("jogando").innerHTML = jogando.map(j => cartaoJogo(j, "Em andamento")).join("");
+    }
 
-    const fila = (s.opcoes || []).filter(j => j.ordemMeta != null).sort((a, b) => a.ordemMeta - b.ordemMeta);
+    const fila = (s.opcoes || []).filter(j => j.ordemMeta != null && j.status !== "Jogando").sort((a, b) => a.ordemMeta - b.ordemMeta);
     mostrar("secFila", fila.length);
-    if (mudou("fila", fila.map(j => [j.id, j.ordemMeta]))) $("fila").innerHTML = fila.map(j => itemLista(j, { pos: j.ordemMeta + 1, direita: `<span class="pilula pilula--destaque">Meta batida</span>` })).join("");
+    if (mudou("fila", fila.map(j => [j.id, j.ordemMeta]))) $("fila").innerHTML = fila.map((j, i) => itemLista(j, { pos: i + 1, direita: esc(j.tipo || "") })).join("");
 
     desenharBarras($("votacao"), (s.opcoes || []).filter(j => j.ordemMeta == null));
 
@@ -60,7 +69,7 @@ conectar({
 
     const zerados = todos.filter(j => j.status === "Feito" && !j.frequente);
     mostrar("secZerados", zerados.length);
-    if (mudou("zerados", zerados.map(j => j.id))) $("zerados").innerHTML = zerados.map(j => itemLista(j, { direita: esc(j.tipo || "") })).join("");
+    if (mudou("zerados", zerados.map(j => [j.id, anosDe(j)]))) $("zerados").innerHTML = zerados.map(j => itemLista(j, { direita: anosDe(j) || esc(j.tipo || "") })).join("");
 
     const pausados = todos.filter(j => j.status === "Pausado" && !j.frequente);
     mostrar("secPausados", pausados.length);
@@ -72,4 +81,5 @@ conectar({
       sec.classList.toggle("secao--cinza", visiveis.indexOf(sec) % 2 === 1);
     });
   }
-});
+}
+conectar({ aoEstado: desenhar });
