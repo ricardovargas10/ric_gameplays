@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cinema no Discord · Vote no filme · Ric Gameplays</title>
-<meta name="description" content="Cinema da comunidade do Ric Gameplays no Discord: veja a seleção de filmes, a sinopse de cada um e vote com RicPoints na Twitch.">
+<title>Cinema · Vote no próximo filme · Ric Gameplays</title>
+<meta name="description" content="Vote no próximo filme do Ric Gameplays com RicPoints na Twitch. O filme mais votado é transmitido na live da Twitch, e o VOD fica no Cinefy.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <script src="/js/tema.js"></script>
@@ -19,7 +19,7 @@
   <section class="container pagina-topo">
     <nav class="abas" aria-label="Votações"><a href="/votacao">Jogos</a><a href="/cinema" aria-current="page">Cinema</a></nav>
     <h1 class="pagina-titulo">Vote no próximo filme</h1>
-    <p class="lead">O filme mais votado é exibido em uma sessão de cinema no Discord. O voto é feito com RicPoints, no chat da Twitch.</p>
+    <p class="lead">O filme mais votado é transmitido na live da Twitch, e o VOD fica no Cinefy. Vote com RicPoints, no chat.</p>
     <div class="linha">
       <a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Votar na Twitch</a>
       <a class="botao botao--secundario" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener" data-icone="cinefy">Filmes e séries no Cinefy</a>
@@ -37,7 +37,7 @@
 
   <section class="secao secao--cinza">
     <div class="container">
-      <div class="secao-topo"><h2>Na disputa</h2><p class="sub" id="subVotacao">rodada <span id="rodada">1</span> · vence o primeiro filme com <span class="meta-votos">20</span> votos</p></div>
+      <div class="secao-topo"><h2>Na disputa</h2><p class="sub" id="subVotacao">rodada <span id="rodada">1</span> · vence o primeiro filme com <span class="meta-votos">40</span> votos</p></div>
       <div class="grade filmes" style="--colunas: 3" id="filmes"><p style="color: var(--muted)">Carregando os filmes…</p></div>
       <div class="ultimos" id="ultimosBox" hidden>
         <span class="ultimos-rotulo">Últimos votos:</span>
@@ -51,7 +51,7 @@
       <div class="secao-topo"><h2>Como votar</h2></div>
       <div class="grade" style="--colunas: 3">
         <div class="cartao passo"><p class="passo-n">1</p><p class="passo-titulo">Assista à live</p><p class="passo-texto">Você recebe RicPoints, os pontos do canal, enquanto assiste na Twitch.</p></div>
-        <div class="cartao passo"><p class="passo-n">2</p><p class="passo-titulo">Resgate seu voto</p><p class="passo-texto">No chat, resgate "Filme: nome do filme" por <span class="custo-voto">100</span> RicPoints.</p></div>
+        <div class="cartao passo"><p class="passo-n">2</p><p class="passo-titulo">Resgate seu voto</p><p class="passo-texto">No chat, resgate "Filme: nome do filme" por <span class="custo-voto">250</span> RicPoints.</p></div>
         <div class="cartao passo"><p class="passo-n">3</p><p class="passo-titulo">Acompanhe o resultado</p><p class="passo-texto">O primeiro filme a atingir a meta vence a rodada. Os votos dos demais voltam a zero na rodada seguinte.</p></div>
       </div>
     </div>
@@ -59,13 +59,13 @@
 
   <section class="secao secao--cinza" id="secAssistidos" hidden>
     <div class="container">
-      <div class="secao-topo"><h2>Já assistimos</h2><p class="sub">sessões realizadas no Discord</p></div>
+      <div class="secao-topo"><h2>Já assistimos</h2><p class="sub">sessões transmitidas na live, com VOD no Cinefy</p></div>
       <div class="grade grade--capas" style="--colunas: 4" id="assistidos"></div>
     </div>
   </section>
 
   <section class="container" style="padding: var(--e-9) 0">
-    <ric-discord texto="As sessões de cinema acontecem no Discord."></ric-discord>
+    <ric-discord texto="Sugira os próximos filmes e combine os votos com a comunidade."></ric-discord>
   </section>
 </main>
 

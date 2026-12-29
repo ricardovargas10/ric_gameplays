@@ -15,7 +15,7 @@ const CANAL = {
   whatsapp: 'https://whatsapp.com/channel/0029VbDkfOE89iniWLLvs542',
   cinefy: 'https://cinefy.gg/ric_gameplays',
   spotify: 'https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH',
-  email: 'ricchico.games@gmail.com',
+  email: 'contato.ricgameplays@gmail.com',
   horario: 'Lives todos os dias às 19h',
   youtube: {
     gameplays: 'https://youtube.com/@ric_gameplays',
@@ -165,7 +165,7 @@ class RicDiscord extends HTMLElement {
       <div class="convite convite--discord${completo ? '' : ' convite--faixa'}">
         <div>
           <h2>${CANAL.discordChamada}</h2>
-          ${completo ? itens(['Converse com o Ric e com quem assiste às lives.', 'Sugira jogos e participe das partidas em grupo.', 'Assista aos filmes escolhidos na votação.']) : `<p>${texto}</p>`}
+          ${completo ? itens(['Converse com o Ric e com quem assiste às lives.', 'Sugira jogos e participe das partidas em grupo.', 'Sugira filmes para a votação do cinema.']) : `<p>${texto}</p>`}
         </div>
         <a class="botao botao--escuro" href="${CANAL.discord}" target="_blank" rel="noopener">${ICONES.discord} Entrar no Discord</a>
       </div>`;
