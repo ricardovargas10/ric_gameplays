@@ -1,5 +1,6 @@
 // Peças de dados que várias páginas usam: vídeos do YouTube, datas, capas, status do jogo e últimos votos.
 import { esc, slug } from "./componentes.js";
+import { mesmoJogo } from "./agenda-dados.js";
 
 /* "há 3 dias" */
 export function quando(iso) {
@@ -18,6 +19,39 @@ export async function videos(canal = "gameplays") {
   if (!cacheVideos[canal]) cacheVideos[canal] = fetch(`/api/videos.php?canal=${canal}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
   return cacheVideos[canal];
 }
+/* playlists do @ric_gameplays, uma por jogo: { id, titulo, quantos, ano, primeiro } (api/playlists.php).
+   O mesmo jogo pode ter mais de uma playlist, uma por vez que foi jogado: o ano diferencia. */
+let cachePlaylists;
+export const playlists = () => (cachePlaylists ||= fetch("/api/playlists.php").then(r => (r.ok ? r.json() : [])).catch(() => []));
+export const ehJogo = p => !/^react/i.test(p.titulo);
+export const playlistsDoJogo = (lista, nome) => lista.filter(p => mesmoJogo(p.titulo, nome)).sort((a, b) => b.ano - a.ano);
+export const urlPlaylist = p => (p.primeiro ? `https://www.youtube.com/watch?v=${p.primeiro}&list=${p.id}` : `https://www.youtube.com/playlist?list=${p.id}`); // começa no primeiro episódio
+/* "Jogado em 2026 · 38 vídeos" */
+export const resumoPlaylist = p => [p.ano && `${ehJogo(p) ? "Jogado" : "Gravado"} em ${p.ano}`, `${p.quantos} ${p.quantos === 1 ? "vídeo" : "vídeos"}`].filter(Boolean).join(" · ");
+export function cartaoPlaylist(p, jogos = []) {
+  const nome = jogos.find(j => mesmoJogo(j.nome, p.titulo))?.nome || p.titulo;
+  return `
+    <a class="video" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">
+      <span class="capa">${p.primeiro ? `<img src="https://i.ytimg.com/vi/${esc(p.primeiro)}/hqdefault.jpg" alt="" loading="lazy">` : `<span class="capa-reserva">${esc(nome)}</span>`}</span>
+      <h3>${esc(nome)}</h3>
+      <p>${resumoPlaylist(p)}</p>
+    </a>`;
+}
+
+/* vídeo com a playlist do jogo embaixo: "Playlist Stray · Jogado em 2026" (o link abre no primeiro episódio) */
+export function cartaoVideoComPlaylist(v, listas = [], jogos = []) {
+  const p = listas.find(x => ehJogo(x) && x.videos?.includes(v.id));
+  const nome = p && (jogos.find(j => mesmoJogo(j.nome, p.titulo))?.nome || p.titulo);
+  return `
+    <div class="video-recente">${cartaoVideo(v)}${p ? `
+      <p class="video-playlist"><a href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">Playlist ${esc(nome)}</a>${p.ano ? ` · Jogado em ${p.ano}` : ""}</p>` : ""}
+    </div>`;
+}
+
+/* gravações das lives: tira o "🔴 AO VIVO!" do título e junta as partes da mesma live (fica a primeira) */
+export const gravacoes = lista => lista.filter(v => !/- Parte \d+\s*$/i.test(v.titulo))
+  .map(v => ({ ...v, titulo: v.titulo.replace(/^🔴\s*AO VIVO\s*!?\s*\|?\s*/iu, "").replace(/^./u, l => l.toUpperCase()) }));
+
 export function cartaoVideo(v) {
   return `
     <a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
@@ -53,14 +87,19 @@ export function capaJogo(j) {
 export const ordenarFrequentes = lista => [...lista].sort((a, b) => (b.frequencia === "Frequente") - (a.frequencia === "Frequente"));
 
 /* o que o jogo é no canal, em uma frase */
-export function statusNoCanal(j) {
+/* lugar na fila, contando só quem ainda está nela (quem já começou a ser jogado sai) */
+export const lugarNaFila = (j, lista) => lista.filter(x => x.ordemMeta != null && x.status !== "Jogando" && x.status !== "Feito" && x.ordemMeta <= j.ordemMeta).length;
+/* "Atualizado em 08/12, às 11h54": o placar só muda com o app Votação aberto no PC */
+export const atualizadoEm = t => (t ? `Atualizado em ${new Date(t).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(", ", ", às ").replace(/:(\d\d)$/, "h$1")}` : "");
+
+export function statusNoCanal(j, todos = []) {
   if (j.frequente) return j.frequencia === "Frequente"
-    ? "Frequente, jogado toda semana nas lives. Não entra na votação das séries."
-    : "Jogado de vez em quando nas lives, sem entrar na votação das séries.";
-  if (j.status === "Jogando") return "Em andamento: é uma das séries sendo jogadas agora nas lives.";
-  if (j.ordemMeta != null) return `Bateu a meta da votação e é a ${j.ordemMeta + 1}ª da fila.`;
-  if (j.opcao) return `Na votação: ${j.votos} de ${j.metaVotos} votos da meta. Resgate "Série: ${j.nome}" com RicPoints na Twitch.`;
-  if (j.status === "Feito") return "Zerado no canal: a série chegou ao fim.";
+    ? "Frequente, jogado toda semana nas lives. Não participa da votação."
+    : "Jogado de vez em quando nas lives, sem participar da votação.";
+  if (j.status === "Jogando") return "Em andamento nas lives.";
+  if (j.ordemMeta != null) return `Meta de votos atingida. É o ${lugarNaFila(j, todos) || 1}º da fila.`;
+  if (j.opcao) return `Na votação: ${j.votos} de ${j.metaVotos} votos da meta. Resgate "Jogo: ${j.nome}" com RicPoints na Twitch.`;
+  if (j.status === "Feito") return "Zerado no canal.";
   if (j.status === "Pausado") return "Pausado por enquanto. Pode voltar.";
   if (j.status === "Joguei no off") return "Jogado fora das lives.";
   return "Na lista de jogos do canal.";
@@ -88,15 +127,15 @@ export const textoVotos = n => `${n} ${n === 1 ? "voto" : "votos"}`;
 
 /* servidores de Hytale em que o Ric joga (endereço: preencher quando tiver) */
 export const SERVIDORES_HYTALE = [
-  { nome: "O Condado", texto: "O servidor da comunidade, onde as lives de Hytale acontecem.", endereco: null },
-  { nome: "Hytale Roleplay", texto: "Servidor de interpretação, com personagem e história própria.", endereco: null }
+  { nome: "O Condado", texto: "Servidor da comunidade, usado nas lives de Hytale.", endereco: null },
+  { nome: "Hytale Roleplay", texto: "Servidor de interpretação de personagens.", endereco: null }
 ];
 export function servidoresHTML(grande = false) {
   return SERVIDORES_HYTALE.map(s => `
     <div class="servidor${grande ? " servidor--grande" : ""}">
       <p class="servidor-nome">${esc(s.nome)}</p>
-      ${grande ? `<p class="servidor-texto">${esc(s.texto)}</p>` : ""}
-      <p class="servidor-endereco">Endereço: ${s.endereco ? `<code>${esc(s.endereco)}</code> <button type="button" class="copiar" data-copiar="${esc(s.endereco)}">Copiar</button>` : "<span>em breve</span>"}</p>
+      <p class="servidor-texto">${esc(s.texto)}</p>
+      ${s.endereco ? `<p class="servidor-endereco">Endereço: <code>${esc(s.endereco)}</code> <button type="button" class="copiar" data-copiar="${esc(s.endereco)}">Copiar</button></p>` : ""}
     </div>`).join("");
 }
 document.addEventListener("click", e => {

@@ -3,6 +3,7 @@
    Mudou o menu ou um link do rodapé? Mude SÓ aqui. (Sistema do Claude Design.) */
 
 import "./animacoes.js"; // animações valem em todas as páginas
+import "./medicao.js"; // visitas (Google Analytics) com aviso de cookies; fora do PC e do telão
 
 /* ---------- Dados que mais de um componente usa ---------- */
 const CANAL = {
@@ -11,9 +12,11 @@ const CANAL = {
   discordChamada: 'Entre para a nossa comunidade',
   twitch: 'https://twitch.tv/ric_gameplays',
   livepix: 'https://livepix.gg/ricgameplays',
+  whatsapp: 'https://whatsapp.com/channel/0029VbDkfOE89iniWLLvs542',
+  cinefy: 'https://cinefy.gg/ric_gameplays',
   spotify: 'https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH',
   email: 'ricchico.games@gmail.com',
-  horario: 'Ao vivo todos os dias às 19h',
+  horario: 'Lives todos os dias às 19h',
   youtube: {
     gameplays: 'https://youtube.com/@ric_gameplays',
     lives: 'https://youtube.com/@ric_lives',
@@ -30,14 +33,11 @@ const CANAL = {
 };
 
 const MENU = [
-  { id: 'inicio',     rotulo: 'Início',     href: '/' },
-  { id: 'jogos',      rotulo: 'Jogos',      href: '/jogos' },
-  { id: 'series',     rotulo: 'Votação',    href: '/series' },
-  { id: 'videos',     rotulo: 'Vídeos',     href: '/videos' },
-  { id: 'biblioteca', rotulo: 'Biblioteca', href: '/biblioteca' },
-  { id: 'cinema',     rotulo: 'Cinema',     href: '/cinema' },
-  { id: 'sobre',      rotulo: 'Sobre',      href: '/sobre' },
-  { id: 'anuncie',    rotulo: 'Anuncie',    href: '/anuncie' }
+  { id: 'agenda', rotulo: 'Agenda',  href: '/agenda' },
+  { id: 'jogos',  rotulo: 'Jogos',   href: '/jogos' },    /* abas: Jogos do canal e Todos os jogos (/biblioteca) */
+  { id: 'votacao', rotulo: 'Votação', href: '/votacao' }, /* abas: Jogos e Cinema (/cinema) */
+  { id: 'videos', rotulo: 'Vídeos',  href: '/videos' },
+  { id: 'sobre',  rotulo: 'Sobre',   href: '/sobre' }
 ];
 
 const ICONES = {
@@ -51,6 +51,9 @@ const ICONES = {
   twitch: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2 2 6.5V20h5v3h3.5l3-3H19l3-3V2H4Zm16 12-2.5 2.5h-5L10 19v-2.5H6V4h14v10Zm-7-7h2v5h-2V7Zm-5 0h2v5H8V7Z"/></svg>',
   youtube: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8C22 15.3 22 12 22 12ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg>',
   spotify: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.8-.9 7.1-.5 9.8 1.1.3.2.4.6.3.9Zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.3.4.2.5.7.3 1.1Zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a1 1 0 1 1-.6-1.8c3.5-1.1 9.4-.9 13.1 1.3a1 1 0 0 1-1 1.7Z"/></svg>',
+  whatsapp: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2 2.9 2.6 5.3 5.5 5.6l1-1.1-1.7-1-.8.6a4.6 4.6 0 0 1-2.2-2.2l.6-.8-1-1.7z" fill="currentColor" stroke-width="1"/></svg>',
+  cinefy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/></svg>',
+  email: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
   livepix: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.7h2C13.8 6.1 15.4 5 17.4 5 20.8 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21Z"/></svg>',
   sol: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   lua: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>',
@@ -93,23 +96,13 @@ class RicTopo extends HTMLElement {
     this.innerHTML = `
       <header class="topo">
         <div class="container">
-          <a class="marca" href="/">${CANAL.arroba}</a>
+          <a class="marca" href="/" aria-label="Ric Gameplays, página inicial"><img src="/img/logo-canal.webp" alt="" width="36" height="36">Ric Gameplays</a>
           <nav class="menu" aria-label="Páginas do site">${links}</nav>
           <ric-tema></ric-tema>
-          <button type="button" class="botao-icone menu-celular" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menuAberto">${ICONES.menu}</button>
+          <a class="botao botao--twitch botao--peq" href="${CANAL.twitch}" target="_blank" rel="noopener">${ICONES.twitch} Assistir</a>
           <a class="botao botao--discord botao--peq" href="${CANAL.discord}" target="_blank" rel="noopener">${ICONES.discord} Discord</a>
-          <nav class="menu-aberto" id="menuAberto" aria-label="Páginas do site" hidden>${links}</nav>
         </div>
       </header>`;
-    const botao = this.querySelector('.menu-celular');
-    const lista = this.querySelector('.menu-aberto');
-    botao.addEventListener('click', () => {
-      const abrir = lista.hidden;
-      lista.hidden = !abrir;
-      botao.setAttribute('aria-expanded', String(abrir));
-      botao.setAttribute('aria-label', abrir ? 'Fechar o menu' : 'Abrir o menu');
-      botao.innerHTML = abrir ? ICONES.fechar : ICONES.menu;
-    });
   }
 }
 
@@ -118,15 +111,17 @@ const COLUNAS = [
   ['Assista ao vivo', [
     ['Twitch · ric_gameplays', CANAL.twitch],
     ['YouTube · @ric_lives', CANAL.youtube.lives]]],
-  ['Canais do YouTube', [
+  ['Vídeos', [
     ['Gameplays · @ric_gameplays', CANAL.youtube.gameplays],
-    ['Vlogs · @o_ricardocarvalho', CANAL.youtube.vlogs]]],
+    ['Vlogs · @o_ricardocarvalho', CANAL.youtube.vlogs],
+    ['Cinefy · Filmes e séries', CANAL.cinefy]]],
   ['Redes sociais', [
-    ['Instagram · ric_gameplays', CANAL.redes.instagram],
+    ['Instagram · @ric_gameplays', CANAL.redes.instagram],
     ['TikTok · @ric_gameplays', CANAL.redes.tiktok],
     ['Twitter/X · ric_gameplays', CANAL.redes.x]]],
   ['Comunidade', [
     ['Discord · Comunidade', CANAL.discord],
+    ['WhatsApp · Aviso de live', CANAL.whatsapp],
     ['LivePix · Apoie o canal', CANAL.livepix],
     ['Spotify · Playlist dos inscritos', CANAL.spotify]]]
 ];
@@ -147,27 +142,44 @@ class RicRodape extends HTMLElement {
           <div class="rodape-colunas">${colunas}</div>
           <div class="rodape-base">
             <span>© ${new Date().getFullYear()} Ric Gameplays</span>
-            <a href="/anuncie" style="margin-left: auto; color: var(--muted)">Anuncie</a>
+            <a href="/apoie" style="margin-left: auto; color: var(--muted)">Apoie o canal</a>
+            <a href="/anuncie" style="color: var(--muted)">Anuncie</a>
             <a href="/sobre" style="color: var(--muted)">Sobre</a>
             <a href="/links" style="color: var(--muted)">Links</a>
+            <a href="/privacidade" style="color: var(--muted)">Privacidade</a>
+            <a href="/termos" style="color: var(--muted)">Termos de uso</a>
           </div>
         </div>
       </footer>`;
   }
 }
 
-/* ---------- Faixa do Discord ---------- */
+/* ---------- Discord e WhatsApp: fundo pastel, título, itens e botão ----------
+   <ric-discord completo> mostra a lista (Início); sem "completo" vira uma faixa com o texto da página. */
+const itens = lista => `<ul class="convite-itens">${lista.map(t => `<li>${t}</li>`).join('')}</ul>`;
 class RicDiscord extends HTMLElement {
   connectedCallback() {
-    const texto = this.getAttribute('texto') ||
-      'Avisos de live, sugestão de jogos, os servidores de Hytale e a galera do chat fora do horário.';
+    const completo = this.hasAttribute('completo');
+    const texto = this.getAttribute('texto') || 'Converse com a comunidade, sugira jogos e acompanhe os avisos de live.';
     this.innerHTML = `
-      <div class="faixa-discord">
-        <div style="flex: 999 1 420px; min-width: 0">
-          <h2 style="font-size: var(--t-d2); margin-bottom: 10px">${CANAL.discordChamada}</h2>
-          <p>${texto}</p>
+      <div class="convite convite--discord${completo ? '' : ' convite--faixa'}">
+        <div>
+          <h2>${CANAL.discordChamada}</h2>
+          ${completo ? itens(['Converse com o Ric e com quem assiste às lives.', 'Sugira jogos e participe das partidas em grupo.', 'Assista aos filmes escolhidos na votação.']) : `<p>${texto}</p>`}
         </div>
-        <a class="botao botao--claro" href="${CANAL.discord}" target="_blank" rel="noopener">${ICONES.discord} ${CANAL.discordChamada}</a>
+        <a class="botao botao--escuro" href="${CANAL.discord}" target="_blank" rel="noopener">${ICONES.discord} Entrar no Discord</a>
+      </div>`;
+  }
+}
+class RicWhatsapp extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `
+      <div class="convite convite--whatsapp">
+        <div>
+          <h2>Aviso de live no WhatsApp</h2>
+          ${itens(['Receba uma mensagem quando a live começar.', 'Seu número fica oculto, e só o Ric e os administradores escrevem.', 'O canal fica na aba Atualizações, separado das suas conversas.'])}
+        </div>
+        <a class="botao botao--escuro" href="${CANAL.whatsapp}" target="_blank" rel="noopener">${ICONES.whatsapp} Receber avisos</a>
       </div>`;
   }
 }
@@ -203,7 +215,7 @@ class RicCardJogo extends HTMLElement {
       <a class="cartao cartao--limpo cartao-link" href="/jogos/${j.slug || slug(j.nome)}">
         <span class="capa" style="border: 0; border-radius: 0">${j.capa ? `<img src="${esc(j.capa)}" alt="" loading="lazy">` : `<span class="capa-reserva">${esc(j.nome)}</span>`}</span>
         <span style="display: block; padding: var(--e-5)">
-          ${j.status ? `<span class="pilula pilula--destaque">${esc(j.status)}</span>` : ''}
+          ${j.status ? `<span class="pilula pilula--positiva">${esc(j.status)}</span>` : ''}
           <h3 style="font-size: var(--t-d3); margin: var(--e-3) 0 6px">${esc(j.nome)}</h3>
           <span style="display: block; font-size: var(--t-peq); color: var(--muted)">${esc(j.meta)}</span>
         </span>
@@ -235,6 +247,7 @@ customElements.define('ric-tema', RicTema);
 customElements.define('ric-topo', RicTopo);
 customElements.define('ric-rodape', RicRodape);
 customElements.define('ric-discord', RicDiscord);
+customElements.define('ric-whatsapp', RicWhatsapp);
 customElements.define('ric-patrocinio', RicPatrocinio);
 customElements.define('ric-card-jogo', RicCardJogo);
 customElements.define('ric-barra', RicBarra);

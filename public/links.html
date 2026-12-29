@@ -43,11 +43,12 @@
   <div class="links-pilha">
     <a class="link link--yt" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Canal de Gameplays</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
     <a class="link link--yt" href="https://youtube.com/@o_ricardocarvalho" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Canal de Vlogs</b><span>@o_ricardocarvalho</span></span><span class="link-seta">→</span></a>
+    <a class="link link--cinefy" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="cinefy"></span><span class="link-textos"><b>Cinefy</b><span>filmes e séries</span></span><span class="link-seta">→</span></a>
   </div>
 
   <p class="links-grupo">Me siga nas redes!</p>
   <div class="links-pilha">
-    <a class="link link--instagram" href="https://instagram.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="instagram"></span><span class="link-textos"><b>Instagram</b><span>ric_gameplays</span></span><span class="link-seta">→</span></a>
+    <a class="link link--instagram" href="https://instagram.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="instagram"></span><span class="link-textos"><b>Instagram</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
     <a class="link link--tiktok" href="https://tiktok.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="tiktok"></span><span class="link-textos"><b>TikTok</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
     <a class="link link--x" href="https://x.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="x"></span><span class="link-textos"><b>X (Twitter)</b><span>ric_gameplays</span></span><span class="link-seta">→</span></a>
     <a class="link link--threads" href="https://www.threads.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="threads"></span><span class="link-textos"><b>Threads</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
@@ -56,8 +57,14 @@
   <p class="links-grupo">Comunidade</p>
   <div class="links-pilha">
     <a class="link link--discord link-destaque" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener"><span class="link-icone link-icone--discord" data-icone="discord"></span><span class="link-textos"><b>Discord</b><span>Entre para a nossa comunidade</span></span><span class="link-seta">→</span><span class="brilho" aria-hidden="true"></span><span class="pulso" aria-hidden="true"></span></a>
+    <a class="link link--whatsapp" href="https://whatsapp.com/channel/0029VbDkfOE89iniWLLvs542" target="_blank" rel="noopener"><span class="link-icone" data-icone="whatsapp"></span><span class="link-textos"><b>Canal no WhatsApp</b><span>aviso de live · seu número fica escondido</span></span><span class="link-seta">→</span></a>
     <a class="link link--spotify" href="https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH" target="_blank" rel="noopener"><span class="link-icone" data-icone="spotify"></span><span class="link-textos"><b>Playlist dos Inscritos</b><span>no Spotify</span></span><span class="link-seta">→</span></a>
     <a class="link link--site" href="/"><span class="link-icone" data-icone="site"></span><span class="link-textos"><b>Site</b><span>votação, jogos e biblioteca do canal</span></span><span class="link-seta">→</span></a>
+  </div>
+
+  <p class="links-grupo">Fale comigo</p>
+  <div class="links-pilha">
+    <a class="link link--email" href="mailto:contato.ricgameplays@gmail.com" data-copiar-email="contato.ricgameplays@gmail.com"><span class="link-icone" data-icone="email"></span><span class="link-textos"><b>E-mail</b><span>contato.ricgameplays@gmail.com</span></span><span class="link-seta">→</span></a>
   </div>
 
   <p class="links-horario"><span class="ponto"></span>Live todos os dias às 19h!</p>
@@ -76,6 +83,25 @@ import { videos } from "/js/util.js";
 import { esc, ICONES } from "/js/componentes.js";
 const $ = id => document.getElementById(id);
 $("ano").textContent = new Date().getFullYear();
+
+// clique no e-mail: copia o endereço e mostra o aviso; se o navegador não deixar copiar, abre o app de e-mail
+document.querySelector("[data-copiar-email]").addEventListener("click", async e => {
+  e.preventDefault();
+  const link = e.currentTarget;
+  try { await navigator.clipboard.writeText(link.dataset.copiarEmail); }
+  catch { location.href = link.href; return; }
+  let aviso = document.querySelector(".aviso-copiado");
+  if (!aviso) {
+    aviso = document.createElement("div");
+    aviso.className = "aviso-copiado";
+    aviso.setAttribute("role", "status");
+    document.body.appendChild(aviso);
+  }
+  aviso.textContent = "E-mail copiado";
+  aviso.classList.add("aviso-copiado--on");
+  clearTimeout(aviso.tempo);
+  aviso.tempo = setTimeout(() => aviso.classList.remove("aviso-copiado--on"), 2000);
+});
 
 // mesma lógica do link na bio: com a live no ar, o destaque vira "Ao vivo agora"; fora dela, o último vídeo
 async function atualizar() {
