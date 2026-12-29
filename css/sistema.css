@@ -538,8 +538,8 @@ tbody tr:hover { background: var(--surface-2); }
   .link--whatsapp:hover .link-icone { background: var(--whatsapp); color: #0B2A17; }
   .link--instagram:hover { border-color: #E1306C; }
   .link--instagram:hover .link-icone { background: #E1306C; color: #FFF; }
-  .link--tiktok:hover, .link--x:hover, .link--threads:hover { border-color: var(--text); }
-  .link--tiktok:hover .link-icone, .link--x:hover .link-icone, .link--threads:hover .link-icone { background: var(--text); color: var(--bg); }
+  .link--tiktok:hover, .link--x:hover, .link--threads:hover, .link--cinefy:hover { border-color: var(--text); }
+  .link--cinefy:hover .link-icone, .link--tiktok:hover .link-icone, .link--x:hover .link-icone, .link--threads:hover .link-icone { background: var(--text); color: var(--bg); }
 }
 .link:active, .link-video:active { transform: scale(.98); }
 /* brilho e pulso do link na bio (promo-shine e promo-pulse) */
@@ -708,3 +708,74 @@ tbody tr:hover { background: var(--surface-2); }
 /* aviso rápido de "E-mail copiado" (página Links) */
 .aviso-copiado { position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; background: var(--text); color: var(--bg); font-size: 15px; font-weight: 600; padding: 10px 18px; border-radius: 999px; transition: opacity .2s, transform .2s; }
 .aviso-copiado--on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Topo com o ícone do canal e o menu sempre à vista ---------- */
+.marca { display: inline-flex; align-items: center; gap: 10px; }
+.marca img { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); padding: 3px; }
+
+/* ---------- Abas (Jogos e Votação) ---------- */
+.abas { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-bottom: var(--e-6); }
+.abas a { display: inline-flex; align-items: center; min-height: var(--toque); padding: 0 18px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.abas a[aria-current="page"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* ---------- Agenda: semana e gravações (/agenda) ---------- */
+.semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--e-3); }
+.semana-vazia { padding: var(--e-6); border: 1px dashed var(--border); border-radius: var(--raio); color: var(--muted); }
+.dia { display: flex; flex-direction: column; gap: 10px; min-height: 184px; padding: var(--e-3); border: 1px solid var(--border); border-radius: var(--raio); background: var(--surface); }
+.dia--sem { background: transparent; }
+.dia--hoje { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.dia-topo { display: flex; justify-content: space-between; font-size: var(--t-peq); }
+.dia-topo span, .dia-vazio, .dia-live > span:last-child { color: var(--muted); font-size: var(--t-peq); }
+.dia-vazio { margin: auto 0; }
+.semana-aviso { margin-top: var(--e-4); color: var(--muted); }
+.dia-num { display: none; } /* só no estilo suíço */
+.dia-live .capa { border-radius: 8px; }
+.dia-live strong { display: block; margin: var(--e-2) 0 2px; font-size: 15px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.semana-topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-bottom: var(--e-5); }
+.semana-topo h2 { font-size: var(--t-d2); margin-right: auto; }
+
+.adicionar { position: relative; width: fit-content; scroll-margin-top: 340px; }
+.adicionar summary { list-style: none; }
+.adicionar summary::-webkit-details-marker { display: none; }
+.adicionar-opcoes { position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; min-width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: var(--raio-sm); background: var(--surface); box-shadow: 0 18px 40px -20px rgba(0,0,0,.35); }
+.adicionar-opcoes a { display: flex; align-items: center; min-height: var(--toque); padding: 0 var(--e-4); border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.adicionar-opcoes a:hover { background: var(--surface-2); }
+
+.historico { border: 1px solid var(--border); border-radius: var(--raio); overflow: hidden; }
+.historico > a { display: grid; grid-template-columns: 90px 128px minmax(0, 1fr) auto; gap: var(--e-5); align-items: center; padding: 14px var(--e-5); border-top: 1px solid var(--border); text-decoration: none; }
+.historico > a:first-child { border-top: 0; }
+.historico > a:hover { background: var(--surface-2); }
+.historico time, .historico-acao { font-size: 15px; font-weight: 600; }
+.historico .capa { border-radius: 8px; }
+.historico strong { font-weight: 600; overflow-wrap: anywhere; }
+.historico .semana-vazia { border: 0; }
+
+.votacoes .cartao { display: flex; flex-direction: column; padding: var(--e-6); }
+.votacoes h3 { font-size: 22px; }
+.votacoes-regra { color: var(--muted); margin: 4px 0 var(--e-5); }
+.votacoes .voto-nome { font-size: 17px; }
+.votacoes .botao { margin-top: auto; }
+.votacoes .pilha { margin-bottom: var(--e-5); }
+
+@media (max-width: 1000px) {
+  .semana { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--e-2); }
+  .dia { flex: 0 0 172px; scroll-snap-align: start; }
+}
+@media (max-width: 860px) {
+  .topo .container { padding-top: var(--e-3); row-gap: 0; }
+  .marca { font-size: 18px; }
+  .topo .botao--twitch { width: auto; min-height: var(--toque); padding: 0 16px; }
+  .topo .botao--twitch svg { display: none; }
+  .menu { display: flex; order: 9; width: 100%; margin: 0; flex-wrap: nowrap; justify-content: space-between; gap: var(--e-3); overflow-x: auto; scrollbar-width: none; }
+  .menu::-webkit-scrollbar { display: none; }
+  .menu a { display: inline-flex; align-items: center; min-height: var(--toque); white-space: nowrap; }
+  .votacoes { grid-template-columns: minmax(0, 1fr); }
+  .votacoes .cartao { padding: var(--e-5); }
+  .semana-topo h2 { width: 100%; font-size: 36px; }
+  .semana-topo .botao { width: auto; flex: 1; padding: 0 12px; }
+  .historico > a { grid-template-columns: 96px minmax(0, 1fr); gap: 6px var(--e-4); padding: 14px var(--e-4); }
+  .historico time { grid-column: 2; font-size: var(--t-mini); color: var(--muted); align-self: end; }
+  .historico .capa { grid-column: 1; grid-row: 1 / 3; }
+  .historico strong { grid-column: 2; font-size: 15px; align-self: start; }
+  .historico-acao { display: none; }
+}

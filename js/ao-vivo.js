@@ -57,7 +57,7 @@ async function conectarPublico({ aoEstado, aoVoto, todas }) {
         if (d?.atualizado && d.atualizado !== visto) {
           visto = d.atualizado;
           if (d.biblioteca) aplicar("biblioteca", d.biblioteca, primeira);
-          if (d.placar) aplicar("placar", d.placar, primeira);
+          if (d.placar) aplicar("placar", { ...d.placar, atualizado: d.atualizado }, primeira);
           primeira = false;
         }
       } catch {} // sem internet: tenta de novo na próxima volta
@@ -79,9 +79,9 @@ async function conectarPublico({ aoEstado, aoVoto, todas }) {
 }
 
 // textos que mudam entre as duas votações
-// Séries = jogos longos (votação principal); Jogos = jogos rápidos entre lives
+// principal = votação dos jogos; entre = jogos curtos, entre lives
 export const TEXTOS_LISTAS = {
-  principal: { titulo: "Próxima série", pergunta: "Qual a próxima série?", chip: "Série: nome da série", singular: "série" },
+  principal: { titulo: "Próximo jogo", pergunta: "Qual o próximo jogo?", chip: "Jogo: nome do jogo", singular: "jogo" },
   entre: { titulo: "Jogos curtos", pergunta: "Qual o próximo jogo curto?", chip: "Jogo: nome do jogo", singular: "jogo curto" },
   frequentes: { titulo: "Frequentes", pergunta: "Os jogos de sempre", chip: "Sempre no canal", singular: "jogo" }
 };

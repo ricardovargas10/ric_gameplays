@@ -67,7 +67,7 @@
       <a class="tela-voltar" href="/" id="voltar">← Voltar para o site</a>
       <span class="tela-selo" id="selo"><i></i>Contando ao vivo</span>
     </div>
-    <h1 id="titulo">Qual a próxima série?</h1>
+    <h1 id="titulo">Qual o próximo jogo?</h1>
   </div>
   <div class="tela-corpo" id="corpo">
     <ul class="t-ranking" id="ranking"></ul>
@@ -97,7 +97,7 @@ import { Roleta } from "/js/roleta.js";
 
 const $ = id => document.getElementById(id);
 // "voltar" sempre aparece (no PC e no site): leva para a página da lista que o telão mostra
-$("voltar").href = { cinema: "/cinema", frequentes: "/jogos#frequentes" }[LISTA] || "/series";
+$("voltar").href = { cinema: "/cinema", frequentes: "/jogos#frequentes" }[LISTA] || "/votacao";
 
 // em janela menor que 1920x1080, o telão encolhe inteiro para caber
 function caber() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $("tela").style.transform = k < 1 ? `scale(${k})` : ""; }
@@ -168,7 +168,7 @@ function lider(ordem) {
     return;
   }
   if (capa.dataset.url !== url) { capa.dataset.url = url; capa.innerHTML = capaHTML(url, a.nome).replace(/^<span class="capa">|<\/span>$/g, ""); }
-  $("liderRotulo").textContent = a.ordemMeta != null ? "Meta batida · próxima da fila" : "Na frente";
+  $("liderRotulo").textContent = a.ordemMeta != null ? "Meta atingida · próximo da fila" : "Na frente";
   $("liderNome").textContent = a.nome;
   $("liderInfo").textContent = `${a.votos} de ${a.metaVotos} votos da meta (${porcentagemMeta(a)}%)` + (b ? ` · ${a.votos - b.votos} à frente da segunda` : "");
 }

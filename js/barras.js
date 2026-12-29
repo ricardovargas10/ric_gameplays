@@ -5,12 +5,12 @@ import { contar, antesDeReordenar } from "./animacoes.js";
 
 const linhasPorCaixa = new WeakMap();
 
-export function desenharBarras(box, opcoes) {
+export function desenharBarras(box, opcoes, vazio = "Nenhum jogo na votação agora.") {
   let linhas = linhasPorCaixa.get(box);
   if (!linhas) { linhas = new Map(); linhasPorCaixa.set(box, linhas); }
   const ordem = ordenar(opcoes);
   const pos = posicoes(ordem);
-  if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">Nenhuma série na votação agora.</p>`; linhas.clear(); return ordem; }
+  if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">${vazio}</p>`; linhas.clear(); return ordem; }
   if (!linhas.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
   const ids = new Set(ordem.map(j => j.id));

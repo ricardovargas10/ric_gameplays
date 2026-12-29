@@ -8,7 +8,9 @@ RewriteEngine On
 RewriteRule ^jogos/[a-z0-9-]+/?$ jogo.html [L]
 # a antiga página Frequentes agora é uma seção da página Jogos
 RewriteRule ^frequentes/?$ /jogos#frequentes [R=301,NE,L]
-# endereços sem .html: /series abre series.html
+# a votação dos jogos morava em /series
+RewriteRule ^series/?$ /votacao [R=301,L]
+# endereços sem .html: /votacao abre votacao.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f

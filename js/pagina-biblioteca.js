@@ -9,7 +9,7 @@ const jaTem = j => j.adquirido === "Sim" || j.adquirido === "Família Steam";
 const anoDe = j => Number(String(j.lancamento || "").match(/\d{4}/)?.[0]) || null;
 const FILTROS = {
   "Todos": () => true,
-  "Séries na votação": j => !!j.opcao,
+  "Na votação": j => !!j.opcao,
   "Frequentes": j => !!j.frequente,
   "Já tem": jaTem,
   "Não tem": j => !jaTem(j)
@@ -78,10 +78,10 @@ function desenhar() {
       <a href="/jogos/${slug(j.nome)}">
         ${capaHTML(j.capa, j.nome)}
         <span class="bl-texto"><b>${esc(j.nome)}</b><span>${esc([generosOrdenados(j).slice(0, 2).join(", "), anoDe(j)].filter(Boolean).join(" · "))}</span></span>
-        ${pilula(jaTem(j))}
+        ${j.opcao ? `<span class="pilula pilula--positiva">Na votação</span>` : ""}
       </a>
     </li>`).join("");
-  $("conta").textContent = `${estado.jogos.length} jogos na lista · atualizado direto do Notion`;
+  $("conta").textContent = `${estado.jogos.length} jogos`;
 }
 
 montarFiltros();
