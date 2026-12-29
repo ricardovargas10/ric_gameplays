@@ -1,85 +1,47 @@
-// Jogos (/jogos): jogando agora, na fila, na votação, frequentes (com os servidores de Hytale), zerados e pausados.
-import { conectar, ordenar } from "./ao-vivo.js";
-import { esc, slug } from "./componentes.js";
-import { capaHTML, capaJogo, ordenarFrequentes, servidoresHTML, playlists, playlistsDoJogo } from "./util.js";
-import { desenharBarras } from "./barras.js";
+// Jogos (/jogos): os que estão em andamento e a lista do canal por situação.
+import { conectar, ordenar, posicoes } from "./ao-vivo.js";
+import { playlists, playlistsDoJogo, urlPlaylist, SERVIDORES_HYTALE } from "./util.js";
+import { CANAL, esc } from "./componentes.js";
+import { cena, nomeDe, linkDe, cartaoJogo, pontosEpisodios, etapas, etapaDe, textoVoto, plural, aoMudar } from "./pecas.js";
+import { situacao } from "./textos-jogos.js";
 
 const $ = id => document.getElementById(id);
-$("servidores").innerHTML = servidoresHTML();
+let estado, listas = [], grupo = { "#frequentes": "semana", "#fila": "fila", "#zerados": "zerados" }[location.hash] || null;
+const eps = j => playlistsDoJogo(listas, j.nome)[0];
+const episodios = j => { const p = eps(j); return p ? plural(p.quantos, "episódio no YouTube", "episódios no YouTube") : "Ao vivo na Twitch"; };
 
-const assinaturas = {};
-function mudou(chave, dados) {
-  const a = JSON.stringify(dados);
-  if (assinaturas[chave] === a) return false;
-  assinaturas[chave] = a;
-  return true;
+function cartaoJogando(j) {
+  const p = eps(j), [, texto] = situacao(j, p);
+  return `<article class="cartao"><a class="cena" href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}">${cena(j)}</a><div class="dentro"><h3 class="n">${nomeDe(j)}</h3><p class="mut">${esc(texto)}</p>${p ? pontosEpisodios(p.quantos) : ""}<div class="botoes"><a class="botao botao--escuro" href="${esc(p ? urlPlaylist(p) : CANAL.twitch)}" target="_blank" rel="noopener">${p ? "Assista aos episódios" : "Assista na Twitch"}</a><a class="botao" href="${linkDe(j)}">Conheça o jogo</a></div></div></article>`;
 }
-// ano em que cada jogo foi jogado, pela playlist do YouTube
-let listasYT = [], ultimo = null;
-const anosDe = j => [...new Set(playlistsDoJogo(listasYT, j.nome).map(p => p.ano).filter(Boolean))].sort().join(" e ");
-playlists().then(l => { listasYT = l; if (ultimo) desenhar(ultimo); });
+function desenhar() {
+  if (!estado) return;
+  const todos = estado.biblioteca || [], jogando = [...(estado.jogandoAgora || [])].sort((a, b) => (eps(b)?.quantos || 0) - (eps(a)?.quantos || 0));
+  $("jogando").innerHTML = jogando.map(cartaoJogando).join("");
+  $("secJogando").hidden = !jogando.length;
+  $("etapas").innerHTML = etapas({ todos });
 
-const mostrar = (id, sim) => { $(id).hidden = !sim; };
-
-function cartaoJogo(j, pilula) {
-  return `
-    <a class="cartao cartao--limpo cartao-link" href="/jogos/${slug(j.nome)}">
-      ${capaHTML(j.capa, j.nome)}
-      <span style="display: block; padding: var(--e-5)">
-        <span class="pilula pilula--positiva">${pilula}</span>
-        <h3 style="font-size: var(--t-d3); margin: var(--e-3) 0 6px">${esc(j.nome)}</h3>
-        <span style="display: block; font-size: var(--t-peq); color: var(--muted)">${esc([j.tipo, j.plataforma].filter(Boolean).join(" · "))}</span>
-      </span>
-    </a>`;
+  const disputa = ordenar((estado.opcoes || []).filter(j => j.status !== "Jogando")), pos = posicoes(disputa);
+  const GRUPOS = {
+    disputa: ["Na votação", disputa, j => textoVoto(j, pos[disputa.indexOf(j)].lider)],
+    fila: ["Na fila", todos.filter(j => etapaDe(j) === 1).sort((a, b) => a.ordemMeta - b.ordemMeta), (j, i) => `${i + 1}º da fila`],
+    semana: ["Toda semana", todos.filter(j => j.frequencia === "Frequente"), episodios],
+    vez: ["De vez em quando", todos.filter(j => j.frequencia === "De vez em quando"), episodios],
+    zerados: ["Zerados", todos.filter(j => j.status === "Feito" && !j.frequente), j => (eps(j) ? "Campanha completa em " + plural(eps(j).quantos, "vídeo", "episódios") : "Campanha concluída")],
+    pausados: ["Em pausa", todos.filter(j => j.status === "Pausado" && !j.frequente), () => "Peça a volta no Discord"]
+  };
+  const cheios = Object.entries(GRUPOS).filter(([, g]) => g[1].length);
+  if (!cheios.length) return;
+  if (!cheios.some(([k]) => k === grupo)) grupo = cheios[0][0];
+  $("grupos").innerHTML = cheios.map(([k, g]) => `<button type="button" data-g="${k}" aria-pressed="${k === grupo}">${g[0]} <small>${g[1].length}</small></button>`).join("");
+  const [, lista, fim] = GRUPOS[grupo];
+  $("lista").innerHTML = lista.map((j, i) => cartaoJogo(j, fim(j, i))).join("");
+  $("hytale").hidden = grupo !== "semana";
 }
-function itemLista(j, { pos, direita } = {}) {
-  return `
-    <li>
-      <a href="/jogos/${slug(j.nome)}">
-        ${pos != null ? `<span class="lista-pos">${pos}</span>` : ""}
-        ${capaHTML(j.capa, j.nome)}
-        <span class="lista-nome">${esc(j.nome)}</span>
-        <span class="lista-direita">${direita || ""}</span>
-      </a>
-    </li>`;
-}
-
-function desenhar(s) {
-  ultimo = s;
-  {
-    const todos = s.biblioteca || [];
-
-    const jogando = s.jogandoAgora || [];
-    mostrar("secJogando", jogando.length);
-    if (mudou("jogando", jogando.map(j => [j.id, j.capa]))) {
-      $("jogando").style.setProperty("--colunas", Math.min(3, Math.max(2, jogando.length))); // dois jogos ocupam a linha inteira
-      $("jogando").innerHTML = jogando.map(j => cartaoJogo(j, "Em andamento")).join("");
-    }
-
-    const fila = (s.opcoes || []).filter(j => j.ordemMeta != null && j.status !== "Jogando").sort((a, b) => a.ordemMeta - b.ordemMeta);
-    mostrar("secFila", fila.length);
-    if (mudou("fila", fila.map(j => [j.id, j.ordemMeta]))) $("fila").innerHTML = fila.map((j, i) => itemLista(j, { pos: i + 1, direita: esc(j.tipo || "") })).join("");
-
-    desenharBarras($("votacao"), (s.opcoes || []).filter(j => j.ordemMeta == null));
-
-    const freq = ordenarFrequentes(s.frequentes || []);
-    if (mudou("freq", freq.map(j => [j.id, j.capaVertical, j.capa]))) {
-      $("listaFrequentes").innerHTML = freq.map(capaJogo).join("");
-    }
-
-    const zerados = todos.filter(j => j.status === "Feito" && !j.frequente);
-    mostrar("secZerados", zerados.length);
-    if (mudou("zerados", zerados.map(j => [j.id, anosDe(j)]))) $("zerados").innerHTML = zerados.map(j => itemLista(j, { direita: anosDe(j) || esc(j.tipo || "") })).join("");
-
-    const pausados = todos.filter(j => j.status === "Pausado" && !j.frequente);
-    mostrar("secPausados", pausados.length);
-    if (mudou("pausados", pausados.map(j => j.id))) $("pausados").innerHTML = pausados.map(j => itemLista(j, { direita: esc(j.tipo || "") })).join("");
-
-    // seções vazias somem; as que ficam continuam alternando branco e cinza
-    document.querySelectorAll("main > .secao").forEach((sec, i, todas) => {
-      const visiveis = [...todas].filter(x => !x.hidden);
-      sec.classList.toggle("secao--cinza", visiveis.indexOf(sec) % 2 === 1);
-    });
-  }
-}
-conectar({ aoEstado: desenhar });
+$("grupos").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { grupo = b.dataset.g; desenhar(); } });
+/* as etapas do topo escolhem o grupo certo da lista */
+addEventListener("hashchange", () => { const g = { "#fila": "fila", "#zerados": "zerados" }[location.hash]; if (g) { grupo = g; desenhar(); $("frequentes").scrollIntoView(); } });
+$("servidores").innerHTML = SERVIDORES_HYTALE.map(s => `<div><p class="m">${esc(s.nome)}</p><p class="mut">${esc(s.texto)}</p></div>`).join("");
+const novo = aoMudar(s => { estado = s; desenhar(); });
+conectar({ aoEstado: s => novo([(s.biblioteca || []).map(j => [j.nome, j.status, j.frequencia, j.capa]), (s.opcoes || []).map(j => [j.id, j.votos, j.ordemMeta])], s) });
+playlists().then(l => { listas = l; desenhar(); });

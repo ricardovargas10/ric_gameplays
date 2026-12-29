@@ -13,6 +13,32 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.0.0] - 2026-12-29
+
+### Novo
+- **Visual novo** em todas as páginas: uma fonte só, três colunas alinhadas, faixas claras e linhas finas.
+- **Votação** com imagem, resumo e botão em cada opção, todas do mesmo tamanho. Cada ponto é um voto.
+- **Cinema** com o trailer de cada filme na própria página.
+- **Etapas do jogo no canal**: na votação, na fila, jogando e zerado.
+- **Página do jogo** com o primeiro e o último episódio e a próxima live daquele jogo.
+- **Início** com o jogo em andamento, a agenda da semana e as votações de jogos e de filmes lado a lado.
+- **Vídeos** por campanha, com um ponto para cada episódio publicado.
+- **Lives gravadas** mostram o nome do jogo quando a live está marcada na agenda.
+- Convites para o Discord, o WhatsApp e o Cinefy no fim das páginas.
+
+### Alterado
+- Textos de todas as páginas.
+- **Apoie** mostra os três canais do YouTube e explica como ganhar RicPoints.
+- **Links** com o conteúdo centralizado.
+- No celular, o menu fica na parte de baixo da tela.
+- **Todos os jogos** mostra a situação de cada jogo nas lives.
+
+### Corrigido
+- Imagem do filme Pecadores.
+
+### Removido
+- Estilo anterior das páginas. O telão continua com o visual dele.
+
 ## [2.1.4] - 2026-12-29
 
 ### Alterado

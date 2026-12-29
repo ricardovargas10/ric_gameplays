@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
-const PORTA = 3100;
+const PORTA = Number(process.env.PORTA || 3100);
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".json": "application/json" };
 const CANAIS = { gameplays: "UCeeHV2yqONpm0lqA4dCTVzg", lives: "UCknl-RBDoO-246RVlc6P5GA", vlogs: "UClLCVzD7PatYtOXOvvGMKRA" };
 
@@ -35,7 +35,7 @@ async function primeiroEpisodio(id, quantos) {
   const um = ids.indexOf(v[0][0]) > ids.indexOf(v.at(-1)[0]) ? ids.at(-1) : ids[0];
   return [um, (await pegar(`https://www.youtube.com/watch?v=${um}`)).match(/"publishDate":"(\d{4}-\d\d-\d\d)/)?.[1] || v[0][1], novos];
 }
-let playlistsProntas;
+let playlistsProntas, placar;
 const playlists = () => (playlistsProntas ||= (async () => Promise.all(cartoes(dadosDaPagina(await pegar("https://www.youtube.com/@ric_gameplays/playlists")))
   .filter(l => l.contentType === "LOCKUP_CONTENT_TYPE_PLAYLIST").map(async l => {
     const quantos = Number(JSON.stringify(l).match(/"text":"(\d+) v/)?.[1] || 1), um = await primeiroEpisodio(l.contentId, quantos);
@@ -70,9 +70,18 @@ http.createServer(async (req, res) => {
     catch { res.writeHead(502); res.end("[]"); }
     return;
   }
+  if (url.pathname === "/api/placar.php") { // o placar publicado, guardado por 2 s para várias abas abertas
+    try {
+      if (!placar || Date.now() - placar.t > 2000) placar = { t: Date.now(), dados: fetch("https://lives.temeron.com.br/api/placar.php?t=" + Date.now()).then(r => r.text()) };
+      const d = await placar.dados;
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(d);
+    } catch { placar = null; res.writeHead(502); res.end("{}"); }
+    return;
+  }
   if (url.pathname.startsWith("/api/")) { // placar ao vivo: o servidor de votos responde
     const p = http.request({ host: "127.0.0.1", port: 3000, path: req.url, method: req.method, headers: { ...req.headers, host: "localhost:3000" } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     p.on("error", () => {
+      if (res.headersSent) { res.end(); return; } // o programa de votação fechou no meio: a página reconecta sozinha
       if (url.pathname !== "/api/ao-vivo") { res.writeHead(502); res.end(); return; }
       // servidor de votos desligado: usa o placar publicado no site, no mesmo formato do servidor
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });

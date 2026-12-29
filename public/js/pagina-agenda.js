@@ -1,41 +1,28 @@
-// Agenda: semana da agenda no Notion e gravações das lives anteriores.
-import { esc } from "./componentes.js";
+// Agenda: a próxima live, o calendário da semana marcada no Notion e as gravações das lives anteriores.
 import { conectar } from "./ao-vivo.js";
+import { CANAL } from "./componentes.js";
 import { videos, gravacoes } from "./util.js";
-import { buscarAgenda, desenharSemana, periodo } from "./agenda.js";
+import { buscarAgenda, semana, calendario, proximas, cartaoProxima, periodo } from "./agenda.js";
+import { jogoDaGravacao } from "./agenda-dados.js";
+import { aoMudar, linhaLive } from "./pecas.js";
 
 const $ = id => document.getElementById(id);
-let eventos, jogos = [], pular = 0, assinatura = "";
-
+let eventos, jogos = [], pular = 0;
 function desenhar() {
-  if (eventos === undefined) return;
-  const { inicio, quantas } = desenharSemana($("semana"), eventos, jogos, pular);
+  const { inicio, dias, quantas } = semana(eventos, pular), [v] = proximas(eventos, 1);
+  $("semana").innerHTML = calendario(dias, jogos);
   $("periodo").textContent = periodo(inicio);
-  $("semanaAviso").hidden = quantas > 0 || pular < 0;
+  $("vazia").hidden = eventos === undefined || quantas > 0;
+  if (v) $("proxima").innerHTML = cartaoProxima(v, jogos, CANAL.twitch);
 }
 $("anterior").addEventListener("click", () => { pular--; desenhar(); });
 $("seguinte").addEventListener("click", () => { pular++; desenhar(); });
+desenhar();
+const agenda = buscarAgenda();
+agenda.then(e => { eventos = e; desenhar(); });
+const novos = aoMudar(s => { jogos = s.biblioteca || []; desenhar(); });
+conectar({ aoEstado: s => novos((s.biblioteca || []).map(j => [j.nome, j.capa]), s) });
 
-const abrir = () => { if (location.hash === "#adicionar") $("adicionar").open = true; };
-addEventListener("hashchange", abrir);
-abrir();
-
-$("periodo").textContent = periodo(desenharSemana($("semana"), [], []).inicio); // os dias aparecem na hora; as lives chegam em seguida
-buscarAgenda().then(e => { eventos = e; desenhar(); });
-// as capas dos jogos vêm da biblioteca do canal; só redesenha quando ela muda
-conectar({ aoEstado: s => {
-  const nova = JSON.stringify((s.biblioteca || []).map(j => [j.nome, j.capa]));
-  if (nova === assinatura) return;
-  assinatura = nova; jogos = s.biblioteca || []; desenhar();
-} });
-
-videos("lives").then(lista => {
-  const inteiras = gravacoes(lista);
-  $("historico").innerHTML = inteiras.length ? inteiras.slice(0, 6).map(v => `
-    <a href="${esc(v.url)}" target="_blank" rel="noopener">
-      <time datetime="${esc(v.data)}">${new Date(v.data).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" }).replace(".", "")}</time>
-      <span class="capa"><img src="${esc(v.thumb)}" alt="" loading="lazy"></span>
-      <strong>${esc(v.titulo)}</strong>
-      <span class="historico-acao">Assistir →</span>
-    </a>`).join("") : `<p class="semana-vazia">As gravações não carregaram agora. <a href="https://youtube.com/@ric_lives" target="_blank" rel="noopener">Ver no YouTube</a></p>`;
+Promise.all([videos("lives"), agenda]).then(([lista, e]) => {
+  $("historico").innerHTML = gravacoes(lista).slice(0, 7).map(v => linhaLive(v, jogoDaGravacao(v, e))).join("") || '<li><p class="linha mut">As gravações não carregaram agora.</p></li>';
 });

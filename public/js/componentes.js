@@ -1,6 +1,6 @@
 /* Componentes do site: escreva uma vez, use em todas as páginas.
    São custom elements: <ric-topo pagina="jogos"></ric-topo> e <ric-rodape></ric-rodape>.
-   Mudou o menu ou um link do rodapé? Mude SÓ aqui. (Sistema do Claude Design.) */
+   Mudou o menu, um link ou um convite? Mude SÓ aqui. Estilo em css/ponto.css. */
 
 import "./animacoes.js"; // animações valem em todas as páginas
 import "./medicao.js"; // visitas (Google Analytics) com aviso de cookies; fora do PC e do telão
@@ -69,117 +69,72 @@ function slug(nome = '') {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* ---------- Botão de tema ---------- */
-class RicTema extends HTMLElement {
-  connectedCallback() {
-    this.innerHTML = '<button type="button" class="botao-icone" aria-label=""></button>';
-    this.botao = this.querySelector('button');
-    this.botao.addEventListener('click', () => window.Tema.alternar());
-    document.addEventListener('tema:mudou', () => this.pintar());
-    this.pintar();
-  }
-  pintar() {
-    const escuro = window.Tema.atual() === 'escuro';
-    this.botao.innerHTML = escuro ? ICONES.sol : ICONES.lua;
-    const texto = escuro ? 'Mudar para o modo claro' : 'Mudar para o modo escuro';
-    this.botao.setAttribute('aria-label', texto);
-    this.botao.setAttribute('title', texto);
-  }
-}
-
-/* ---------- Topo ---------- */
+/* ---------- Topo: no celular o menu fica embaixo, perto do dedão ---------- */
 class RicTopo extends HTMLElement {
   connectedCallback() {
     const atual = this.getAttribute('pagina') || '';
-    const links = MENU.map(m =>
-      `<a href="${m.href}"${m.id === atual ? ' aria-current="page"' : ''}>${m.rotulo}</a>`).join('');
+    const link = m => `<a href="${m.href}"${m.id === atual ? ' aria-current="page"' : ''}>${m.rotulo}</a>`;
     this.innerHTML = `
-      <header class="topo">
-        <div class="container">
-          <a class="marca" href="/" aria-label="Ric Gameplays, página inicial"><img src="/img/logo-canal.webp" alt="" width="36" height="36">Ric Gameplays</a>
-          <nav class="menu" aria-label="Páginas do site">${links}</nav>
-          <ric-tema></ric-tema>
-          <a class="botao botao--twitch botao--peq" href="${CANAL.twitch}" target="_blank" rel="noopener">${ICONES.twitch} Assistir</a>
-          <a class="botao botao--discord botao--peq" href="${CANAL.discord}" target="_blank" rel="noopener">${ICONES.discord} Discord</a>
-        </div>
+      <header class="topo w">
+        <a class="eu" href="/" aria-label="Ric Gameplays, página inicial"><img src="/img/rosto.jpg" alt="" width="40" height="40">Ric Gameplays</a>
+        <nav class="menu" aria-label="Páginas do site">${MENU.map(link).join('')}</nav>
+        <ric-tema></ric-tema>
+        <a class="botao" href="${CANAL.discord}" target="_blank" rel="noopener">Discord</a>
       </header>`;
+    const baixo = document.createElement('nav');
+    baixo.className = 'menu-baixo';
+    baixo.setAttribute('aria-label', 'Atalhos');
+    baixo.innerHTML = MENU.filter(m => m.id !== 'sobre').map(link).join('');
+    document.body.append(baixo);
+  }
+}
+class RicTema extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = '<button type="button" class="tema"><i></i></button>';
+    const b = this.firstChild;
+    const nomear = () => b.setAttribute('aria-label', window.Tema.atual() === 'escuro' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro');
+    b.addEventListener('click', () => window.Tema.alternar());
+    document.addEventListener('tema:mudou', nomear);
+    nomear();
   }
 }
 
 /* ---------- Rodapé ---------- */
 const COLUNAS = [
-  ['Assista ao vivo', [
-    ['Twitch · ric_gameplays', CANAL.twitch],
-    ['YouTube · @ric_lives', CANAL.youtube.lives]]],
-  ['Vídeos', [
-    ['Gameplays · @ric_gameplays', CANAL.youtube.gameplays],
-    ['Vlogs · @o_ricardocarvalho', CANAL.youtube.vlogs],
-    ['Cinefy · Filmes e séries', CANAL.cinefy]]],
-  ['Redes sociais', [
-    ['Instagram · @ric_gameplays', CANAL.redes.instagram],
-    ['TikTok · @ric_gameplays', CANAL.redes.tiktok],
-    ['Twitter/X · ric_gameplays', CANAL.redes.x]]],
-  ['Comunidade', [
-    ['Discord · Comunidade', CANAL.discord],
-    ['WhatsApp · Aviso de live', CANAL.whatsapp],
-    ['LivePix · Apoie o canal', CANAL.livepix],
-    ['Spotify · Playlist dos inscritos', CANAL.spotify]]]
+  ['Ao vivo', [['Twitch', CANAL.twitch, 'twitch'], ['Ric Lives', CANAL.youtube.lives, 'youtube'], ['Cinefy', CANAL.cinefy, 'cinefy']]],
+  ['Vídeos', [['Ric Gameplays', CANAL.youtube.gameplays, 'youtube'], ['Ricardo Carvalho', CANAL.youtube.vlogs, 'youtube'], ['TikTok', CANAL.redes.tiktok, 'tiktok']]],
+  ['Redes', [['Instagram', CANAL.redes.instagram, 'instagram'], ['Twitter/X', CANAL.redes.x, 'x'], ['Threads', CANAL.redes.threads, 'threads']]],
+  ['Comunidade', [['Discord', CANAL.discord, 'discord'], ['WhatsApp', CANAL.whatsapp, 'whatsapp'], ['LivePix', CANAL.livepix, 'livepix'], ['Spotify', CANAL.spotify, 'spotify']]],
+  ['No site', [['Agenda', '/agenda'], ['Votação', '/votacao'], ['Cinema', '/cinema'], ['Jogos', '/jogos']]]
 ];
-
+const PAGINAS = [['Sobre', '/sobre'], ['Apoie o canal', '/apoie'], ['Anuncie', '/anuncie'], ['Links', '/links'], ['Privacidade', '/privacidade'], ['Termos de uso', '/termos']];
+const fora = u => (u.startsWith('/') ? '' : ' target="_blank" rel="noopener"');
 class RicRodape extends HTMLElement {
   connectedCallback() {
-    const colunas = COLUNAS.map(([titulo, itens], i) => `
-      <div>
-        <h3 class="rotulo" style="margin-bottom: var(--e-4)">${titulo}</h3>
-        <ul class="pilha" style="gap: 10px">
-          ${itens.map(([rotulo, href]) => `<li><a href="${href}" target="_blank" rel="noopener">${rotulo}</a></li>`).join('')}
-        </ul>
-        ${i === 0 ? `<p class="selo" style="margin-top: 20px; background: none; border: 0; padding: 0"><span class="ponto"></span>${CANAL.horario}</p>` : ''}
-      </div>`).join('');
     this.innerHTML = `
-      <footer class="rodape">
-        <div class="container">
-          <div class="rodape-colunas">${colunas}</div>
-          <div class="rodape-base">
-            <span>© ${new Date().getFullYear()} Ric Gameplays</span>
-            <a href="/apoie" style="margin-left: auto; color: var(--muted)">Apoie o canal</a>
-            <a href="/anuncie" style="color: var(--muted)">Anuncie</a>
-            <a href="/sobre" style="color: var(--muted)">Sobre</a>
-            <a href="/links" style="color: var(--muted)">Links</a>
-            <a href="/privacidade" style="color: var(--muted)">Privacidade</a>
-            <a href="/termos" style="color: var(--muted)">Termos de uso</a>
-          </div>
+      <footer class="rodape"><div class="w">
+        <div class="rodape-topo">
+          <div class="rodape-eu"><img src="/img/rosto.jpg" alt="" width="56" height="56"><h2 class="n">Ric Gameplays</h2><p>Lives todos os dias às 19h, com jogos e filmes escolhidos por quem assiste.</p><a class="botao botao--escuro" href="${CANAL.twitch}" target="_blank" rel="noopener">Me siga na Twitch</a></div>
+          <div class="rodape-colunas">${COLUNAS.map(([t, itens]) => `<div><p>${t}</p><ul>${itens.map(([n, u, i]) => `<li><a href="${u}"${fora(u)}>${i ? ICONES[i] : ''}${n}</a></li>`).join('')}</ul></div>`).join('')}</div>
         </div>
-      </footer>`;
+        <div class="rodape-nome"><p>@ric_gameplays</p></div>
+        <div class="rodape-base"><span>© ${new Date().getFullYear()} Ric Gameplays</span>${PAGINAS.map(([n, u]) => `<a href="${u}">${n}</a>`).join('')}</div>
+      </div></footer>`;
   }
 }
 
-/* ---------- Discord e WhatsApp: fundo pastel, título, itens e botão ----------
-   <ric-discord completo> mostra a lista (Início); sem "completo" vira uma faixa com o texto da página. */
-const itens = lista => `<ul class="convite-itens">${lista.map(t => `<li>${t}</li>`).join('')}</ul>`;
-class RicDiscord extends HTMLElement {
-  connectedCallback() {
-    const completo = this.hasAttribute('completo');
-    const texto = this.getAttribute('texto') || 'Converse com a comunidade, sugira jogos e acompanhe os avisos de live.';
-    this.innerHTML = `
-      <div class="convite convite--discord${completo ? '' : ' convite--faixa'}">
-        <div>
-          <h2>${CANAL.discordChamada}</h2>
-          ${completo ? itens(['Converse com o Ric e com quem assiste às lives.', 'Sugira jogos e participe das partidas em grupo.', 'Sugira filmes para a votação do cinema.']) : `<p>${texto}</p>`}
-        </div>
-        <a class="botao botao--escuro" href="${CANAL.discord}" target="_blank" rel="noopener">${ICONES.discord} Entrar no Discord</a>
-      </div>`;
-  }
-}
-class RicWhatsapp extends HTMLElement {
+/* ---------- Convites do fim das páginas: Discord, WhatsApp e Cinefy, nesta sequência ----------
+   <ric-convites> usa os textos abaixo; os atributos discord, whatsapp e cinefy trocam a frase em cada página. */
+const CONVITES = [
+  ['discord', 'lilas', CANAL.discordChamada, 'Converse com o Ric, jogue com a gente e sugira os próximos jogos das lives.', 'Entre no Discord', CANAL.discord],
+  ['whatsapp', 'verde', 'Saiba quando a live começar', 'Receba um aviso no WhatsApp a cada transmissão. Seu número não aparece para outras pessoas.', 'Receba os avisos no WhatsApp', CANAL.whatsapp],
+  ['cinefy', 'amarelo', 'Assista aos filmes e séries no Cinefy', 'Perdeu uma sessão de cinema das lives? Assista ao VOD quando quiser.', 'Assista no Cinefy', CANAL.cinefy]
+];
+class RicConvites extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `
-      <div class="convite convite--whatsapp">
-        <div>
-          <h2>Aviso de live no WhatsApp</h2>
-          ${itens(['Receba uma mensagem quando a live começar.', 'Seu número fica oculto, e só o Ric e os administradores escrevem.', 'O canal fica na aba Atualizações, separado das suas conversas.'])}
-        </div>
-        <a class="botao botao--escuro" href="${CANAL.whatsapp}" target="_blank" rel="noopener">${ICONES.whatsapp} Receber avisos</a>
+      <div class="grade">${CONVITES.map(([id, cor, titulo, texto, botao, url]) => `
+        <article class="bloco bloco--${cor}"><span class="icone">${ICONES[id]}</span><h2 class="n">${titulo}</h2><p>${esc(this.getAttribute(id) || texto)}</p><a class="botao botao--escuro" href="${url}" target="_blank" rel="noopener">${botao}</a></article>`).join('')}
       </div>`;
   }
 }
@@ -188,68 +143,15 @@ class RicWhatsapp extends HTMLElement {
 class RicPatrocinio extends HTMLElement {
   connectedCallback() {
     const p = CANAL.patrocinio;
-    if (!p) { this.closest('.secao-patrocinio')?.remove(); this.remove(); return; }
-    this.innerHTML = `
-      <div class="patrocinio">
-        <span class="patrocinio-selo">Patrocínio</span>
-        ${p.imagem ? `<img src="${esc(p.imagem)}" alt="" class="patrocinio-img">` : ''}
-        <div style="flex: 999 1 380px; min-width: 0">
-          <p class="patrocinio-nome">${esc(p.nome)}</p>
-          ${p.texto ? `<p style="color: var(--muted)">${esc(p.texto)}</p>` : ''}
-        </div>
-        <a class="botao botao--secundario botao--peq" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">Conhecer</a>
-      </div>`;
-  }
-}
-
-/* ---------- Cartão de jogo (recebe os dados da API) ---------- */
-class RicCardJogo extends HTMLElement {
-  static monta(jogo) {
-    const el = document.createElement('ric-card-jogo');
-    el.dados = jogo;
-    return el;
-  }
-  connectedCallback() {
-    const j = this.dados || {};
-    this.innerHTML = `
-      <a class="cartao cartao--limpo cartao-link" href="/jogos/${j.slug || slug(j.nome)}">
-        <span class="capa" style="border: 0; border-radius: 0">${j.capa ? `<img src="${esc(j.capa)}" alt="" loading="lazy">` : `<span class="capa-reserva">${esc(j.nome)}</span>`}</span>
-        <span style="display: block; padding: var(--e-5)">
-          ${j.status ? `<span class="pilula pilula--positiva">${esc(j.status)}</span>` : ''}
-          <h3 style="font-size: var(--t-d3); margin: var(--e-3) 0 6px">${esc(j.nome)}</h3>
-          <span style="display: block; font-size: var(--t-peq); color: var(--muted)">${esc(j.meta)}</span>
-        </span>
-      </a>`;
-  }
-}
-
-/* ---------- Barra de votos ---------- */
-class RicBarra extends HTMLElement {
-  static get observedAttributes() { return ['pct', 'lider']; }
-  connectedCallback() { this.pintar(); }
-  attributeChangedCallback() { if (this.isConnected) this.pintar(); }
-  pintar() {
-    const pct = Math.max(0, Math.min(100, Number(this.getAttribute('pct') || 0)));
-    const lider = this.hasAttribute('lider');
-    let barra = this.querySelector('.barra');
-    if (!barra) {
-      this.innerHTML = '<span class="barra" style="display: block"><i></i></span>';
-      barra = this.querySelector('.barra');
-      requestAnimationFrame(() => { barra.firstChild.style.width = pct + '%'; }); // a barra cresce ao aparecer
-    } else {
-      barra.firstChild.style.width = pct + '%';
-    }
-    barra.classList.toggle('barra--lider', lider);
+    if (!p) { this.closest('.sec')?.remove(); this.remove(); return; }
+    this.innerHTML = `<div class="bloco bloco--faixa"><div><p class="s mut">Patrocínio</p><h2 class="n">${esc(p.nome)}</h2>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}</div>${p.imagem ? `<img src="${esc(p.imagem)}" alt="" height="56">` : ''}<a class="botao botao--escuro" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">Conheça a marca</a></div>`;
   }
 }
 
 customElements.define('ric-tema', RicTema);
 customElements.define('ric-topo', RicTopo);
 customElements.define('ric-rodape', RicRodape);
-customElements.define('ric-discord', RicDiscord);
-customElements.define('ric-whatsapp', RicWhatsapp);
+customElements.define('ric-convites', RicConvites);
 customElements.define('ric-patrocinio', RicPatrocinio);
-customElements.define('ric-card-jogo', RicCardJogo);
-customElements.define('ric-barra', RicBarra);
 
 export { CANAL, MENU, ICONES, slug, esc };

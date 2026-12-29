@@ -99,6 +99,15 @@ function distancia(a, b) {
   }
   return ant[b.length];
 }
+/* qual jogo foi jogado em uma gravação: primeiro pelo número da live ("LIVE 001/27"), depois pela última live marcada
+   nas 16 horas antes da publicação. Sem live marcada na agenda, vazio. */
+export function jogoDaGravacao(v, eventos) {
+  const fim = new Date(v.data), numero = t => t?.match(/(\d{1,4})\s*\/\s*(?:20)?(\d\d)\b/)?.slice(1).map(Number).join("/");
+  const lives = livesEntre(eventos || [], new Date(+fim - 3 * DIA), new Date(+fim + DIA)), n = numero(v.titulo);
+  const live = (n && lives.find(l => numero(l.titulo) === n)) || lives.filter(l => l.inicio <= fim && fim - l.inicio < 16 * 3600000).at(-1);
+  return live && !/^(just chatting|só na conversa)$/i.test(live.jogo) ? live.jogo : "";
+}
+
 export function mesmoJogo(a, b) {
   const x = limpo(a), y = limpo(b);
   if (!x || !y) return false;

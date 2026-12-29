@@ -3,8 +3,8 @@
 const PEDIDA = new URLSearchParams(location.search).get("lista") || document.documentElement.dataset.lista;
 export const LISTA = ["entre", "frequentes", "cinema"].includes(PEDIDA) ? PEDIDA : "principal";
 
-// No PC do Ric as telas falam direto com o servidor; no site público leem a cópia publicada na Hostinger
-export const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+// No programa de votação (localhost:3000) as telas falam direto com o servidor; no site e na prévia leem a cópia publicada na Hostinger
+export const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname) && location.port === "3000";
 // Frequentes não têm votação: a página usa a lista deles no lugar das opções
 const daLista = s => (LISTA === "entre" && s.entre ? { ...s, ...s.entre } : LISTA === "cinema" ? { ...s, opcoes: [], ultimos: [], total: 0, assistidos: [], ...(s.cinema || {}) } : LISTA === "frequentes" ? { ...s, opcoes: s.frequentes || [] } : s);
 

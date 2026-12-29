@@ -3,74 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cinema · Vote no próximo filme · Ric Gameplays</title>
-<meta name="description" content="Vote no próximo filme do Ric Gameplays com RicPoints na Twitch. O filme mais votado é transmitido na live da Twitch, e o VOD fica no Cinefy.">
+<title>Vote no próximo filme · Ric Gameplays</title>
+<meta name="description" content="Escolha o próximo filme das lives com os seus RicPoints. O vencedor é transmitido na Twitch, e o VOD vai para o Cinefy.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
-<link rel="stylesheet" href="/css/suico.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="votacao"></ric-topo>
 
 <main>
-  <section class="container pagina-topo">
-    <nav class="abas" aria-label="Votações"><a href="/votacao">Jogos</a><a href="/cinema" aria-current="page">Cinema</a></nav>
-    <h1 class="pagina-titulo">Vote no próximo filme</h1>
-    <p class="lead">O filme mais votado é transmitido na live da Twitch, e o VOD fica no Cinefy. Vote com RicPoints, no chat.</p>
-    <div class="linha">
-      <a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Votar na Twitch</a>
-      <a class="botao botao--secundario" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener" data-icone="cinefy">Filmes e séries no Cinefy</a>
-    </div>
-  </section>
+<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Vote no próximo filme que vamos assistir juntos</h1><p class="lead">O filme vencedor será transmitido na Twitch, mas você poderá reassistir o VOD no Cinefy!</p><div class="botoes"><a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Vote na Twitch</a><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div><div class="aviso-topo" id="vencedor" hidden></div></div>
+    <div class="quadro" id="como-votar"><h2 class="n">Como votar</h2><ol class="passos">
+        <li><h3 class="m">Assista às lives na Twitch</h3><p>Você recebe RicPoints, os pontos do canal, enquanto assiste.</p></li>
+        <li><h3 class="m">Escolha o seu filme no chat</h3><p>Abra as recompensas do chat durante a live e clique em "Filme: nome do filme". Cada voto custa <span class="custo-voto">250</span> RicPoints.</p></li>
+        <li><h3 class="m">Assista à sessão com a gente</h3><p>O primeiro filme com <span class="meta-votos">80</span> votos vence, e uma nova votação começa.</p></li></ol></div></div></div></section>
 
-  <div class="container"><div class="vencedor-aviso" id="avisoVencedor" hidden></div></div>
+  <section class="sec" id="secFila" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Próximas sessões</h2></div></div><ul class="lista" id="fila"></ul></div></section>
 
-  <section class="secao" id="secFila" hidden style="padding-top: 0">
-    <div class="container">
-      <div class="secao-topo"><h2>Próximas sessões</h2><p class="sub">filmes escolhidos, em ordem de exibição</p></div>
-      <div class="cartao lista-cartao"><ul class="lista-jogos" id="fila"></ul></div>
-    </div>
-  </section>
+  <section class="sec cinza"><div class="w"><div class="sec-topo"><div><h2 class="l">Escolha entre estes filmes</h2><p class="mut" style="margin-top: 6px">Cada ponto vermelho é um voto. <span id="atualizado"></span>.</p></div><nav class="abas" aria-label="Votações"><a href="/votacao">Jogos</a><a href="/cinema" aria-current="page">Filmes</a></nav></div>
+    <div class="opcoes" id="opcoes"></div></div></section>
 
-  <section class="secao secao--cinza">
-    <div class="container">
-      <div class="secao-topo"><h2>Na disputa</h2><p class="sub" id="subVotacao">rodada <span id="rodada">1</span> · vence o primeiro filme com <span class="meta-votos">40</span> votos</p></div>
-      <div class="grade filmes" style="--colunas: 3" id="filmes"><p style="color: var(--muted)">Carregando os filmes…</p></div>
-      <div class="ultimos" id="ultimosBox" hidden>
-        <span class="ultimos-rotulo">Últimos votos:</span>
-        <span class="ultimos-lista" id="ultimos"></span>
-      </div>
-    </div>
-  </section>
+  <section class="sec" id="secVotos" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Veja quem já votou</h2></div></div><ul class="lista" id="votos"></ul></div></section>
 
-  <section class="secao">
-    <div class="container">
-      <div class="secao-topo"><h2>Como votar</h2></div>
-      <div class="grade" style="--colunas: 3">
-        <div class="cartao passo"><p class="passo-n">1</p><p class="passo-titulo">Assista à live</p><p class="passo-texto">Você recebe RicPoints, os pontos do canal, enquanto assiste na Twitch.</p></div>
-        <div class="cartao passo"><p class="passo-n">2</p><p class="passo-titulo">Resgate seu voto</p><p class="passo-texto">No chat, resgate "Filme: nome do filme" por <span class="custo-voto">250</span> RicPoints.</p></div>
-        <div class="cartao passo"><p class="passo-n">3</p><p class="passo-titulo">Acompanhe o resultado</p><p class="passo-texto">O primeiro filme a atingir a meta vence a rodada. Os votos dos demais voltam a zero na rodada seguinte.</p></div>
-      </div>
-    </div>
-  </section>
+  <section class="sec" id="secVistos" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Filmes que já assistimos</h2><p class="lead">Reassista às sessões no Cinefy.</p></div><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div><ul class="lista" id="vistos"></ul></div></section>
 
-  <section class="secao secao--cinza" id="secAssistidos" hidden>
-    <div class="container">
-      <div class="secao-topo"><h2>Já assistimos</h2><p class="sub">sessões transmitidas na live, com VOD no Cinefy</p></div>
-      <div class="grade grade--capas" style="--colunas: 4" id="assistidos"></div>
-    </div>
-  </section>
-
-  <section class="container" style="padding: var(--e-9) 0">
-    <ric-discord texto="Sugira os próximos filmes e combine os votos com a comunidade."></ric-discord>
-  </section>
+  <section class="sec"><div class="w"><ric-convites discord="Sugira filmes e séries, combine votos e converse sobre as sessões."></ric-convites></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-<script type="module" src="/js/icones-botoes.js"></script>
 <script type="module" src="/js/pagina-cinema.js"></script>
 </body>
 </html>

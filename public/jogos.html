@@ -4,76 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogos do canal · Ric Gameplays</title>
-<meta name="description" content="Os jogos do canal Ric Gameplays: o que está sendo jogado agora, a fila da votação, os jogos de sempre como Hytale e Valorant, e o que já foi zerado.">
+<meta name="description" content="Veja o que o Ric está jogando nas lives, assista às campanhas completas e vote no próximo jogo.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
-<link rel="stylesheet" href="/css/suico.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="jogos"></ric-topo>
 
 <main>
-  <section class="container pagina-topo">
-    <nav class="abas" aria-label="Listas de jogos"><a href="/jogos" aria-current="page">Jogos do canal</a><a href="/biblioteca">Todos os jogos</a></nav>
-    <h1 class="pagina-titulo">Jogos do canal</h1>
-    <p class="lead">O que está em andamento, o que vem depois e o que já foi zerado.</p>
-  </section>
+<section class="abre"><div class="w"><div class="abre-grade abre-grade--texto"><h1 class="g">Escolha um jogo e assista à campanha completa com o Ric</h1><div><p class="lead">Veja o que está rolando nas lives, reveja os jogos zerados e vote no próximo.</p><div class="botoes"><a class="botao botao--principal" href="/votacao">Vote no próximo jogo</a><a class="botao" href="/biblioteca">Veja todos os jogos</a></div></div></div><ol class="etapas etapas--linha" id="etapas"></ol></div></section>
 
-  <section class="secao" id="secJogando" style="padding-top: 0">
-    <div class="container">
-      <div class="secao-topo"><h2>Jogando agora</h2></div>
-      <div class="grade" style="--colunas: 3" id="jogando"></div>
-    </div>
-  </section>
+  <section class="sec cinza" id="secJogando"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">O que o Ric está jogando agora</h2></div></div><div class="alterna" id="jogando"></div></div></section>
 
-  <section class="secao secao--cinza" id="secFila">
-    <div class="container">
-      <div class="secao-topo"><h2>Na fila</h2><p class="sub">próximos jogos, na ordem em que atingiram a meta de votos</p></div>
-      <div class="cartao lista-cartao"><ul class="lista-jogos" id="fila"></ul></div>
-    </div>
-  </section>
+  <section class="sec" id="frequentes"><div class="w"><div class="sec-topo"><div><h2 class="l">Conheça os outros jogos das lives</h2></div><div class="abas" id="grupos" role="group" aria-label="Situação dos jogos"></div></div>
+    <div class="grade grade--jogos" id="lista"></div>
+    <div class="bloco bloco--amarelo" id="hytale" style="margin-top: 20px" hidden><h3 class="n">Jogue Hytale com o Ric</h3><div class="grade" id="servidores" style="--cols: 2; width: 100%"></div></div></div></section>
 
-  <section class="secao">
-    <div class="container">
-      <div class="secao-topo"><h2>Na votação</h2><p class="sub">vote com RicPoints na Twitch</p><a class="acao" href="/votacao">Ver a votação completa →</a></div>
-      <div class="cartao"><div class="pilha" style="gap: var(--e-5)" id="votacao"></div></div>
-    </div>
-  </section>
+  <section class="sec cinza"><div class="w"><ric-convites discord="Peça um jogo para a próxima votação e jogue com a gente."></ric-convites></div></section>
 
-  <section class="secao secao--cinza" id="frequentes">
-    <div class="container">
-      <div class="secao-topo"><h2>Frequentes</h2><p class="sub">aparecem nas lives toda semana</p><a class="acao acao--ferramenta" href="/telao?lista=frequentes">Telão</a></div>
-      <div class="grade grade--capas" style="--colunas: 4" id="listaFrequentes"></div>
-      <div class="cartao jogue-comigo">
-        <h3>Jogue Hytale comigo</h3>
-        <p>Servidores em que eu jogo durante as lives.</p>
-        <div class="grade" style="--colunas: 2" id="servidores"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao">
-    <div class="container duas-listas">
-      <div id="secZerados">
-        <div class="secao-topo"><h2>Zerados</h2></div>
-        <div class="cartao lista-cartao"><ul class="lista-jogos lista-jogos--peq" id="zerados"></ul></div>
-      </div>
-      <div id="secPausados">
-        <div class="secao-topo"><h2>Pausados</h2></div>
-        <div class="cartao lista-cartao"><ul class="lista-jogos lista-jogos--peq" id="pausados"></ul></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao-patrocinio container" style="padding: var(--e-9) 0"><ric-patrocinio></ric-patrocinio></section>
+  <section class="sec"><div class="w"><ric-patrocinio></ric-patrocinio></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-<script type="module" src="/js/icones-botoes.js"></script>
-
 <script type="module" src="/js/pagina-jogos.js"></script>
 </body>
 </html>

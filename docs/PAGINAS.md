@@ -8,10 +8,9 @@ Topo, rodapé e convites são Web Components definidos em [`public/js/componente
 
 | Componente | Função |
 |---|---|
-| `<ric-topo pagina="jogos">` | Marca, menu (Agenda, Jogos, Votação, Vídeos, Sobre), tema claro ou escuro, botões da Twitch e do Discord |
-| `<ric-rodape>` | Lives, redes sociais, canais, comunidade e links institucionais |
-| `<ric-discord>` | Convite para o Discord. Com o atributo `completo`, mostra a lista de motivos |
-| `<ric-whatsapp>` | Convite para o canal de avisos de live |
+| `<ric-topo pagina="jogos">` | Marca, menu (Agenda, Jogos, Votação, Vídeos, Sobre), tema claro ou escuro e botão do Discord. No celular, o menu fica na parte de baixo da tela |
+| `<ric-rodape>` | Lives, canais, redes sociais, comunidade, páginas do site e links institucionais |
+| `<ric-convites>` | Convites do fim das páginas, sempre nesta sequência: Discord, WhatsApp e Cinefy. Os atributos `discord`, `whatsapp` e `cinefy` trocam a frase de cada um |
 | `<ric-patrocinio>` | Espaço de patrocínio, com o selo "Patrocínio". Fica oculto quando não há patrocinador ativo |
 | `<ric-tema>` | Botão de tema. O site abre no claro e guarda a escolha no navegador |
 
@@ -21,20 +20,28 @@ Os links do canal, o menu e o patrocinador ativo ficam nas constantes `CANAL` e 
 
 | Página | Seções, em ordem | Origem dos dados |
 |---|---|---|
-| **Início** `/` | Abertura com a próxima live e a foto que abre a Twitch · Agenda da semana · Como votar e placar resumido · 3 vídeos recentes com a playlist e o ano · Discord e WhatsApp | Agenda, situação da live, placar, vídeos e playlists |
-| **Agenda** `/agenda` | Adicionar à minha agenda (Google, iPhone, Mac e Outlook) · Semana de domingo a sábado, com botões para mudar de semana · Gravações das lives anteriores | Agenda, lista de jogos e vídeos do canal de lives |
-| **Jogos** `/jogos` | Jogando agora · Na fila · Na votação · Frequentes, com os servidores de Hytale · Zerados, com o ano · Pausados. Seção vazia fica oculta | Placar, lista de jogos e playlists |
-| **Todos os jogos** `/biblioteca` | Busca, filtros por votação, frequentes e gênero, e ordenação. Tabela no computador e lista no celular | Lista de jogos |
-| **Página do jogo** `/jogos/<nome>` | Imagem, situação no canal, sinopse, ficha, botão de votar ou assistir, loja oficial, playlists por ano, episódios recentes e outros jogos | Lista de jogos, playlists e vídeos |
-| **Votação** `/votacao` | Placar ao vivo, quem está na frente, últimos votos e como votar | Placar |
-| **Cinema** `/cinema` | Próximas sessões, filmes na disputa com sinopse e votos, como votar, filmes já assistidos e convite para o Discord. As sessões são transmitidas na live da Twitch, e o VOD fica no Cinefy | Placar |
-| **Vídeos** `/videos` | Gameplays, Lives, Vlogs e Cinefy | Vídeos dos três canais |
+| **Início** `/` | Abertura · Jogo em andamento e agenda da semana · Votações de jogos e de filmes · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
+| **Agenda** `/agenda` | Botões para salvar no iPhone, Mac ou Google Agenda e próxima live · Calendário de domingo a sábado, com botões para mudar de semana · Gravações das lives anteriores | Agenda, lista de jogos e vídeos do canal de lives |
+| **Jogos** `/jogos` | Etapas com a quantidade de jogos · Jogos em andamento · Lista por situação: na votação, na fila, toda semana (com os servidores de Hytale), de vez em quando, zerados e em pausa. Situação vazia fica oculta | Placar, lista de jogos e playlists |
+| **Todos os jogos** `/biblioteca` | Busca por nome, filtro por gênero e tabela com gênero, ano e situação nas lives | Lista de jogos |
+| **Página do jogo** `/jogos/<nome>` | Imagem, situação no canal, próxima live do jogo, primeiro e último episódio, etapa atual, resumo, ficha, loja oficial, episódios recentes e outros jogos | Lista de jogos, agenda, playlists e vídeos |
+| **Votação** `/votacao` | Como votar · Jogos na disputa, todos do mesmo tamanho, com um ponto por voto · Etapas do jogo no canal · Últimos votos | Placar |
+| **Cinema** `/cinema` | Como votar · Próximas sessões · Filmes na disputa, com trailer e resumo · Últimos votos · Filmes já assistidos. As sessões são transmitidas na live da Twitch, e o VOD fica no Cinefy | Placar |
+| **Vídeos** `/videos` | Os três canais · Vídeos mais recentes · Campanhas por jogo, com o primeiro e o último episódio · Lives completas · Vlogs | Vídeos dos três canais, playlists e agenda |
 | **Links** `/links` | Último vídeo ou "Ao vivo agora", lives, canais, redes, comunidade e e-mail com cópia em um clique | Situação da live e vídeos |
-| **Sobre** `/sobre` | Apresentação, rotina do canal, setup e a Temeron | Texto fixo |
-| **Apoie** `/apoie` | RicPoints, apoio sem custo, LivePix e sub | Texto fixo e custo do voto |
+| **Sobre** `/sobre` | Apresentação, formas de participar, equipamentos e a Temeron | Texto fixo |
+| **Apoie** `/apoie` | Inscrição nos três canais, Twitch e compartilhamento · LivePix, sub e Cinefy · Como ganhar RicPoints | Texto fixo |
 | **Anuncie** `/anuncie` | Formatos, números do canal e contato | Números do canal |
 | **Privacidade** e **Termos** | Política de privacidade (LGPD) e regras de uso | Texto fixo |
 | **404** | Aviso com links para a Início e para Jogos, com status 404 | Texto fixo |
+
+## Textos dos jogos
+
+[`textos-jogos.js`](../public/js/textos-jogos.js) monta a frase de cada jogo a partir da situação dele no canal e guarda um resumo escrito para o site. Jogo novo sem resumo usa a sinopse do Notion ou da Steam.
+
+## Jogo de cada live gravada
+
+O nome do jogo vem da agenda. A gravação é ligada à live marcada pelo número ("LIVE 001/27") ou, sem número, pela data. Live que não estava na agenda aparece só com o número.
 
 ## Telas da live
 

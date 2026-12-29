@@ -49,10 +49,12 @@ Páginas estáticas em `public/`, hospedadas na Hostinger. Cada página carrega 
 |---|---|
 | `componentes.js` | Topo, rodapé, convites, menu, ícones e links do canal |
 | `ao-vivo.js` | Recebe o placar: por Server-Sent Events no computador do canal e por consulta periódica no site |
-| `agenda-dados.js` | Lê o calendário `.ics`, calcula as semanas e compara nomes de jogos. Não depende da página, então pode ser testado sozinho |
-| `agenda.js` | Desenha a semana e a frase da próxima live |
+| `agenda-dados.js` | Lê o calendário `.ics`, calcula as semanas, compara nomes de jogos e liga cada gravação ao jogo da live. Não depende da página, então pode ser testado sozinho |
+| `agenda.js` | Desenha a tira da semana, as próximas lives e o calendário |
+| `pecas.js` | Imagens, pontos, cartões de jogo e de vídeo, linhas de live e etapas |
+| `opcoes.js`, `roleta.js` | Opções das votações e nome de quem votou |
+| `textos-jogos.js` | Frase e resumo de cada jogo |
 | `util.js` | Vídeos, playlists, capas, situação do jogo e últimos votos |
-| `barras.js`, `roleta.js` | Barras da votação e nome de quem votou |
 | `animacoes.js` | Movimento ao rolar, contagem dos números e troca de posição |
 | `medicao.js` | Aviso de cookies e medição de visitas |
 | `tema.js` | Tema claro e escuro |

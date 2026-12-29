@@ -1,7 +1,7 @@
 // Teste da leitura da programação da Twitch: node testes/agenda.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { lerCalendario, livesEntre, segundaDaSemana, domingoDaSemana, diaBR, livesDoDia, mesmoJogo } from "../public/js/agenda-dados.js";
+import { lerCalendario, livesEntre, segundaDaSemana, domingoDaSemana, diaBR, livesDoDia, mesmoJogo, jogoDaGravacao } from "../public/js/agenda-dados.js";
 const ics = `BEGIN:VCALENDAR
 BEGIN:VEVENT
 UID:a
@@ -61,4 +61,22 @@ assert.deepEqual(["2026-12-30", "2027-01-01", "2027-01-02"].map(d => livesDoDia(
 // sessão de cinema: o nome do filme e a capa vêm da lista de filmes
 const filme = lerCalendario("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20261231T220000Z\r\nSUMMARY:Eduardo & Mônica\r\nX-CAPA:https://x.com/a.png?b=1&c=2:3\r\nEND:VEVENT\r\nEND:VCALENDAR");
 assert.deepEqual(livesDoDia(filme, dia("2026-12-31")).map(l => [l.titulo, l.jogo, l.capa]), [["Eduardo & Mônica", "", "https://x.com/a.png?b=1&c=2:3"]]);
+// jogo de cada gravação: pelo número da live, depois pela data; sem live marcada, vazio
+const marcadas = lerCalendario(`BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:g1
+DTSTART:20270104T220000Z
+SUMMARY:LIVE 001/27
+CATEGORIES:ROBLOX
+END:VEVENT
+BEGIN:VEVENT
+UID:g2
+DTSTART:20270105T220000Z
+SUMMARY:Live
+CATEGORIES:Hytale
+END:VEVENT
+END:VCALENDAR`);
+assert.equal(jogoDaGravacao({ titulo: "LIVE 001/2027", data: "2027-01-05T03:10:00Z" }, marcadas), "ROBLOX");
+assert.equal(jogoDaGravacao({ titulo: "LIVE 002/2027", data: "2027-01-06T02:40:00Z" }, marcadas), "Hytale"); // sem número na agenda, vale a data
+assert.equal(jogoDaGravacao({ titulo: "LIVE 106/2026", data: "2026-12-27T19:35:27Z" }, marcadas), "");
 console.log("agenda: tudo certo");

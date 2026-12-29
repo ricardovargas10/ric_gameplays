@@ -16,14 +16,14 @@ Site oficial do canal **Ric Gameplays** e sistema de votação da comunidade, em
 
 | Página | Endereço | Conteúdo |
 |---|---|---|
-| Início | `/` | Próxima live, agenda da semana, votação, vídeos recentes e comunidade |
+| Início | `/` | Jogo em andamento, agenda da semana, votações de jogos e de filmes, vídeos recentes e comunidade |
 | Agenda | `/agenda` | Lives da semana, gravações anteriores e botão para adicionar as lives ao calendário do celular |
 | Jogos | `/jogos` | Jogos em andamento, fila, votação, frequentes, zerados e pausados |
 | Todos os jogos | `/biblioteca` | Lista completa, com busca e filtro por gênero |
-| Página do jogo | `/jogos/<nome>` | Ficha, situação no canal, playlist e episódios |
-| Votação | `/votacao` | Placar ao vivo dos jogos e como votar |
+| Página do jogo | `/jogos/<nome>` | Situação no canal, próxima live, primeiro e último episódio e ficha |
+| Votação | `/votacao` | Jogos na disputa com votos ao vivo, como votar e etapas do jogo no canal |
 | Cinema | `/cinema` | Votação de filmes, próximas sessões e filmes já assistidos |
-| Vídeos | `/videos` | Vídeos mais recentes dos três canais do YouTube |
+| Vídeos | `/videos` | Vídeos recentes, campanhas por jogo, lives completas e vlogs |
 | Links | `/links` | Todos os links do canal, para a bio das redes |
 | Sobre, Apoie, Anuncie | `/sobre` `/apoie` `/anuncie` | O canal, o setup, como apoiar e informações para marcas |
 | Telão | `/telao` | Placar em 1920x1080, exibido durante a live |
@@ -66,7 +66,7 @@ flowchart LR
 | Fichas dos jogos | Loja da Steam e IGDB |
 | Fichas dos filmes | Notion, TMDB e Wikipédia |
 | Medição | Google Tag Manager e Google Analytics, com modo de consentimento (LGPD) |
-| Fontes | Bebas Neue e Inter, servidas pelo próprio site |
+| Fontes | Inter Tight nas páginas, Bebas Neue e Inter no telão, servidas pelo próprio site |
 | Versões | Git, GitHub Releases, SemVer e Keep a Changelog |
 
 ## Estrutura de pastas
@@ -118,4 +118,4 @@ node testes/versao.mjs
 
 Site e identidade visual: Temeron, estúdio do Ric.
 
-As fontes Bebas Neue e Inter seguem a SIL Open Font License 1.1, com os textos em `public/fonts/`. Capas e imagens de jogos e filmes pertencem aos seus donos e aparecem só para identificar cada obra. Contato: contato.ricgameplays@gmail.com.
+As fontes Inter Tight, Bebas Neue e Inter seguem a SIL Open Font License 1.1, com os textos em `public/fonts/`. Capas e imagens de jogos e filmes pertencem aos seus donos e aparecem só para identificar cada obra. Contato: contato.ricgameplays@gmail.com.

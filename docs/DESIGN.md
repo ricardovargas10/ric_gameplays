@@ -1,88 +1,88 @@
 # Design
 
-O visual segue o **estilo suíço** em versão minimalista: grade alinhada à esquerda, muito espaço em branco, tipografia forte e cor vinda das imagens.
+O visual se chama **texto e ponto**. A moeda do canal são os RicPoints, então o ponto é a marca do site: cada ponto é um voto, um episódio ou um dia com live. A base vem do design suíço, com grade fixa, texto alinhado à esquerda, linhas finas e cor vinda das imagens.
 
-Os valores ficam em variáveis CSS. [`sistema.css`](../public/css/sistema.css) tem a base e o tema escuro, e [`suico.css`](../public/css/suico.css) aplica o estilo suíço sobre ela em todas as páginas, com exceção do telão e da página Links.
+Tudo fica em [`ponto.css`](../public/css/ponto.css), usado em todas as páginas. O telão tem estilo próprio, em [`sistema.css`](../public/css/sistema.css).
 
 ## Princípios
 
-1. Título em cima e conteúdo embaixo, na largura inteira de um container de 1100px.
+1. Uma grade só: três colunas com o mesmo vão. Cada bloco ocupa um terço, dois terços ou três partes iguais.
 2. Seções alternam branco e cinza claro.
-3. Um botão principal por página, em vermelho. Os demais botões são neutros.
-4. O vermelho fica restrito ao botão principal, à marca e à chamada acima do título.
-5. O verde indica o que é positivo: líder, meta atingida, vencedor e situação ativa.
-6. Cartões brancos, com borda fina e cantos arredondados.
-7. Sem degradê, brilho, efeito de vidro, sombra forte ou elemento decorativo.
+3. Um botão vermelho por página. Os demais são pretos ou só com contorno.
+4. O vermelho fica restrito ao botão principal, à marca e aos pontos.
+5. Listas usam linhas, sem caixa. Caixa só para comparar opções de voto e para os convites.
+6. Todas as opções de uma votação têm o mesmo tamanho e as mesmas informações.
+7. Sem degradê, brilho, efeito de vidro, sombra ou elemento decorativo.
 
 ## Cores
 
 | Variável | Claro | Escuro | Uso |
 |---|---|---|---|
-| `--bg` | `#FFFFFF` | `#191919` | Fundo |
-| `--surface-2` | `#F7F7F5` | `#232323` | Seções alternadas |
-| `--border` | `#EBEBEA` | `#2F2F2F` | Bordas |
-| `--text` | `#191919` | `#F2F1EF` | Texto |
-| `--muted` | `#6F6B66` | `#A3A099` | Texto secundário |
-| `--accent` | `#C4203C` | `#E8405C` | Botão principal, marca e chamada |
-| `--positivo` | `#1A7F45` | `#3DBE74` | Líder, meta e situação ativa |
-| `--positivo-soft` | `#E7F6EC` | `#13291C` | Fundo das etiquetas |
-| `--pastel-lilas` | `#E9E8FD` | `#26264A` | Convite do Discord |
-| `--pastel-verde` | `#E0F4E7` | `#16352A` | Convite do WhatsApp |
+| `--bg` | `#FFFFFF` | `#111111` | Fundo |
+| `--faixa` | `#F5F5F2` | `#181817` | Seções alternadas e rodapé |
+| `--card` | `#FFFFFF` | `#1E1E1D` | Opções de voto e botões com contorno |
+| `--ink` | `#111111` | `#F4F3F1` | Texto e botão preto |
+| `--mut` | `#5F5C57` | `#B0ACA5` | Texto secundário |
+| `--line` | `#E2E0DB` | `#30302D` | Linhas |
+| `--vazio` | `#DAD7D1` | `#3A3936` | Ponto sem voto |
+| `--red` | `#C4203C` | `#E8405C` | Botão principal e pontos |
+| `--lilas` | `#E9E8FD` | `#25254A` | Convite do Discord |
+| `--verde` | `#DFF4E6` | `#15352A` | Convite do WhatsApp |
+| `--amarelo` | `#FBF0D2` | `#3A3118` | Convite do Cinefy |
 
 ## Tipografia
 
-| Uso | Fonte | Tamanho no computador |
-|---|---|---|
-| Título da Início | Bebas Neue | 80px |
-| Título de página | Bebas Neue | 72px |
-| Título de seção | Bebas Neue | 44px |
-| Título de cartão | Inter 600 | 21px |
-| Texto de abertura | Inter | 19px |
-| Texto | Inter | 16px |
-| Apoio e legendas | Inter | 13px e 14px |
+Uma fonte, **Inter Tight**, nos pesos 400, 500 e 600, servida pelo próprio site.
 
-As fontes são servidas pelo próprio site. Títulos usam altura de linha 0,95, e o espaçamento entre letras é o padrão de cada fonte.
+| Variável | Uso | Tamanho, do celular ao computador |
+|---|---|---|
+| `--xl` | Abertura da Início | 36px a 74px |
+| `--g` | Título de página | 32px a 54px |
+| `--l` | Título de seção | 25px a 36px |
+| `--n` | Nome em cartão e lista | 19px a 21px |
+| `--m` | Texto | 17px |
+| `--s` | Apoio e legendas | 15px |
 
 ## Grade e espaços
 
-- Container de 1100px, com 24px entre colunas e margem de 20px no celular.
-- Seções com 72px de respiro em cima e embaixo.
-- Escala de espaços: 4, 8, 12, 16, 22, 32, 44, 72px (`--e-1` a `--e-8`).
-- Pontos de adaptação: 1000px, 860px e 520px. No celular, a semana e a tabela de jogos passam a listas verticais.
-- Área de toque com pelo menos 44px.
+- Container de 1280px, com 24px entre as colunas.
+- Seções com 56px a 92px de respiro em cima e embaixo (`--vao`).
+- Cantos de 20px em imagens e cartões e de 12px em miniaturas. Botões e abas em pílula.
+- Pontos de adaptação: 1080px, 980px e 720px.
 
 ## Componentes
 
 | Componente | Características |
 |---|---|
-| Botão | 52px de altura (46px no tamanho pequeno). No mouse, a borda ou o fundo escurece |
-| Cartão | Fundo branco, borda de 1px e canto de 14px a 22px |
-| Capa | Proporção 16:9, canto de 16px e nome do jogo no lugar da imagem que não carrega |
-| Aba e etiqueta | Formato de pílula. Etiqueta de situação em verde claro |
-| Dia da agenda | Dia da semana, número em Bebas Neue, capa, nome e hora. O dia atual tem borda escura |
-| Barra de votação | Nome, votos, porcentagem da meta e posição |
-| Convites | Discord em lilás pastel e WhatsApp em verde pastel |
+| Botão | 46px de altura, em pílula, com verbo no imperativo |
+| Opção de voto | Imagem 16:9, nome, resumo, um ponto por voto e botões. No celular, a imagem fica ao lado do nome |
+| Etapas | Na votação, na fila, jogando e zerado, com a quantidade ou com a etapa do jogo em destaque |
+| Pontos de episódio | Um ponto por episódio. O mais novo fica em vermelho |
+| Calendário | Sete colunas com imagem, nome e hora. No celular, lista só com os dias marcados |
+| Vídeo | Imagem, título e a playlist com o ano |
+| Convites | Discord em lilás, WhatsApp em verde e Cinefy em amarelo |
 
 ## Imagens
 
-- Jogos e filmes usam imagem 16:9 do jogo ou de uma cena do filme, sem texto e sem pôster vertical.
-- Fotos do canal em WebP. Ícones e marcas em SVG.
-- Imagens fora da tela carregam sob demanda.
+- Jogos e filmes usam imagem 16:9 do jogo ou de uma cena do filme, sem pôster vertical.
+- Jogos em destaque têm uma cena escolhida em `public/img/jogos/`.
+- Imagens fora da tela carregam sob demanda. Quando uma não carrega, o nome aparece no lugar.
 
 ## Movimento
 
-Blocos aparecem com uma entrada curta ao rolar, os números da votação contam até o valor novo e as posições deslizam quando a ordem muda. Quem ativou "reduzir movimento" no sistema vê a página parada.
+Blocos aparecem com uma entrada curta ao rolar, o voto novo mostra o nome de quem votou e as opções deslizam quando a ordem muda. Quem ativou "reduzir movimento" no sistema vê a página parada.
 
 ## Acessibilidade
 
 - Foco visível no teclado em todos os elementos interativos.
-- Página atual do menu e filtros ativos informados aos leitores de tela.
-- Ícones com função têm nome acessível, e imagens decorativas são ignoradas.
+- Página atual do menu, abas e filtros ativos informados aos leitores de tela.
+- Todo dado mostrado em pontos aparece também em texto.
 - Tema claro por padrão, com tema escuro opcional.
 
 ## Textos
 
 - Português do Brasil, frases diretas e tom profissional.
+- Título diz o objetivo da página. Botão diz a ação completa.
 - "Jogos" para o conteúdo das lives. "Filmes e séries" só para o cinema e o Cinefy.
 - "RicPoints" para os pontos do canal.
 - "Entre para a nossa comunidade" para o Discord.

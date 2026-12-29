@@ -3,55 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda de lives da semana · Ric Gameplays</title>
-<meta name="description" content="Dias, horários e jogos das próximas lives do Ric Gameplays, com as gravações das transmissões anteriores.">
+<title>Agenda de lives · Ric Gameplays</title>
+<meta name="description" content="Veja os dias, os horários e os jogos das próximas lives do Ric e salve a agenda no seu celular.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
-<link rel="stylesheet" href="/css/suico.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="agenda"></ric-topo>
 
 <main>
-  <section class="container pagina-topo">
-    <h1 class="pagina-titulo">Agenda de lives</h1>
-    <p class="lead">Dias, horários e jogos das próximas lives, no horário de Brasília.</p>
-    <details class="adicionar" id="adicionar">
-      <summary class="botao botao--principal">Adicionar à minha agenda</summary>
-      <div class="adicionar-opcoes">
-        <a href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Flives.temeron.com.br%2Fapi%2Fagenda.php" target="_blank" rel="noopener">Google Agenda</a>
-        <a href="webcal://lives.temeron.com.br/api/agenda.php">iPhone, Mac e Outlook</a>
-      </div>
-    </details>
-  </section>
+<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Confira os jogos e os horários das próximas lives</h1><p class="lead">Salve a agenda no celular e receba cada live marcada direto no seu calendário. Os horários são de Brasília.</p><div class="botoes" id="adicionar"><a class="botao botao--principal" href="webcal://lives.temeron.com.br/api/agenda.php">Salve no iPhone ou Mac</a><a class="botao" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Flives.temeron.com.br%2Fapi%2Fagenda.php" target="_blank" rel="noopener">Salve no Google Agenda</a></div></div>
+    <article class="cartao" id="proxima"><div class="cena"><img src="/img/ric-live.webp" alt=""></div><div class="video-pe" style="align-items: flex-end"><div><p class="rotulo">Próxima live</p><h2 class="n" style="margin-top: 4px">Em breve</h2><p class="mut">Me siga na Twitch para receber o aviso.</p></div><a class="botao botao--escuro" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Me siga na Twitch</a></div></article></div></div></section>
 
-  <section class="container">
-    <div class="semana-topo">
-      <h2 id="periodo">Esta semana</h2>
-      <button type="button" class="botao botao--secundario botao--peq" id="anterior">Semana anterior</button>
-      <button type="button" class="botao botao--secundario botao--peq" id="seguinte">Próxima semana</button>
-    </div>
-    <ol id="semana" class="semana" aria-live="polite"></ol>
-    <p class="semana-aviso" id="semanaAviso" hidden>As lives desta semana ainda não foram marcadas.</p>
-  </section>
+  <section class="sec cinza"><div class="w">
+    <div class="sec-topo" style="align-items: center"><div><h2 class="l">Semana de <span id="periodo"></span></h2></div><div class="botoes"><button type="button" class="redondo" id="anterior" aria-label="Semana anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" class="redondo" id="seguinte" aria-label="Próxima semana"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+    <ol class="calendario" id="semana" aria-live="polite"></ol>
+    <p class="lead" id="vazia" style="margin-top: 20px" hidden>As lives desta semana ainda não foram marcadas.</p></div></section>
 
-  <section class="secao">
-    <div class="container">
-      <div class="secao-topo">
-        <h2>Lives anteriores</h2>
-        <p class="sub">gravações completas no canal @ric_lives</p>
-        <a class="acao" href="https://youtube.com/@ric_lives" target="_blank" rel="noopener">Abrir @ric_lives →</a>
-      </div>
-      <div class="historico" id="historico"><p class="semana-vazia">Carregando as gravações…</p></div>
-    </div>
-  </section>
+  <section class="sec"><div class="w">
+    <div class="lado"><div><h2 class="l">Reveja as lives anteriores</h2><p class="lead">Assista às gravações completas no canal Ric Lives.</p><div class="botoes"><a class="botao" href="https://youtube.com/@ric_lives" target="_blank" rel="noopener">Veja todas no YouTube</a></div></div><ul class="lista" id="historico"></ul></div></div></section>
+
+  <section class="sec cinza"><div class="w"><ric-convites discord="Combine com a comunidade, jogue com a gente e saiba o que vem nas próximas lives."></ric-convites></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-
 <script type="module" src="/js/pagina-agenda.js"></script>
 </body>
 </html>
