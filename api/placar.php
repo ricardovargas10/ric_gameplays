@@ -5,8 +5,28 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 $arquivo = __DIR__ . '/dados/estado.json';
 
+// Só estes campos de cada jogo ficam públicos. O que vier a mais do PC é descartado aqui.
+const CAMPOS_JOGO = ['id', 'nome', 'opcao', 'entreLives', 'frequente', 'status', 'tipo', 'plataforma', 'frequencia',
+  'preco', 'promo', 'precoSteam', 'votos', 'metaPontos', 'metaVotos', 'ordemMeta', 'capa', 'capaVertical', 'fundo', 'sinopse',
+  'generos', 'lancamento', 'desenvolvedora', 'lojaUrl', 'lojaNome', 'afiliado'];
+function soPublicos($jogos) {
+  if (!is_array($jogos)) return [];
+  return array_map(fn($j) => is_array($j) ? array_intersect_key($j, array_flip(CAMPOS_JOGO)) : $j, $jogos);
+}
+function limpar($estado) {
+  if (isset($estado['biblioteca'])) $estado['biblioteca'] = soPublicos($estado['biblioteca']);
+  foreach (['opcoes', 'frequentes', 'jogandoAgora'] as $l) if (isset($estado['placar'][$l])) $estado['placar'][$l] = soPublicos($estado['placar'][$l]);
+  if (isset($estado['placar']['entre']['opcoes'])) $estado['placar']['entre']['opcoes'] = soPublicos($estado['placar']['entre']['opcoes']);
+  return $estado;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-  echo is_file($arquivo) ? file_get_contents($arquivo) : '{}';
+  $texto = is_file($arquivo) ? (string) file_get_contents($arquivo) : '{}';
+  // placar gravado antes desta versão do arquivo: limpa na saída, até o PC mandar o próximo
+  if (is_file($arquivo) && filemtime($arquivo) <= filemtime(__FILE__) && is_array($d = json_decode($texto, true))) {
+    $texto = json_encode(limpar($d), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  }
+  echo $texto;
   exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo '{"erro":"método não permitido"}'; exit; }
@@ -29,6 +49,7 @@ foreach ($novo['linhas'] as $l) {
   // só as linhas que o site usa
   if (isset($l['id']) && in_array($l['id'], ['placar', 'biblioteca', 'numeros'], true)) $atual[$l['id']] = $l['dados'] ?? null;
 }
+$atual = limpar($atual);
 $atual['atualizado'] = (int) round(microtime(true) * 1000);
 ftruncate($fp, 0);
 rewind($fp);

@@ -150,8 +150,7 @@ function renderSinopses() {
 }
 
 /* ---------- biblioteca ---------- */
-// "Já tem": Sim e Família Steam contam como sim. Sem coluna de preço, para ninguém achar que é valor cobrado.
-const jaTem = j => j.adquirido === "Sim" || j.adquirido === "Família Steam";
+// Sem coluna de preço, para ninguém achar que é valor cobrado.
 const anoDe = j => Number((j.lancamento || "").match(/\d{4}/)?.[0]) || null;
 const votacaoDe = j => [j.opcao && "Série", j.frequente && "Frequente"].filter(Boolean).join(" e ") || null;
 
@@ -159,15 +158,12 @@ const COLUNAS = [
   { chave: "nome", titulo: "Jogo", valor: j => j.nome },
   { chave: "generos", titulo: "Gêneros", valor: j => j.generos?.[0] || null },
   { chave: "ano", titulo: "Lançamento", valor: anoDe },
-  { chave: "jaTem", titulo: "Já tem", valor: j => (jaTem(j) ? "Sim" : "Não") },
   { chave: "votacao", titulo: "Na votação", valor: votacaoDe }
 ];
 const FILTROS = {
   "Todos": () => true,
   "Séries na votação": j => j.opcao,
-  "Frequentes": j => j.frequente,
-  "Já tem": jaTem,
-  "Não tem": j => !jaTem(j)
+  "Frequentes": j => j.frequente
 };
 const tabela = { busca: "", filtro: "Todos", ordem: "nome", dir: 1 };
 
@@ -210,9 +206,8 @@ function renderTabela() {
     const nome = el("td"); const cel = el("div", "cel-nome"); cel.append(capa(j.capa, j.nome), el("span", null, j.nome)); nome.append(cel);
     const gen = el("td"); const props = el("div", "props"); (j.generos || []).slice(0, 2).forEach(g => props.append(pilula(g, "roxo"))); gen.append(props);
     const ano = el("td", "muted", anoDe(j) || "");
-    const tem = el("td"); tem.append(pilula(jaTem(j) ? "Sim" : "Não", jaTem(j) ? "verde" : "cinza"));
     const vot = el("td"); if (votacaoDe(j)) vot.append(pilula(votacaoDe(j), "roxo"));
-    tr.append(nome, gen, ano, tem, vot);
+    tr.append(nome, gen, ano, vot);
     corpo.append(tr);
   });
   $("contagem").textContent = `${lista.length} de ${estado.biblioteca.length} jogos`;
@@ -227,7 +222,7 @@ function renderTudo() {
   const selo = $("selo");
   if (selo) { selo.classList.toggle("aovivo", !!estado.aoVivo); $("seloTxt").textContent = estado.aoVivo ? "Contando ao vivo" : "Votação aberta"; }
   // galeria, sinopses e tabela só redesenham quando algo muda nelas
-  const nova = JSON.stringify([estado.opcoes.map(j => [j.id, j.capa, j.fundo, j.sinopse, j.votos, j.metaVotos]), estado.biblioteca.map(j => [j.id, j.nome, j.opcao, j.entreLives, j.frequente, j.adquirido, j.capa, j.preco, j.promo, j.precoSteam, j.generos, j.lancamento])]);
+  const nova = JSON.stringify([estado.opcoes.map(j => [j.id, j.capa, j.fundo, j.sinopse, j.votos, j.metaVotos]), estado.biblioteca.map(j => [j.id, j.nome, j.opcao, j.entreLives, j.frequente, j.capa, j.preco, j.promo, j.precoSteam, j.generos, j.lancamento])]);
   if (nova !== assinatura) {
     assinatura = nova;
     if ($("cards")) renderGaleria();
