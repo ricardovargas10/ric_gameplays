@@ -28,8 +28,41 @@ function escaparIcs($t) {
   return str_replace(["\\", ';', ',', "\r", "\n"], ["\\\\", '\;', '\,', '', ' '], $t);
 }
 
+// Capa de um filme, lida na ficha dele (coluna Capa; sem ela, a capa da página): pelo campo automático da agenda a imagem não chega.
+// O link do Notion vale 1 hora, então fica uma cópia em /capas-filmes/, com o mesmo nome que o PC usa (nomeDaCapa, em server.js).
+function capaDoFilme($token, $id) {
+  $ch = curl_init('https://api.notion.com/v1/pages/' . $id);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+    CURLOPT_HTTPHEADER => ["Authorization: Bearer $token", 'Notion-Version: 2025-09-03']]);
+  $p = json_decode((string) curl_exec($ch), true);
+  curl_close($ch);
+  $arquivo = $p['properties']['Capa']['files'][0] ?? $p['cover'] ?? [];
+  $url = $arquivo['file']['url'] ?? $arquivo['external']['url'] ?? '';
+  if (!is_string($url) || !preg_match('#^https://[^\s"<>]+$#', $url)) return '';
+  if (!isset($arquivo['file']['url'])) return $url; // imagem de fora do Notion: o link não vence
+
+  $origem = explode('?', $url)[0];
+  $ext = preg_match('/\.(jpe?g|png|webp|gif)$/i', $origem, $m) ? str_replace('jpeg', 'jpg', strtolower($m[1])) : 'jpg';
+  $filme = str_replace('-', '', $id);
+  $nome = $filme . '-' . substr(sha1($origem), 0, 10) . '.' . $ext;
+  $pasta = dirname(__DIR__) . '/capas-filmes';
+  if (is_file("$pasta/$nome")) return "/capas-filmes/$nome";
+
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+  $imagem = curl_exec($ch);
+  $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  if ($status !== 200 || !is_string($imagem) || strlen($imagem) > 10000000 || @getimagesizefromstring($imagem) === false) return $url;
+  if (!is_dir($pasta)) mkdir($pasta, 0755, true);
+  if (!file_put_contents("$pasta/$nome", $imagem, LOCK_EX)) return $url;
+  foreach (glob("$pasta/$filme-*") ?: [] as $velha) if (basename($velha) !== $nome) @unlink($velha); // trocou a imagem: a antiga sai
+  return "/capas-filmes/$nome";
+}
+
 // Transforma as linhas do Notion em calendário (.ics): o site lê daqui e quem assina no celular também.
-function montarCalendario($linhas) {
+function montarCalendario($linhas, $token = '') {
+  $capas = []; // id do filme -> capa, para não buscar o mesmo filme duas vezes
   $agora = gmdate('Ymd\THis\Z');
   $s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ric Gameplays//Lives//PT-BR', 'CALSCALE:GREGORIAN',
     'X-WR-CALNAME:Lives do Ric Gameplays', 'X-WR-TIMEZONE:America/Sao_Paulo', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
@@ -39,10 +72,9 @@ function montarCalendario($linhas) {
     if (empty($data['start'])) continue;
     $jogo = textoNotion($pr['Nome do jogo']['rollup']['array'][0]['title'] ?? []);
     $filme = textoNotion($pr['Nome do filme']['rollup']['array'][0]['title'] ?? []);
-    // a imagem da coluna Capa do filme: o link do Notion vale 1 hora, e a agenda é relida a cada 2 minutos
-    $arquivo = $pr['Capa do filme']['rollup']['array'][0]['files'][0] ?? [];
-    $capa = $arquivo['file']['url'] ?? $arquivo['external']['url'] ?? '';
-    if (!preg_match('#^https://[^\s"<>]+$#', $capa)) $capa = '';
+    $capa = '';
+    $idFilme = $pr['Filme']['relation'][0]['id'] ?? '';
+    if ($jogo === '' && $idFilme !== '' && $token !== '') $capa = $capas[$idFilme] ??= capaDoFilme($token, $idFilme);
     $nome = textoNotion($pr['Nome']['title'] ?? []);
     if ($jogo === '' && $filme !== '') $nome = $filme; // sessão de cinema: vale o nome do filme
     if ($nome === '') $nome = $jogo !== '' ? $jogo : 'Live';

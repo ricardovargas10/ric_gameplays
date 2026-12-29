@@ -18,6 +18,6 @@ if ($status !== 200 || !isset($d['results'])) {
   if (is_file($cache)) { readfile($cache); exit; }
   http_response_code(502); exit;
 }
-$ics = montarCalendario($d['results']);
+$ics = montarCalendario($d['results'], $token);
 file_put_contents($cache, $ics);
 echo $ics;

@@ -29,5 +29,5 @@ if (!is_file("$dados/.htaccess")) file_put_contents("$dados/.htaccess", "Require
 file_put_contents("$dados/notion.php", '<?php return ' . var_export($token, true) . ";\n", LOCK_EX);
 chmod("$dados/notion.php", 0600);
 if (function_exists('opcache_invalidate')) opcache_invalidate("$dados/notion.php", true);
-file_put_contents("$dados/agenda.ics", montarCalendario($d['results']));
+file_put_contents("$dados/agenda.ics", montarCalendario($d['results'], $token));
 echo json_encode(['ok' => true, 'lives' => count($d['results'])]);
