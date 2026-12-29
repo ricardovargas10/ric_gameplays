@@ -13,6 +13,8 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [2.1.3] - 2026-12-29
+
 ### Novo
 - **Documentação técnica** no GitHub: páginas, arquitetura, conexões, bases de dados, design e operação.
 
