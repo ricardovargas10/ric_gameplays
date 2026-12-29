@@ -5,17 +5,14 @@ import { esc, slug } from "./componentes.js";
 import { capaHTML } from "./util.js";
 
 const $ = id => document.getElementById(id);
-const jaTem = j => j.adquirido === "Sim" || j.adquirido === "Família Steam";
 const anoDe = j => Number(String(j.lancamento || "").match(/\d{4}/)?.[0]) || null;
 const FILTROS = {
   "Todos": () => true,
-  "Séries na votação": j => !!j.opcao,
-  "Frequentes": j => !!j.frequente,
-  "Já tem": jaTem,
-  "Não tem": j => !jaTem(j)
+  "Na votação": j => !!j.opcao,
+  "Frequentes": j => !!j.frequente
 };
 const estado = { busca: "", filtro: "Todos", genero: null, ordem: "nome", dir: 1, jogos: [], ranking: [] };
-const pilula = (sim, destaque) => `<span class="pilula${sim && destaque ? " pilula--destaque" : ""}">${sim ? "Sim" : "Não"}</span>`;
+const pilula = (sim, destaque) => `<span class="pilula${sim && destaque ? " pilula--positiva" : ""}">${sim ? "Sim" : "Não"}</span>`;
 
 function montarFiltros() {
   $("filtros").innerHTML = Object.keys(FILTROS).map(f => `<button type="button" class="filtro" aria-pressed="${estado.filtro === f}">${f}</button>`).join("");
@@ -56,7 +53,6 @@ function ordenar(lista) {
   const chave = {
     nome: j => j.nome.toLowerCase(),
     ano: j => anoDe(j) || (estado.dir > 0 ? 9999 : 0), // sem ano vai para o fim
-    tem: j => (jaTem(j) ? 0 : 1),
     votacao: j => (j.opcao ? 0 : 1)
   }[estado.ordem];
   return [...lista].sort((a, b) => (chave(a) > chave(b) ? 1 : chave(a) < chave(b) ? -1 : a.nome.localeCompare(b.nome)) * estado.dir);
@@ -70,25 +66,24 @@ function desenhar() {
       <td><a class="tabela-jogo" href="/jogos/${slug(j.nome)}">${capaHTML(j.capa, j.nome)}<span>${esc(j.nome)}</span></a></td>
       <td>${esc(generosOrdenados(j).join(", ") || "—")}</td>
       <td>${anoDe(j) || "—"}</td>
-      <td>${pilula(jaTem(j))}</td>
       <td>${pilula(!!j.opcao, true)}</td>
-    </tr>`).join("") : `<tr><td colspan="5" style="color: var(--muted)">Nenhum jogo com esse filtro.</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="4" style="color: var(--muted)">Nenhum jogo com esse filtro.</td></tr>`;
   $("listaCelular").innerHTML = lista.map(j => `
     <li>
       <a href="/jogos/${slug(j.nome)}">
         ${capaHTML(j.capa, j.nome)}
         <span class="bl-texto"><b>${esc(j.nome)}</b><span>${esc([generosOrdenados(j).slice(0, 2).join(", "), anoDe(j)].filter(Boolean).join(" · "))}</span></span>
-        ${pilula(jaTem(j))}
+        ${j.opcao ? `<span class="pilula pilula--positiva">Na votação</span>` : ""}
       </a>
     </li>`).join("");
-  $("conta").textContent = `${estado.jogos.length} jogos na lista · atualizado direto do Notion`;
+  $("conta").textContent = `${estado.jogos.length} jogos`;
 }
 
 montarFiltros();
 let assinatura = "";
 conectar({
   aoEstado: s => {
-    const a = JSON.stringify((s.biblioteca || []).map(j => [j.id, j.nome, j.opcao, j.frequente, j.adquirido, j.capa, j.generos, j.lancamento]));
+    const a = JSON.stringify((s.biblioteca || []).map(j => [j.id, j.nome, j.opcao, j.frequente, j.capa, j.generos, j.lancamento]));
     if (a === assinatura) return;
     assinatura = a;
     estado.jogos = s.biblioteca || [];

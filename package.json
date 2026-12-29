@@ -1,8 +1,8 @@
 {
   "name": "ric-votacao",
-  "version": "1.0.0",
+  "version": "2.1.2",
   "private": true,
-  "description": "Votação do próximo jogo do Ric Gameplays com ChicoPoints",
+  "description": "Site e sistema de votação do canal Ric Gameplays",
   "type": "module",
   "main": "server.js",
   "scripts": {
