@@ -70,7 +70,7 @@
   <header class="topo-admin">
     <div class="eyebrow">Só no seu PC</div>
     <h1 class="display">Admin da votação</h1>
-    <p>Esta página só abre no computador onde o projeto está rodando. Ela não aparece no site, no telão nem no overlay.</p>
+    <p>Esta página só abre no computador onde o projeto está rodando. Ela não aparece no site nem no telão.</p>
   </header>
 
   <div class="grade">
@@ -108,7 +108,7 @@
 
     <section class="bloco">
       <h2>Votos dos jogos</h2>
-      <p>Ajuste manual e testes. Os testes aparecem no site, no telão e no overlay.</p>
+      <p>Ajuste manual e testes. Os testes aparecem no site e no telão.</p>
       <div id="votos"></div>
       <div class="acoes">
         <button class="btn" id="simular1">Simular 1 voto</button>
@@ -118,8 +118,8 @@
     </section>
 
     <section class="bloco">
-      <h2>Cinema no Discord</h2>
-      <p>Filmes da sua base de filmes no Notion com "Votação?" marcado. Cada um ganha a recompensa "Filme: nome" na Twitch. Depois da sessão, marque o filme como Assistido no Notion e zere os votos.</p>
+      <h2>Cinema</h2>
+      <p>Filmes da sua base de filmes no Notion com "Votação?" marcado. Cada um ganha a recompensa "Filme: nome" na Twitch. O vencedor é transmitido na live da Twitch, e o VOD fica no Cinefy.</p>
       <div class="estado" id="cnEstado"><span class="luz"></span><span id="cnTxt">Carregando…</span></div>
       <label for="custoCinema">Custo de cada voto no cinema (RicPoints)</label>
       <input class="campo" id="custoCinema" type="number" min="1">
@@ -130,7 +130,7 @@
       <div class="dica">Sem a chave, capa e sinopse vêm da Wikipédia. Com o link do IMDb no Notion, o filme é achado certinho.</div>
       <div class="acoes"><button class="btn primario" id="salvarCinema">Salvar e atualizar filmes</button></div>
       <h3 style="margin-top: 16px">Fila de sessões</h3>
-      <div class="dica">Cada rodada é uma disputa: o primeiro filme a bater a meta vence, entra aqui e os votos dos outros zeram. Depois da sessão no Discord, clique em Assistido.</div>
+      <div class="dica">Cada rodada é uma disputa: o primeiro filme a bater a meta vence, entra aqui e os votos dos outros zeram. Depois da live, clique em Assistido.</div>
       <div id="filaCinema"></div>
       <h3 style="margin-top: 16px">Rodada atual</h3>
       <div id="votosCinema"></div>
@@ -175,20 +175,6 @@
       <input class="campo" id="igInteracoes" type="number" min="0">
       <div class="dica" id="twNumeros"></div>
       <div class="acoes"><button class="btn primario" id="salvarInstagram">Salvar números</button></div>
-    </section>
-
-    <section class="bloco largo">
-      <h2>Site público</h2>
-      <p>Manda o placar para o Supabase, e o site na Vercel mostra ao vivo para quem estiver fora do seu PC. No Supabase: Project Settings > API Keys (chaves) e Data API (URL).</p>
-      <div class="estado" id="sbEstado"><span class="luz"></span><span id="sbTxt">Carregando…</span></div>
-      <label for="sbUrl">Project URL</label>
-      <input class="campo sensivel" id="sbUrl" autocomplete="off" placeholder="https://xxxx.supabase.co">
-      <label for="sbPublica">Chave pública (Publishable key, começa com sb_publishable_)</label>
-      <input class="campo sensivel" id="sbPublica" autocomplete="off">
-      <label for="sbSecreta">Chave secreta (Secret key, começa com sb_secret_)</label>
-      <input class="campo sensivel" id="sbSecreta" type="password" autocomplete="off">
-      <div class="dica">A chave secreta fica só no seu PC. A pública vai para o site, como o Supabase manda.</div>
-      <div class="acoes"><button class="btn primario" id="salvarSupabase">Salvar e enviar placar</button></div>
     </section>
 
     <section class="bloco largo">
@@ -285,14 +271,6 @@ function renderAdmin() {
   });
   $("tmdbChave").placeholder = cn.temTmdb ? "Salva (cole outra para trocar)" : "Cole a chave de leitura ou a chave da API";
 
-  const sb = admin.supabase;
-  if (!sb.ativo) estadoBox("sbEstado", "sbTxt", "", "Não configurado. O site só funciona no seu PC.");
-  else if (sb.erro) estadoBox("sbEstado", "sbTxt", "erro", "Erro: " + sb.erro);
-  else estadoBox("sbEstado", "sbTxt", "ok", sb.ultimoEnvio ? `Enviando · último envio às ${new Date(sb.ultimoEnvio).toLocaleTimeString("pt-BR")}` : "Pronto, esperando o próximo voto");
-  if (document.activeElement !== $("sbUrl") && !$("sbUrl").value) $("sbUrl").value = sb.url;
-  $("sbPublica").placeholder = sb.temPublica ? "Salva (cole outra para trocar)" : "sb_publishable_…";
-  $("sbSecreta").placeholder = sb.temSecreta ? "Salva (cole outra para trocar)" : "sb_secret_…";
-
   const nt = admin.notion;
   const quando = nt.ultimaSync ? new Date(nt.ultimaSync).toLocaleTimeString("pt-BR") : null;
   if (nt.erro) estadoBox("ntEstado", "ntTxt", "erro", "Erro: " + nt.erro);
@@ -312,8 +290,8 @@ function renderAdmin() {
   });
 
   const l = $("links"); l.replaceChildren();
-  [["Overlay jogos", admin.links.overlay, "Largura 470 · Altura 400"], ["Telão jogos", admin.links.telao, "Largura 1920 · Altura 1080"],
-   ["Overlay jogos curtos", admin.links.overlayEntre, "Largura 470 · Altura 400"], ["Telão jogos curtos", admin.links.telaoEntre, "Largura 1920 · Altura 1080"],
+  [["Telão jogos", admin.links.telao, "Largura 1920 · Altura 1080"],
+   ["Telão jogos curtos", admin.links.telaoEntre, "Largura 1920 · Altura 1080"],
    ["Telão frequentes", admin.links.telao + "?lista=frequentes", "Largura 1920 · Altura 1080"],
    ["Site", admin.links.site, "Para abrir no navegador"]].forEach(([nome, url, dica]) => {
     const linha = el("div", "copiar");
@@ -384,15 +362,6 @@ $("salvarNotion").onclick = async e => {
   e.target.disabled = true;
   try { admin = await post("notion", { token: $("notionToken").value, databaseId: $("databaseId").value }); $("notionToken").value = ""; renderAdmin(); toast(admin.notion.erro ? "Notion: " + admin.notion.erro : "Notion conectado"); }
   catch (err) { toast(err.message); }
-  e.target.disabled = false;
-};
-$("salvarSupabase").onclick = async e => {
-  e.target.disabled = true;
-  try {
-    admin = await post("supabase", { url: $("sbUrl").value, publica: $("sbPublica").value, secreta: $("sbSecreta").value });
-    $("sbPublica").value = ""; $("sbSecreta").value = ""; renderAdmin();
-    toast(admin.supabase.erro ? "Supabase: " + admin.supabase.erro : "Placar enviado para o site público");
-  } catch (err) { toast(err.message); }
   e.target.disabled = false;
 };
 $("ligarAgenda").onclick = async e => {

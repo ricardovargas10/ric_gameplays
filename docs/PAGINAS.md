@@ -27,7 +27,7 @@ Os links do canal, o menu e o patrocinador ativo ficam nas constantes `CANAL` e 
 | **Todos os jogos** `/biblioteca` | Busca, filtros por votação, frequentes e gênero, e ordenação. Tabela no computador e lista no celular | Lista de jogos |
 | **Página do jogo** `/jogos/<nome>` | Imagem, situação no canal, sinopse, ficha, botão de votar ou assistir, loja oficial, playlists por ano, episódios recentes e outros jogos | Lista de jogos, playlists e vídeos |
 | **Votação** `/votacao` | Placar ao vivo, quem está na frente, últimos votos e como votar | Placar |
-| **Cinema** `/cinema` | Próximas sessões, filmes na disputa com sinopse e votos, como votar e filmes já assistidos | Placar |
+| **Cinema** `/cinema` | Próximas sessões, filmes na disputa com sinopse e votos, como votar, filmes já assistidos e convite para o Discord. As sessões são transmitidas na live da Twitch, e o VOD fica no Cinefy | Placar |
 | **Vídeos** `/videos` | Gameplays, Lives, Vlogs e Cinefy | Vídeos dos três canais |
 | **Links** `/links` | Último vídeo ou "Ao vivo agora", lives, canais, redes, comunidade e e-mail com cópia em um clique | Situação da live e vídeos |
 | **Sobre** `/sobre` | Apresentação, rotina do canal, setup e a Temeron | Texto fixo |

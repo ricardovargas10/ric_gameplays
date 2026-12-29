@@ -18,7 +18,7 @@ function desenharFilmes(opcoes) {
   const box = $("filmes");
   const ordem = ordenar(opcoes);
   const pos = posicoes(ordem);
-  if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">Nenhum filme na disputa agora. A próxima seleção sai em breve: fique de olho no Discord.</p>`; cartoes.clear(); return; }
+  if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">Nenhum filme na disputa agora. A próxima seleção sai em breve.</p>`; cartoes.clear(); return; }
   if (!cartoes.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
   const ids = new Set(ordem.map(f => f.id));
@@ -118,7 +118,7 @@ function avisarVencedor(fila = []) {
     const novo = fila.find(f => !filaAnterior.includes(f.id));
     if (novo) {
       const box = $("avisoVencedor");
-      box.innerHTML = `<span class="vencedor-icone">🏆</span><div><b>${esc(novo.nome)}</b> venceu a rodada ${novo.rodada}!<span>Entrou na fila de sessões do Discord. Nova rodada começando.</span></div>`;
+      box.innerHTML = `<span class="vencedor-icone">🏆</span><div><b>${esc(novo.nome)}</b> venceu a rodada ${novo.rodada}!<span>Garantiu uma sessão na live da Twitch. Nova rodada começando.</span></div>`;
       box.hidden = false;
       box.classList.remove("vencedor--novo"); void box.offsetWidth; box.classList.add("vencedor--novo");
       clearTimeout(avisarVencedor.t);

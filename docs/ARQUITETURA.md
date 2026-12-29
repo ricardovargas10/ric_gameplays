@@ -109,9 +109,9 @@ Votos feitos com o programa fechado são recuperados na próxima abertura, pela 
 | | Jogos | Filmes |
 |---|---|---|
 | Recompensa na Twitch | `Jogo: nome` | `Filme: nome` |
-| Custo do voto | 250 RicPoints | 100 RicPoints |
-| Meta | 40 votos | 20 votos |
-| Ao atingir a meta | O jogo garante a posição na fila, e a recompensa é desligada | O filme vence a rodada, e os votos dos outros voltam a zero |
+| Custo do voto | 250 RicPoints | 250 RicPoints |
+| Meta | 40 votos | 40 votos |
+| Ao atingir a meta | O jogo garante a posição na fila, e a recompensa é desligada | O filme vence a rodada, garante uma sessão na live da Twitch, e os votos dos outros voltam a zero |
 
 Custos e metas são ajustados no painel. As recompensas são criadas, atualizadas e desligadas automaticamente conforme a marcação no Notion.
 
@@ -184,4 +184,4 @@ Instagram, WhatsApp, Spotify, LivePix, Cinefy, X e Threads aparecem como links. 
 
 ## Arquivos de versões anteriores
 
-Continuam no projeto e não fazem parte do site atual: `public/telao-antigo.html`, `public/css/site.css`, `public/js/home.js`, `public/js/inicio.js`, `public/js/rodape.js`, `public/js/config-publico.js`, `supabase.sql`, `vercel.json` e `configurar-obs.*`.
+Continuam no projeto e não fazem parte do site atual: `public/telao-antigo.html`, `public/css/site.css`, `public/js/home.js`, `public/js/inicio.js`, `public/js/rodape.js` e `configurar-obs.*`.

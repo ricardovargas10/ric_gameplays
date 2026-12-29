@@ -115,7 +115,7 @@ function renderGaleria() {
     const card = el("article", "card-jogo");
     const corpo = el("div", "corpo");
     const props = el("div", "props");
-    // no card, só os gêneros da Steam (status, tipo e "já tem" são coisas internas do Ric)
+    // no card, só os gêneros da Steam
     (j.generos || []).slice(0, 2).forEach(g => props.append(pilula(g, "roxo")));
     const rodape = el("div", "rodape");
     if (LISTA === "frequentes" || LISTA === "entre") {

@@ -17,7 +17,7 @@ Site oficial do canal **Ric Gameplays** e sistema de votação da comunidade, em
 | Página | Endereço | Conteúdo |
 |---|---|---|
 | Início | `/` | Próxima live, agenda da semana, votação, vídeos recentes e comunidade |
-| Agenda | `/agenda` | Lives da semana, gravações anteriores e assinatura no calendário do celular |
+| Agenda | `/agenda` | Lives da semana, gravações anteriores e botão para adicionar as lives ao calendário do celular |
 | Jogos | `/jogos` | Jogos em andamento, fila, votação, frequentes, zerados e pausados |
 | Todos os jogos | `/biblioteca` | Lista completa, com busca e filtro por gênero |
 | Página do jogo | `/jogos/<nome>` | Ficha, situação no canal, playlist e episódios |

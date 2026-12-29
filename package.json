@@ -1,6 +1,6 @@
 {
   "name": "ric-votacao",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "private": true,
   "description": "Site e sistema de votação do canal Ric Gameplays",
   "type": "module",

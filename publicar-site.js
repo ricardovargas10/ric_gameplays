@@ -89,7 +89,7 @@ fs.rmSync(SALVO, { recursive: true, force: true });
 fs.mkdirSync(SALVO);
 execFileSync("git", ["archive", "--format=tar", "-o", path.join(SALVO, "site.tar"), origem, "public", "hostinger"], { cwd: RAIZ });
 execFileSync("tar", ["-xf", "site.tar"], { cwd: SALVO });
-fs.cpSync(path.join(SALVO, "public"), PASTA, { recursive: true, filter: f => !f.endsWith("config-publico.js") });
+fs.cpSync(path.join(SALVO, "public"), PASTA, { recursive: true });
 fs.cpSync(path.join(SALVO, "hostinger"), PASTA, { recursive: true });
 fs.rmSync(SALVO, { recursive: true, force: true });
 fs.writeFileSync(path.join(PASTA, ".gitignore"), "api/dados/\n");

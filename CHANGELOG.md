@@ -13,6 +13,19 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [2.1.4] - 2026-12-29
+
+### Alterado
+- **Cinema**: os filmes escolhidos na votação são transmitidos na live da Twitch, e o VOD fica no Cinefy.
+
+### Corrigido
+- E-mail de contato único em todas as páginas: contato.ricgameplays@gmail.com.
+- Custo e meta da votação de filmes na documentação: 250 RicPoints e 40 votos.
+
+### Removido
+- Links de overlay no painel.
+- Site antigo na Vercel e o envio do placar para ele.
+
 ## [2.1.3] - 2026-12-29
 
 ### Novo

@@ -18,7 +18,7 @@ const PORTA = Number(process.env.PORTA || 3000);
 const BASE = `http://localhost:${PORTA}`;
 const HOSTS_ACEITOS = new Set([`localhost:${PORTA}`, `127.0.0.1:${PORTA}`]);
 const PUBLICO = path.join(import.meta.dirname, "public");
-// o admin fica fora de public/: só este servidor (no PC do Ric) entrega a página; a Vercel nem tem o arquivo
+// o admin fica fora de public/: só este servidor (no PC do Ric) entrega a página
 const ADMIN_HTML = path.join(import.meta.dirname, "privado", "admin.html");
 const DATABASE_PADRAO = "40218ed4dd2a801d9f3df813afb0342f"; // Ideias de jogos
 const FILMES_PADRAO = "7ab23381-a8e9-4195-85fa-4da96e1c23ff"; // base de filmes do Ric (biblioteca_filmes_database)
@@ -27,14 +27,12 @@ const FILMES_PADRAO = "7ab23381-a8e9-4195-85fa-4da96e1c23ff"; // base de filmes 
 let conta = ler("conta.json", { notion: { databaseId: DATABASE_PADRAO }, steamManual: {} });
 conta.notion = conta.notion || { databaseId: DATABASE_PADRAO };
 conta.steamManual = conta.steamManual || {};
-conta.supabase = conta.supabase || {};
 // site na Hostinger: a chave fica em data/hostinger.json e nunca sai do PC; o site só guarda o resumo (hash) dela
 const hostinger = ler("hostinger.json", {});
 hostinger.url = hostinger.url || "https://lives.temeron.com.br/api/placar.php";
 if (!hostinger.chave) { hostinger.chave = crypto.randomBytes(32).toString("hex"); gravarAgora("hostinger.json", hostinger); }
 const salvarConta = () => gravarAgora("conta.json", conta);
-const publicador = criarPublicador(() => conta.supabase); // site antigo (Vercel), até a troca terminar
-const publicadorHostinger = criarPublicador(() => hostinger, "hostinger");
+const publicadorHostinger = criarPublicador(() => hostinger);
 
 let votacao = ler("votos.json", { votos: {}, ultimos: [], vistos: [] });
 votacao.vistos = votacao.vistos || [];
@@ -52,8 +50,8 @@ const LISTAS = {
   // cada lista tem uma meta só em votos, igual para todos os jogos dela (ajustável no admin)
   principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Série: ", "Voto: "], chave: id => id, itens: () => jogos, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para o próximo jogo." },
   entre: { campo: "entreLives", votos: "votosEntre", ultimos: "ultimosEntre", zerado: "zeradoEmEntre", prefixo: PREFIXO_ENTRE, prefixosAntigos: ["Entre lives: "], chave: id => "entre:" + id, itens: () => jogos, custo: () => conta.twitch.custoEntre || 100, semVotacao: true, metaFixaVotos: () => conta.twitch.metaCurtos || 20, prompt: "Seu voto soma pontos para o próximo jogo entre lives." },
-  // Cinema no Discord: filmes da base "Filmes" do Notion, recompensa "Filme: nome do filme"
-  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, disputa: true, itens: () => filmes.filter(f => !jaVenceu(f.id)), custo: () => conta.twitch.custoCinema || 100, metaFixaVotos: () => conta.twitch.metaCinema || 20, prompt: "Seu voto ajuda a escolher o filme do cinema no Discord." }
+  // Cinema (na live da Twitch, com VOD no Cinefy): filmes da base "Filmes" do Notion, recompensa "Filme: nome do filme"
+  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, disputa: true, itens: () => filmes.filter(f => !jaVenceu(f.id)), custo: () => conta.twitch.custoCinema || 250, metaFixaVotos: () => conta.twitch.metaCinema || 40, prompt: "Seu voto ajuda a escolher o próximo filme da live." }
 };
 const nomeLista = l => (LISTAS[l] ? l : "principal");
 
@@ -215,7 +213,7 @@ function estadoPublico() {
     // série em andamento: Status "Jogando" no Notion, tirando frequentes e jogos curtos
     jogandoAgora: todos.filter(j => j.status === "Jogando" && !j.frequente && !j.entreLives),
     aoVivo: twitch.status().conectado,
-    // cinema no Discord: as telas abertas com ?lista=cinema usam este bloco
+    // cinema: as telas abertas com ?lista=cinema usam este bloco
     cinema: estadoCinema()
   };
 }
@@ -236,10 +234,9 @@ function avisarEstado() {
 let assinaturaBiblioteca = "";
 function publicarEstado(s) {
   const { biblioteca, ...placar } = s;
-  publicador.publicar("placar", placar);
   publicadorHostinger.publicar("placar", placar);
   const assinatura = JSON.stringify(biblioteca);
-  if (assinatura !== assinaturaBiblioteca) { assinaturaBiblioteca = assinatura; publicador.publicar("biblioteca", biblioteca); publicadorHostinger.publicar("biblioteca", biblioteca); }
+  if (assinatura !== assinaturaBiblioteca) { assinaturaBiblioteca = assinatura; publicadorHostinger.publicar("biblioteca", biblioteca); }
 }
 setInterval(() => clientes.forEach(res => res.write(": ping\n\n")), 25000);
 
@@ -563,9 +560,8 @@ function estadoAdmin() {
     cinema: { custo: LISTAS.cinema.custo(), meta: LISTAS.cinema.metaFixaVotos(), temTmdb: !!conta.tmdb?.chave, ...fonteFilmes, filmes: filmes.length, naVotacao: LISTAS.cinema.itens().filter(f => f.opcao).length, fila: votacao.cinema.fila, assistidos: votacao.cinema.assistidos.length, rodada: votacao.cinema.rodada },
     notion: { configurado: !!conta.notion.token, databaseId: conta.notion.databaseId || DATABASE_PADRAO, ...fonte },
     hostinger: { url: hostinger.url, chaveHash: crypto.createHash("sha256").update(hostinger.chave).digest("hex"), ...publicadorHostinger.status() },
-    supabase: { url: conta.supabase.url || "", temSecreta: !!conta.supabase.secreta, temPublica: !!conta.supabase.publica, ...publicador.status() },
     numeros: { instagram: numeros.instagram, twitch: resumoTwitch() },
-    links: { site: BASE + "/", telao: BASE + "/telao", overlay: BASE + "/overlay", telaoEntre: BASE + "/telao?lista=entre", overlayEntre: BASE + "/overlay?lista=entre" },
+    links: { site: BASE + "/", telao: BASE + "/telao", telaoEntre: BASE + "/telao?lista=entre" },
     steam: jogos.filter(j => j.opcao || j.entreLives).map(j => ({ id: j.id, nome: j.nome, appId: steamInfo[j.id]?.appId || null, nomeSteam: steamInfo[j.id]?.nomeSteam || null, manual: conta.steamManual[j.id] || null }))
   };
 }
@@ -636,24 +632,6 @@ async function rotaAdmin(req, res, url) {
           : d.erro || `O site respondeu ${resp.status}` });
         return json(res, 200, { ok: true, lives: d.lives });
       } catch { return json(res, 400, { erro: "Não consegui falar com o site" }); }
-    }
-    if (r === "supabase") {
-      if (typeof corpo.url === "string" && corpo.url.trim()) {
-        const u = corpo.url.trim().replace(/\/+$/, "");
-        if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)) return json(res, 400, { erro: "Cole a Project URL, no formato https://xxxx.supabase.co" });
-        conta.supabase.url = u;
-      }
-      if (typeof corpo.publica === "string" && corpo.publica.trim()) conta.supabase.publica = corpo.publica.trim();
-      if (typeof corpo.secreta === "string" && corpo.secreta.trim()) conta.supabase.secreta = corpo.secreta.trim();
-      salvarConta();
-      // o site público precisa só da URL e da chave pública (feita para ficar no navegador de todo mundo)
-      if (conta.supabase.url && conta.supabase.publica) {
-        fs.writeFileSync(path.join(PUBLICO, "js", "config-publico.js"),
-          `// Gerado pelo admin. Só a URL e a chave PÚBLICA do Supabase: a chave secreta nunca vem para cá.\nexport const SUPABASE_URL = ${JSON.stringify(conta.supabase.url)};\nexport const SUPABASE_CHAVE = ${JSON.stringify(conta.supabase.publica)};\n`);
-      }
-      assinaturaBiblioteca = ""; avisarEstado(); // manda tudo de novo
-      await new Promise(ok => setTimeout(ok, 1500));
-      return json(res, 200, estadoAdmin());
     }
     if (r === "notion/sincronizar") { await sincronizarNotion(); return json(res, 200, estadoAdmin()); }
     if (r === "recompensas") {
@@ -805,8 +783,7 @@ servidor.listen(PORTA, "127.0.0.1", async () => {
   console.log("  Votação do próximo jogo rodando");
   console.log(`  Site:     ${BASE}/`);
   console.log(`  Telão:    ${BASE}/telao`);
-  console.log(`  Overlay:  ${BASE}/overlay`);
-  console.log(`  Entre lives:  ${BASE}/overlay?lista=entre   (telão: ${BASE}/telao?lista=entre)`);
+  console.log(`  Entre lives:  ${BASE}/telao?lista=entre`);
   console.log(`  Admin:    ${BASE}/admin`);
   console.log("");
   console.log("  Deixe esta janela aberta durante a live.");

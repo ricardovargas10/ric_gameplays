@@ -124,7 +124,7 @@ A pasta é fechada para a internet e não é alterada pelas publicações. As im
     "ultimos": [],        // últimos votos
     "custo": 250,         // RicPoints por voto
     "aoVivo": true,       // servidor conectado à Twitch
-    "cinema": { "opcoes": [], "fila": [], "assistidos": [], "rodada": 1, "custo": 100 }
+    "cinema": { "opcoes": [], "fila": [], "assistidos": [], "rodada": 1, "custo": 250 }
   },
   "biblioteca": [],       // todos os jogos
   "numeros": {}           // Twitch e Instagram
