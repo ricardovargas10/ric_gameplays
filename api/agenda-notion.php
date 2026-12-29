@@ -38,7 +38,13 @@ function montarCalendario($linhas) {
     $data = $pr['Data']['date'] ?? null;
     if (empty($data['start'])) continue;
     $jogo = textoNotion($pr['Nome do jogo']['rollup']['array'][0]['title'] ?? []);
+    $filme = textoNotion($pr['Nome do filme']['rollup']['array'][0]['title'] ?? []);
+    // a imagem da coluna Capa do filme: o link do Notion vale 1 hora, e a agenda é relida a cada 2 minutos
+    $arquivo = $pr['Capa do filme']['rollup']['array'][0]['files'][0] ?? [];
+    $capa = $arquivo['file']['url'] ?? $arquivo['external']['url'] ?? '';
+    if (!preg_match('#^https://[^\s"<>]+$#', $capa)) $capa = '';
     $nome = textoNotion($pr['Nome']['title'] ?? []);
+    if ($jogo === '' && $filme !== '') $nome = $filme; // sessão de cinema: vale o nome do filme
     if ($nome === '') $nome = $jogo !== '' ? $jogo : 'Live';
 
     $inicios = [];
@@ -57,6 +63,7 @@ function montarCalendario($linhas) {
       array_push($s, 'BEGIN:VEVENT', 'UID:' . ($l['id'] ?? md5($nome)) . '-' . gmdate('Ymd', $i) . '@ric-gameplays', "DTSTAMP:$agora",
         'DTSTART:' . gmdate('Ymd\THis\Z', $i), 'DTEND:' . gmdate('Ymd\THis\Z', $f), 'SUMMARY:' . escaparIcs($nome));
       if ($jogo !== '') $s[] = 'CATEGORIES:' . escaparIcs($jogo);
+      elseif ($filme !== '' && $capa !== '') $s[] = 'X-CAPA:' . $capa;
       array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
     }
   }

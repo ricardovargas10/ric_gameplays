@@ -41,6 +41,7 @@ export function lerCalendario(ics) {
     else if (campo === "DTEND") e.fim = data(valor);
     else if (campo === "SUMMARY") e.titulo = texto(valor);
     else if (campo === "CATEGORIES") e.jogo = texto(valor);
+    else if (campo === "X-CAPA") e.capa = valor; // filme: a imagem vem junto
     else if (campo === "STATUS") e.cancelado = valor === "CANCELLED";
     else if (campo === "RECURRENCE-ID") e.troca = data(valor);
     else if (campo === "EXDATE") e.fora.push(...valor.split(",").map(v => +data(v)));
@@ -59,7 +60,7 @@ export function livesEntre(eventos, de, ate) {
     const por = inicio => {
       const fim = new Date(+inicio + duracao);
       if (fim <= de || inicio >= ate || e.fora.includes(+inicio) || (!e.troca && trocas.has(e.uid + +inicio))) return;
-      r.push({ inicio, fim, titulo: e.titulo || "", jogo: e.jogo || "" });
+      r.push({ inicio, fim, titulo: e.titulo || "", jogo: e.jogo || "", capa: e.capa || "" });
     };
     if (e.regra?.FREQ !== "WEEKLY") { por(e.inicio); continue; }
     const cada = Number(e.regra.INTERVAL || 1);

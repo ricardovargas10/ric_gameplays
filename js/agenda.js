@@ -18,7 +18,7 @@ export async function buscarAgenda() {
   } catch { return null; }
 }
 
-const capaDoJogo = (live, jogos) => jogos.find(j => mesmoJogo(j.nome, live.jogo))?.capa || "";
+const capaDoJogo = (live, jogos) => live.capa || jogos.find(j => mesmoJogo(j.nome, live.jogo))?.capa || "";
 const nomeDaLive = l => (l.jogo && !/^(just chatting|só na conversa)$/i.test(l.jogo) ? l.jogo : l.titulo) || "Live";
 
 /* "Hoje", "Amanhã" ou "Em 3 dias" */
