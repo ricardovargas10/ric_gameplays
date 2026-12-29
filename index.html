@@ -4,95 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ric Gameplays · Lives na Twitch e gameplays no YouTube</title>
-<meta name="description" content="Lives de jogos todos os dias às 19h, na Twitch e YouTube. Veja a agenda da semana e vote no próximo jogo com RicPoints.">
+<meta name="description" content="Assista às lives do Ric todos os dias às 19h, na Twitch e YouTube. Acumule pontos e vote no próximo jogo e no próximo filme.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
-<link rel="stylesheet" href="/css/suico.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="inicio"></ric-topo>
 
 <main>
-  <!-- 1. O que é, onde e quando -->
-  <div class="container">
-    <section class="hero hero--inicio">
-      <div class="hero-texto">
-        <p class="olho">Ric Gameplays</p>
-        <h1>Lives todos os dias às&nbsp;19h, na Twitch e YouTube</h1>
-        <p class="lead" id="proxima" hidden></p>
-        <div class="linha">
-          <!-- fora da live convida a seguir (a Twitch avisa quando começa); com a live no ar, vira Assistir à live -->
-          <a class="botao botao--principal" id="principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Seguir na Twitch</a>
-          <a class="botao botao--secundario" href="#agenda">Ver a agenda</a>
-        </div>
-      </div>
-      <a class="destaque" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" aria-label="Abrir o canal na Twitch"><img src="/img/ric-live.webp" alt="Ric na mesa das lives, com um jogo aberto na tela" width="1200" height="675" fetchpriority="high"></a>
-    </section>
-  </div>
+<section class="abre"><div class="w">
+    <h1 class="xl">Lives <img class="capsula" src="/img/ric-frase.jpg" alt=""> todos os dias às&nbsp;19h, na&nbsp;<a href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener"><span class="marca marca--twitch"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2 2 6.5V20h5v3h3.5l3-3H19l3-3V2H4Zm16 12-2.5 2.5h-5L10 19v-2.5H6V4h14v10Zm-7-7h2v5h-2V7Zm-5 0h2v5H8V7Z"/></svg></span> Twitch</a> e&nbsp;<a href="https://youtube.com/@ric_lives" target="_blank" rel="noopener"><span class="marca marca--youtube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8C22 15.3 22 12 22 12ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg></span> YouTube</a></h1>
+    <div class="abre-pe"><p class="lead">Assista às campanhas completas ao vivo, converse comigo no chat e vote no próximo jogo do canal.</p>
+      <!-- com a live no ar, o primeiro botão vira "Assista à live agora" -->
+      <div class="botoes"><a class="botao botao--principal" id="principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Me siga na Twitch</a><a class="botao" href="/agenda">Veja a agenda</a></div></div>
+    <div class="painel">
+      <article class="cartao" id="jogando"><a class="cena" id="cena" href="/jogos"></a>
+        <div class="jogando-pe"><div class="jogando-abas"><p class="rotulo">Jogando agora</p><div class="abas" id="abas" hidden></div></div><div><h2 class="n" id="jogoNome" style="font-size: 26px; letter-spacing: -.02em"></h2><p class="mut" id="jogoTexto"></p><div id="jogoPontos" style="margin-top: 14px"></div></div><div class="botoes" id="jogoBotoes"></div></div></article>
+      <aside class="quadro"><h2 class="n">Agenda da semana</h2><ol class="tira" id="semana"></ol><ul class="proximas" id="proximas"></ul><a class="botao" href="/agenda">Veja a agenda completa</a></aside>
+    </div></div></section>
 
-  <!-- 2. Quando tem live: a semana, de domingo a sábado -->
-  <section class="secao secao--cinza" id="agenda">
-    <div class="container">
-      <div class="secao-topo">
-        <h2>Agenda da semana</h2>
-        <p class="sub"><span id="periodo"></span>horário de Brasília</p>
-        <a class="acao" href="/agenda">Ver a agenda completa →</a>
-      </div>
-      <ol id="semana" class="semana"></ol>
-      <p class="agenda-aviso" id="agendaAviso">&nbsp;</p>
-    </div>
-  </section>
+  <section class="sec cinza"><div class="w"><div class="grade votacoes">
+      <div style="padding-right: clamp(0px, 2.4vw, 40px)"><h2 class="l">Acumule pontos assistindo às lives na Twitch e escolha o próximo jogo e o próximo filme</h2><p class="lead" style="margin-top: 14px">Cada voto custa <span id="custo">250</span> RicPoints, os pontos do canal. Os vencedores garantem lugar nas próximas lives.</p></div>
+      <div class="quadro"><h3 class="n">Próximo jogo</h3><ul class="lista" id="votacao"></ul><a class="botao botao--escuro" href="/votacao">Vote no próximo jogo</a></div>
+      <div class="quadro"><h3 class="n">Próximo filme</h3><ul class="lista" id="votacaoFilmes"></ul><a class="botao botao--escuro" href="/cinema">Vote no próximo filme</a></div>
+    </div></div></section>
 
-  <!-- 3. Como participar -->
-  <section class="secao">
-    <div class="container participar">
-      <div>
-        <h2>Vote no próximo jogo</h2>
-        <ol class="passos">
-          <li><strong>Assista à live na Twitch</strong><span>Você recebe RicPoints, os pontos do canal, enquanto assiste.</span></li>
-          <li><strong>Resgate seu voto no chat</strong><span>Escolha a recompensa com o nome do jogo. Cada voto custa <span id="custoVoto">250</span> RicPoints.</span></li>
-          <li><strong>Acompanhe a fila</strong><span>Com <span id="metaVotos">40</span> votos, o jogo garante lugar na fila das lives.</span></li>
-        </ol>
-      </div>
-      <div class="cartao votacoes">
-        <h3>Votação de jogos</h3>
-        <p class="votacoes-data" id="atualizado">&nbsp;</p>
-        <div class="pilha" id="votacao"><i class="esqueleto"></i><i class="esqueleto"></i><i class="esqueleto"></i></div>
-        <a class="botao botao--secundario botao--peq botao--bloco" href="/votacao">Ver a votação completa</a>
-        <a class="votacoes-outra" href="/cinema">Ver também a votação de filmes →</a>
-      </div>
-    </div>
-  </section>
+  <section class="sec"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Perdeu a live? Assista no YouTube</h2><p class="lead">Assista às campanhas completas, editadas em episódios no canal Ric Gameplays.</p></div><a class="botao" href="/videos">Veja todos os vídeos</a></div>
+    <div class="videos videos--um" id="videos"></div></div></section>
 
-  <!-- 4. O que assistir fora da live -->
-  <section class="secao secao--cinza">
-    <div class="container">
-      <div class="secao-topo">
-        <h2>Vídeos recentes</h2>
-        <p class="sub">do canal @ric_gameplays</p>
-        <a class="acao" href="/videos">Ver todos os vídeos →</a>
-      </div>
-      <div class="grade videos-lista" style="--colunas: 3" id="videos"><i class="esqueleto esqueleto--video"></i><i class="esqueleto esqueleto--video"></i><i class="esqueleto esqueleto--video"></i></div>
-    </div>
-  </section>
+  <section class="sec cinza"><div class="w"><ric-convites></ric-convites></div></section>
 
-  <!-- 5. Onde continuar -->
-  <section class="secao">
-    <div class="container comunidade">
-      <ric-discord completo></ric-discord>
-      <ric-whatsapp></ric-whatsapp>
-    </div>
-  </section>
-
-  <section class="secao-patrocinio container" style="padding-bottom: var(--e-9)"><ric-patrocinio></ric-patrocinio></section>
+  <section class="sec"><div class="w"><ric-patrocinio></ric-patrocinio></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-
-<script type="module" src="/js/icones-botoes.js"></script>
 <script type="module" src="/js/pagina-inicio.js"></script>
 </body>
 </html>

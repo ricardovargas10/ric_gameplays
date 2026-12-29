@@ -9,7 +9,7 @@
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- revelar ao rolar ---------- */
-const ALVOS = ".hero-texto > *, .hero-figura, .faixa-discord, .secao-topo, .cartao, .grade > *, .pilha > *, .linha-botoes > *, .rodape-colunas > div";
+const ALVOS = ".sec-topo, .painel > *, .videos > *, .alterna > *, .grade > *, .lista > *, .opcoes > *, .etapas > *, .passos > *, .calendario, .tabela, .numeros > *, .ficha > *, .lado > *, .links-pilha > *";
 const observador = "IntersectionObserver" in window && !calmo
   ? new IntersectionObserver(entradas => {
       entradas.forEach(e => {
@@ -52,15 +52,15 @@ export function contar(el, para, sufixo = "") {
 /* ---------- lista que muda de ordem desliza (técnica FLIP) ---------- */
 export function antesDeReordenar(container) {
   const pos = new Map();
-  [...container.children].forEach(el => pos.set(el, el.getBoundingClientRect().top));
+  [...container.children].forEach(el => pos.set(el, el.getBoundingClientRect()));
   return () => {
     if (calmo) return;
     [...container.children].forEach(el => {
       const antes = pos.get(el);
       if (antes == null) return;
-      const delta = antes - el.getBoundingClientRect().top;
-      if (!delta) return;
-      el.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }], { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
+      const agora = el.getBoundingClientRect(), x = antes.left - agora.left, y = antes.top - agora.top;
+      if (!x && !y) return;
+      el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
     });
   };
 }

@@ -1,94 +1,30 @@
-// Biblioteca (/biblioteca): busca, filtros e ordenação de todos os jogos do Notion.
-// No computador é uma tabela; no celular a mesma lista vira cartões.
+// Todos os jogos (/biblioteca): busca por nome e filtro por gênero.
 import { conectar } from "./ao-vivo.js";
-import { esc, slug } from "./componentes.js";
-import { capaHTML } from "./util.js";
+import { esc } from "./componentes.js";
+import { mini, nomeDe, linkDe, aoMudar } from "./pecas.js";
+import { estado } from "./textos-jogos.js";
 
-const $ = id => document.getElementById(id);
-const anoDe = j => Number(String(j.lancamento || "").match(/\d{4}/)?.[0]) || null;
-const FILTROS = {
-  "Todos": () => true,
-  "Na votação": j => !!j.opcao,
-  "Frequentes": j => !!j.frequente
-};
-const estado = { busca: "", filtro: "Todos", genero: null, ordem: "nome", dir: 1, jogos: [], ranking: [] };
-const pilula = (sim, destaque) => `<span class="pilula${sim && destaque ? " pilula--positiva" : ""}">${sim ? "Sim" : "Não"}</span>`;
-
-function montarFiltros() {
-  $("filtros").innerHTML = Object.keys(FILTROS).map(f => `<button type="button" class="filtro" aria-pressed="${estado.filtro === f}">${f}</button>`).join("");
-}
-$("filtros").addEventListener("click", e => {
-  const b = e.target.closest(".filtro");
-  if (!b) return;
-  estado.filtro = b.textContent;
-  montarFiltros();
-  desenhar();
-});
-// gêneros (da Twitch), do que mais aparece na lista para o que menos aparece
-function rankingGeneros(jogos) {
-  const conta = new Map();
-  jogos.forEach(j => (j.generos || []).forEach(g => conta.set(g, (conta.get(g) || 0) + 1)));
-  return [...conta].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-}
-function montarGeneros() {
-  $("generos").innerHTML = estado.ranking.slice(0, 12).map(([g, n]) =>
-    `<button type="button" class="filtro" data-genero="${esc(g)}" aria-pressed="${estado.genero === g}">${esc(g)}<small>${n}</small></button>`).join("");
-}
-$("generos").addEventListener("click", e => {
-  const b = e.target.closest(".filtro");
-  if (!b) return;
-  estado.genero = estado.genero === b.dataset.genero ? null : b.dataset.genero;
-  montarGeneros();
-  desenhar();
-});
-const generosOrdenados = j => [...(j.generos || [])].sort((a, b) => estado.ranking.findIndex(r => r[0] === a) - estado.ranking.findIndex(r => r[0] === b));
-$("busca").addEventListener("input", e => { estado.busca = e.target.value.trim().toLowerCase(); desenhar(); });
-document.querySelectorAll(".ordenar").forEach(b => b.addEventListener("click", () => {
-  estado.dir = estado.ordem === b.dataset.ordem ? -estado.dir : 1;
-  estado.ordem = b.dataset.ordem;
-  desenhar();
-}));
-
-function ordenar(lista) {
-  const chave = {
-    nome: j => j.nome.toLowerCase(),
-    ano: j => anoDe(j) || (estado.dir > 0 ? 9999 : 0), // sem ano vai para o fim
-    votacao: j => (j.opcao ? 0 : 1)
-  }[estado.ordem];
-  return [...lista].sort((a, b) => (chave(a) > chave(b) ? 1 : chave(a) < chave(b) ? -1 : a.nome.localeCompare(b.nome)) * estado.dir);
-}
-
+const $ = id => document.getElementById(id), limpo = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let jogos = [], genero = null;
+const ano = j => String(j.lancamento || "").match(/\d{4}/)?.[0] || "";
 function desenhar() {
-  document.querySelectorAll(".ordenar").forEach(b => b.setAttribute("aria-sort", b.dataset.ordem === estado.ordem ? (estado.dir > 0 ? "ascending" : "descending") : "none"));
-  const lista = ordenar(estado.jogos.filter(j => (!estado.busca || j.nome.toLowerCase().includes(estado.busca)) && FILTROS[estado.filtro](j) && (!estado.genero || (j.generos || []).includes(estado.genero))));
-  $("corpo").innerHTML = lista.length ? lista.map(j => `
-    <tr>
-      <td><a class="tabela-jogo" href="/jogos/${slug(j.nome)}">${capaHTML(j.capa, j.nome)}<span>${esc(j.nome)}</span></a></td>
-      <td>${esc(generosOrdenados(j).join(", ") || "—")}</td>
-      <td>${anoDe(j) || "—"}</td>
-      <td>${pilula(!!j.opcao, true)}</td>
-    </tr>`).join("") : `<tr><td colspan="4" style="color: var(--muted)">Nenhum jogo com esse filtro.</td></tr>`;
-  $("listaCelular").innerHTML = lista.map(j => `
-    <li>
-      <a href="/jogos/${slug(j.nome)}">
-        ${capaHTML(j.capa, j.nome)}
-        <span class="bl-texto"><b>${esc(j.nome)}</b><span>${esc([generosOrdenados(j).slice(0, 2).join(", "), anoDe(j)].filter(Boolean).join(" · "))}</span></span>
-        ${j.opcao ? `<span class="pilula pilula--positiva">Na votação</span>` : ""}
-      </a>
-    </li>`).join("");
-  $("conta").textContent = `${estado.jogos.length} jogos`;
+  const q = limpo($("busca").value.trim());
+  const lista = jogos.filter(j => (!q || limpo(j.nome).includes(q)) && (!genero || (j.generos || []).includes(genero))).sort((a, b) => a.nome.localeCompare(b.nome));
+  $("lista").innerHTML = lista.map(j => {
+    const [texto, cls] = estado(j);
+    return `<li><a href="${linkDe(j)}"><span class="nome">${mini(j, "mini--peq")}<span>${nomeDe(j)}</span></span><span>${esc((j.generos || []).slice(0, 2).join(", "))}</span><span class="fim"><span>${ano(j)}</span><span class="estado estado--${cls || "nada"}">${texto}</span></span></a></li>`;
+  }).join("");
+  $("tabela").hidden = !lista.length;
+  $("vazio").hidden = lista.length > 0 || !jogos.length;
+  document.querySelectorAll("[data-genero]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.genero || null) === genero));
 }
-
-montarFiltros();
-let assinatura = "";
-conectar({
-  aoEstado: s => {
-    const a = JSON.stringify((s.biblioteca || []).map(j => [j.id, j.nome, j.opcao, j.frequente, j.capa, j.generos, j.lancamento]));
-    if (a === assinatura) return;
-    assinatura = a;
-    estado.jogos = s.biblioteca || [];
-    estado.ranking = rankingGeneros(estado.jogos);
-    montarGeneros();
-    desenhar();
-  }
+$("busca").addEventListener("input", desenhar);
+$("generos").addEventListener("click", e => { const b = e.target.closest("[data-genero]"); if (b) { genero = b.dataset.genero || null; desenhar(); } });
+const novo = aoMudar(s => {
+  jogos = s.biblioteca || [];
+  const conta = {};
+  jogos.forEach(j => (j.generos || []).forEach(g => { conta[g] = (conta[g] || 0) + 1; }));
+  $("generos").innerHTML = `<button type="button" class="filtro" data-genero="">Todos</button>` + Object.entries(conta).sort((a, b) => b[1] - a[1]).slice(0, 11).map(([g]) => `<button type="button" class="filtro" data-genero="${esc(g)}">${esc(g)}</button>`).join("");
+  desenhar();
 });
+conectar({ aoEstado: s => novo((s.biblioteca || []).map(j => [j.nome, j.capa, j.generos, j.lancamento, j.status, j.frequencia, j.opcao, j.ordemMeta]), s) });

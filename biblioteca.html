@@ -3,61 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biblioteca · Todos os jogos do canal · Ric Gameplays</title>
-<meta name="description" content="Todos os jogos do canal Ric Gameplays, com gênero, ano de lançamento e o que está na votação.">
+<title>Todos os jogos · Ric Gameplays</title>
+<meta name="description" content="Procure um jogo e descubra se o Ric já zerou, está jogando ou ainda pode jogar nas lives.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
-<link rel="stylesheet" href="/css/suico.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="jogos"></ric-topo>
 
 <main>
-  <section class="container pagina-topo">
-    <nav class="abas" aria-label="Listas de jogos"><a href="/jogos">Jogos do canal</a><a href="/biblioteca" aria-current="page">Todos os jogos</a></nav>
-    <h1 class="pagina-titulo">Todos os jogos</h1>
-    <p class="lead">Busque por nome ou filtre por gênero, ano de lançamento e status na votação.</p>
-  </section>
+<section class="abre"><div class="w"><div class="abre-grade abre-grade--texto"><h1 class="g">Descubra se o seu jogo favorito já passou pelas lives</h1><div><p class="lead">Procure pelo nome ou pelo gênero e veja se o Ric já zerou, está jogando ou ainda pode jogar.</p></div></div></div></section>
 
-  <section class="container" style="padding-bottom: var(--e-9)">
-    <div class="biblioteca-controles">
-      <label class="busca">
-        <span class="rotulo">Buscar jogo</span>
-        <input class="campo" type="search" id="busca" placeholder="Nome do jogo" autocomplete="off">
-      </label>
-      <div class="linha" id="filtros" role="group" aria-label="Filtrar jogos"></div>
-    </div>
-    <div class="linha filtros-generos" id="generos" role="group" aria-label="Filtrar por gênero" style="margin-bottom: var(--e-5)">
-    </div>
+  <section class="sec cinza"><div class="w"><label class="procura"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4z"/></svg><input class="busca" id="busca" type="search" placeholder="Digite o nome do jogo" aria-label="Procure um jogo pelo nome" autocomplete="off"></label>
+    <div class="filtros" id="generos" role="group" aria-label="Filtre por gênero"></div>
+    <div class="tabela" id="tabela"><div class="tabela-topo"><span>Jogo</span><span>Gênero</span><span class="fim"><span>Ano</span><span>Nas lives</span></span></div><ul id="lista"></ul></div>
+    <p class="lead" id="vazio" hidden>Este jogo ainda não está na lista. <a class="liga" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener">Peça no Discord</a></p></div></section>
 
-    <div class="tabela-caixa biblioteca-tabela">
-      <div class="tabela-rolagem">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col"><button type="button" class="ordenar" data-ordem="nome">Jogo</button></th>
-              <th scope="col">Gêneros</th>
-              <th scope="col"><button type="button" class="ordenar" data-ordem="ano">Lançamento</button></th>
-              <th scope="col"><button type="button" class="ordenar" data-ordem="votacao">Na votação</button></th>
-            </tr>
-          </thead>
-          <tbody id="corpo"><tr><td colspan="4" style="color: var(--muted)">Carregando a lista…</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-    <ul class="biblioteca-lista" id="listaCelular"></ul>
-    <p class="biblioteca-conta" id="conta"></p>
-  </section>
-
-  <section class="container" style="padding-bottom: var(--e-9)"><ric-discord></ric-discord></section>
-  <section class="secao-patrocinio container" style="padding-bottom: var(--e-9)"><ric-patrocinio></ric-patrocinio></section>
+  <section class="sec"><div class="w"><ric-convites discord="Não encontrou o seu jogo? Peça para o Ric e participe da próxima votação."></ric-convites></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-
 <script type="module" src="/js/pagina-biblioteca.js"></script>
 </body>
 </html>

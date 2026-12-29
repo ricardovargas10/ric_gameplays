@@ -7,84 +7,66 @@
 <meta name="description" content="Todos os links do Ric Gameplays: Twitch, YouTube, redes sociais, Discord e playlist dos inscritos.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
-<body class="pagina-links">
-<div class="links-tema"><ric-tema></ric-tema></div>
+<body>
+<main>
+<div class="links">
+  <ric-tema></ric-tema>
+  <img src="/img/rosto.jpg" alt="Ilustração do rosto do Ric" width="104" height="104" class="links-foto">
+  <h1 class="g">Ric Gameplays</h1>
+  <p class="lead">Assista às minhas lives todos os dias às 19h e vote no próximo jogo.</p>
 
-<main class="links">
-  <header class="links-cabeca">
-    <img src="/img/logo-canal.webp" alt="Ícone do canal: ilustração do rosto do Ric" width="112" height="112" class="links-foto">
-    <h1>Bem-vindo ao Ric Gameplays!</h1>
-    <p>Gameplays e lives todo dia às 19h. A comunidade escolhe o jogo.</p>
-  </header>
+  <!-- último vídeo do @ric_gameplays; com a live da Twitch no ar, o cartão leva para ela -->
+  <p class="links-grupo" id="grupoDestaque">Assista ao último vídeo</p>
+  <a class="cartao video" id="destaque" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener"><span class="cena"></span><span class="video-pe"><span><b class="m" id="destaqueTitulo" style="display: block">Último vídeo do canal</b><span class="s mut" id="destaqueSub">@ric_gameplays</span></span></span></a>
 
-  <!-- último vídeo do @ric_gameplays; com a live da Twitch no ar, vira o cartão "Ao vivo agora" -->
-  <p class="links-grupo" id="grupoDestaque">Assista meu último vídeo</p>
-  <a class="link-video link-destaque" id="destaque" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener">
-    <span class="capa" style="border: 0; border-radius: 0"><span class="capa-reserva">Último vídeo</span></span>
-    <span class="link-corpo">
-      <span class="link-icone" data-icone="youtube" id="destaqueIcone"></span>
-      <span class="link-textos"><b id="destaqueTitulo">Último vídeo do canal</b><span id="destaqueSub">no canal @ric_gameplays</span></span>
-      <span class="link-seta">→</span>
-    </span>
-    <span class="brilho" aria-hidden="true"></span>
-  </a>
-
-  <p class="links-grupo">Ao vivo todo dia às 19h</p>
+  <p class="links-grupo">Assista às lives</p>
   <div class="links-pilha">
-    <a class="link link--twitch" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone link-icone--preto" data-icone="twitch"></span><span class="link-textos"><b>Twitch</b><span>twitch.tv/ric_gameplays</span></span><span class="link-seta">→</span></a>
-    <a class="link link--yt" href="https://youtube.com/@ric_lives" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Canal de Lives</b><span>@ric_lives</span></span><span class="link-seta">→</span></a>
+    <a class="link" style="--cor: #9146FF; --letra: #FFF" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="twitch"></span><span class="link-textos"><b>Twitch</b><span>ric_gameplays</span></span></a>
+    <a class="link" style="--cor: #FF0000; --letra: #FFF" href="https://youtube.com/@ric_lives" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Ric Lives</b><span>@ric_lives</span></span></a>
   </div>
 
-  <p class="links-grupo">Assista</p>
+  <p class="links-grupo">Participe da comunidade</p>
   <div class="links-pilha">
-    <a class="link link--yt" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Canal de Gameplays</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
-    <a class="link link--yt" href="https://youtube.com/@o_ricardocarvalho" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Canal de Vlogs</b><span>@o_ricardocarvalho</span></span><span class="link-seta">→</span></a>
-    <a class="link link--cinefy" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="cinefy"></span><span class="link-textos"><b>Cinefy</b><span>filmes e séries</span></span><span class="link-seta">→</span></a>
+    <a class="link link--discord" style="--cor: #5865F2; --letra: #FFF" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener"><span class="link-icone" data-icone="discord"></span><span class="link-textos"><b>Discord</b><span>Entre para a nossa comunidade</span></span><span class="pulso" aria-hidden="true"></span></a>
+    <a class="link" style="--cor: #25D366; --letra: #0B2A17" href="https://whatsapp.com/channel/0029VbDkfOE89iniWLLvs542" target="_blank" rel="noopener"><span class="link-icone" data-icone="whatsapp"></span><span class="link-textos"><b>Avisos no WhatsApp</b><span>Saiba quando a live começar</span></span></a>
+    <a class="link" style="--cor: var(--red); --letra: #FFF" href="/"><span class="link-icone" data-icone="site"></span><span class="link-textos"><b>Votação e agenda</b><span>Escolha o próximo jogo e veja os horários</span></span></a>
   </div>
 
-  <p class="links-grupo">Me siga nas redes!</p>
+  <p class="links-grupo">Veja os vídeos</p>
   <div class="links-pilha">
-    <a class="link link--instagram" href="https://instagram.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="instagram"></span><span class="link-textos"><b>Instagram</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
-    <a class="link link--tiktok" href="https://tiktok.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="tiktok"></span><span class="link-textos"><b>TikTok</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
-    <a class="link link--x" href="https://x.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="x"></span><span class="link-textos"><b>X (Twitter)</b><span>ric_gameplays</span></span><span class="link-seta">→</span></a>
-    <a class="link link--threads" href="https://www.threads.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="threads"></span><span class="link-textos"><b>Threads</b><span>@ric_gameplays</span></span><span class="link-seta">→</span></a>
+    <a class="link" style="--cor: #FF0000; --letra: #FFF" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Ric Gameplays</b><span>@ric_gameplays</span></span></a>
+    <a class="link" style="--cor: #FF0000; --letra: #FFF" href="https://youtube.com/@o_ricardocarvalho" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>Ricardo Carvalho</b><span>@o_ricardocarvalho</span></span></a>
+    <a class="link" style="--cor: #111; --letra: #FFF" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="cinefy"></span><span class="link-textos"><b>Cinefy</b><span>Reassista aos filmes e séries das lives</span></span></a>
   </div>
 
-  <p class="links-grupo">Comunidade</p>
+  <p class="links-grupo">Siga nas redes</p>
   <div class="links-pilha">
-    <a class="link link--discord link-destaque" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener"><span class="link-icone link-icone--discord" data-icone="discord"></span><span class="link-textos"><b>Discord</b><span>Entre para a nossa comunidade</span></span><span class="link-seta">→</span><span class="brilho" aria-hidden="true"></span><span class="pulso" aria-hidden="true"></span></a>
-    <a class="link link--whatsapp" href="https://whatsapp.com/channel/0029VbDkfOE89iniWLLvs542" target="_blank" rel="noopener"><span class="link-icone" data-icone="whatsapp"></span><span class="link-textos"><b>Canal no WhatsApp</b><span>aviso de live · seu número fica escondido</span></span><span class="link-seta">→</span></a>
-    <a class="link link--spotify" href="https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH" target="_blank" rel="noopener"><span class="link-icone" data-icone="spotify"></span><span class="link-textos"><b>Playlist dos Inscritos</b><span>no Spotify</span></span><span class="link-seta">→</span></a>
-    <a class="link link--site" href="/"><span class="link-icone" data-icone="site"></span><span class="link-textos"><b>Site</b><span>votação, jogos e biblioteca do canal</span></span><span class="link-seta">→</span></a>
+    <a class="link" style="--cor: #E1306C; --letra: #FFF" href="https://instagram.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="instagram"></span><span class="link-textos"><b>Instagram</b><span>@ric_gameplays</span></span></a>
+    <a class="link" style="--cor: #111; --letra: #FFF" href="https://tiktok.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="tiktok"></span><span class="link-textos"><b>TikTok</b><span>@ric_gameplays</span></span></a>
+    <a class="link" style="--cor: #111; --letra: #FFF" href="https://x.com/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="x"></span><span class="link-textos"><b>Twitter/X</b><span>ric_gameplays</span></span></a>
+    <a class="link" style="--cor: #111; --letra: #FFF" href="https://www.threads.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="threads"></span><span class="link-textos"><b>Threads</b><span>@ric_gameplays</span></span></a>
   </div>
 
-  <p class="links-grupo">Fale comigo</p>
+  <p class="links-grupo">Ouça e fale comigo</p>
   <div class="links-pilha">
-    <a class="link link--email" href="mailto:contato.ricgameplays@gmail.com" data-copiar-email="contato.ricgameplays@gmail.com"><span class="link-icone" data-icone="email"></span><span class="link-textos"><b>E-mail</b><span>contato.ricgameplays@gmail.com</span></span><span class="link-seta">→</span></a>
+    <a class="link" style="--cor: #1DB954; --letra: #0B0B0B" href="https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH" target="_blank" rel="noopener"><span class="link-icone" data-icone="spotify"></span><span class="link-textos"><b>Playlist dos inscritos</b><span>No Spotify</span></span></a>
+    <a class="link" style="--cor: #111; --letra: #FFF" href="mailto:contato.ricgameplays@gmail.com" data-copiar-email="contato.ricgameplays@gmail.com"><span class="link-icone" data-icone="email"></span><span class="link-textos"><b>Mande um e-mail</b><span>contato.ricgameplays@gmail.com</span></span></a>
   </div>
-
-  <p class="links-horario"><span class="ponto"></span>Live todos os dias às 19h!</p>
-
-  <div class="cartao cartao--peq links-sobre">
-    <p class="rotulo">Sobre o Ric</p>
-    <p>Faço lives, vlogs e jogo pela internet alheia! Me siga nas redes sociais e entre para a minha comunidade!</p>
-  </div>
-
-  <p class="links-rodape">@ric_gameplays · <span id="ano">2026</span></p>
+</div>
 </main>
-
 <script type="module" src="/js/icones-botoes.js"></script>
 <script type="module">
 import { videos } from "/js/util.js";
-import { esc, ICONES } from "/js/componentes.js";
+import { esc } from "/js/componentes.js";
+import { tituloVideo } from "/js/pecas.js";
 const $ = id => document.getElementById(id);
-$("ano").textContent = new Date().getFullYear();
 
-// clique no e-mail: copia o endereço e mostra o aviso; se o navegador não deixar copiar, abre o app de e-mail
+// clique no e-mail: copia o endereço e avisa; se o navegador não deixar copiar, abre o app de e-mail
 document.querySelector("[data-copiar-email]").addEventListener("click", async e => {
   e.preventDefault();
   const link = e.currentTarget;
@@ -92,43 +74,35 @@ document.querySelector("[data-copiar-email]").addEventListener("click", async e 
   catch { location.href = link.href; return; }
   let aviso = document.querySelector(".aviso-copiado");
   if (!aviso) {
-    aviso = document.createElement("div");
-    aviso.className = "aviso-copiado";
+    aviso = Object.assign(document.createElement("div"), { className: "aviso-copiado", textContent: "E-mail copiado" });
     aviso.setAttribute("role", "status");
-    document.body.appendChild(aviso);
+    document.body.append(aviso);
+    aviso.offsetWidth;
   }
-  aviso.textContent = "E-mail copiado";
   aviso.classList.add("aviso-copiado--on");
   clearTimeout(aviso.tempo);
   aviso.tempo = setTimeout(() => aviso.classList.remove("aviso-copiado--on"), 2000);
 });
 
-// mesma lógica do link na bio: com a live no ar, o destaque vira "Ao vivo agora"; fora dela, o último vídeo
+// com a live no ar, o destaque leva para a Twitch; fora dela, mostra o último vídeo
 async function atualizar() {
   let live = null;
   try { live = await (await fetch("/api/live.php", { cache: "no-store" })).json(); } catch {}
-  const a = $("destaque");
+  const a = $("destaque"), caixa = a.querySelector(".cena");
   if (live?.aoVivo) {
-    a.classList.add("live-card");
     a.href = live.url;
-    $("grupoDestaque").innerHTML = `<span class="live-dot"></span> Ao vivo agora na Twitch`;
-    a.querySelector(".capa").innerHTML = `<span class="capa-reserva">Ao vivo</span><img src="${esc(live.thumb)}" alt="">`;
-    $("destaqueIcone").className = "link-icone link-icone--preto";
-    $("destaqueIcone").innerHTML = ICONES.twitch;
-    $("destaqueTitulo").textContent = live.titulo || "Ao vivo agora";
-    $("destaqueSub").textContent = live.jogo ? `jogando ${live.jogo}` : "twitch.tv/ric_gameplays";
+    $("grupoDestaque").textContent = "Assista à live agora";
+    caixa.innerHTML = `<img src="${esc(live.thumb)}" alt=""><span class="toca"></span>`;
+    $("destaqueTitulo").textContent = live.titulo || "Assista à live";
+    $("destaqueSub").textContent = live.jogo || "ric_gameplays";
     return;
   }
-  a.classList.remove("live-card");
-  $("grupoDestaque").textContent = "Assista meu último vídeo";
-  $("destaqueIcone").className = "link-icone";
-  $("destaqueIcone").innerHTML = ICONES.youtube;
+  $("grupoDestaque").textContent = "Assista ao último vídeo";
   const [v] = await videos("gameplays");
   if (!v) return;
   a.href = v.url;
-  a.querySelector(".capa").innerHTML = `<span class="capa-reserva">Último vídeo</span><img src="${esc(v.thumb.replace("hqdefault", "maxresdefault"))}" alt="" data-reserva="${esc(v.thumb)}">`;
-  $("destaqueTitulo").textContent = v.titulo;
-  $("destaqueSub").textContent = "no canal @ric_gameplays";
+  caixa.innerHTML = `<img src="${esc(v.thumb.replace("hqdefault", "maxresdefault"))}" data-reserva="${esc(v.thumb)}" alt=""><span class="toca"></span>`;
+  $("destaqueTitulo").textContent = tituloVideo(v.titulo);
 }
 atualizar();
 setInterval(atualizar, 90000); // a live pode começar com a página aberta

@@ -27,6 +27,7 @@ export const ehJogo = p => !/^react/i.test(p.titulo);
 export const playlistsDoJogo = (lista, nome) => lista.filter(p => mesmoJogo(p.titulo, nome)).sort((a, b) => b.ano - a.ano);
 export const urlPlaylist = p => (p.primeiro ? `https://www.youtube.com/watch?v=${p.primeiro}&list=${p.id}` : `https://www.youtube.com/playlist?list=${p.id}`); // começa no primeiro episódio
 /* "Jogado em 2026 · 38 vídeos" */
+export const urlUltimo = p => (p.videos?.length ? `https://www.youtube.com/watch?v=${p.videos.at(-1)}&list=${p.id}` : urlPlaylist(p)); // abre no episódio mais novo
 export const resumoPlaylist = p => [p.ano && `${ehJogo(p) ? "Jogado" : "Gravado"} em ${p.ano}`, `${p.quantos} ${p.quantos === 1 ? "vídeo" : "vídeos"}`].filter(Boolean).join(" · ");
 export function cartaoPlaylist(p, jogos = []) {
   const nome = jogos.find(j => mesmoJogo(j.nome, p.titulo))?.nome || p.titulo;
@@ -70,7 +71,11 @@ export function capaHTML(url, nome, { vertical = false, reserva = "" } = {}) {
 document.addEventListener("error", e => {
   const img = e.target;
   if (img.tagName !== "IMG") return;
-  if (img.dataset.reserva) { img.src = img.dataset.reserva; delete img.dataset.reserva; } else img.remove();
+  // data-reserva aceita mais de um endereço, separados por "|"
+  const [proxima, ...resto] = (img.dataset.reserva || "").split("|");
+  if (!proxima) return img.remove();
+  if (resto.length) img.dataset.reserva = resto.join("|"); else delete img.dataset.reserva;
+  img.src = proxima;
 }, true);
 
 /* capa 16:9 do jogo com nome e modo (Início, Jogos, página do jogo, telão) */

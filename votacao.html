@@ -3,90 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Votação do próximo jogo · Ric Gameplays</title>
-<meta name="description" content="Vote no próximo jogo do Ric Gameplays com RicPoints na Twitch e acompanhe os votos e a fila.">
+<title>Vote no próximo jogo · Ric Gameplays</title>
+<meta name="description" content="Acumule pontos assistindo às lives na Twitch para votar no seu jogo preferido e escolher o que o Ric vai jogar.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
-<link rel="stylesheet" href="/css/sistema.css">
-<link rel="stylesheet" href="/css/suico.css">
+<link rel="stylesheet" href="/css/ponto.css">
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="votacao"></ric-topo>
 
 <main>
-  <section class="container votacao-topo">
-    <nav class="abas" aria-label="Votações"><a href="/votacao" aria-current="page">Jogos</a><a href="/cinema">Cinema</a></nav>
-    <div class="votacao-cabeca">
-      <div>
-        <h1 class="votacao-titulo">Vote no próximo jogo</h1>
-        <p class="lead">Use seus RicPoints na Twitch. O jogo que chegar a <span class="meta-votos">40</span> votos garante lugar na fila das lives.</p>
-        <div class="linha">
-          <a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener" data-icone="twitch">Votar na Twitch</a>
-          <a class="botao botao--secundario" href="#como-votar">Como votar</a>
-        </div>
-      </div>
-      <p class="votacao-data"><span id="atualizado"></span><a class="acao--ferramenta" href="/telao">Telão</a></p>
-    </div>
+<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Acumule pontos assistindo às lives na Twitch para votar no seu jogo preferido</h1><p class="lead">O jogo que alcançar <span class="meta-votos">80</span> votos garante lugar nas próximas lives.</p><div class="botoes"><a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Vote na Twitch</a><a class="botao" href="#escolha">Veja a votação</a></div></div>
+    <div class="quadro" id="como-votar"><h2 class="n">Como votar</h2><ol class="passos">
+        <li><h3 class="m">Assista às lives na Twitch</h3><p>Você recebe RicPoints, os pontos do canal, enquanto assiste.</p></li>
+        <li><h3 class="m">Escolha o seu jogo no chat</h3><p>Abra as recompensas do chat durante a live e clique em "Jogo: nome do jogo". Cada voto custa <span class="custo-voto">250</span> RicPoints.</p></li>
+        <li><h3 class="m">Acompanhe a campanha ao vivo</h3><p>Com <span class="meta-votos">80</span> votos, o jogo entra na programação das lives.</p></li></ol></div></div></div></section>
 
-    <div class="votacao-grade">
-      <ol class="ranking" id="ranking" aria-label="Placar dos jogos"><li class="ranking-vazio">Carregando o placar…</li></ol>
+  <section class="sec cinza" id="escolha"><div class="w"><div class="sec-topo"><div><h2 class="l">Escolha entre estes jogos</h2><p class="mut" style="margin-top: 6px">Cada ponto vermelho é um voto. <span id="atualizado"></span>.</p></div><nav class="abas" aria-label="Votações"><a href="/votacao" aria-current="page">Jogos</a><a href="/cinema">Filmes</a></nav></div>
+    <div class="opcoes" id="opcoes"></div>
+    <p class="mut s" style="margin-top: 18px">Quer ver a votação em tela cheia? <a class="liga" href="/telao">Abra o telão</a></p></div></section>
 
-      <aside class="votacao-lado">
-        <div class="cartao cartao--limpo lider-cartao">
-          <div class="capa lider-capa" id="liderCapa"><span class="capa-reserva">Nenhum voto ainda</span></div>
-          <div style="padding: var(--e-5)">
-            <p class="rotulo" id="liderRotulo">Na frente</p>
-            <p class="lider-nome" id="liderNome">Nenhum voto ainda</p>
-            <p class="lider-info" id="liderInfo">Seja a primeira pessoa a votar.</p>
-          </div>
-        </div>
+  <section class="sec"><div class="w"><div class="lado"><div><h2 class="l">Acompanhe o caminho do seu jogo</h2><p class="lead">O jogo mais votado passa por estas etapas até a campanha terminar.</p></div><ol class="etapas" id="etapas"></ol></div></div></section>
 
-        <div class="cartao cartao--peq feed-cartao">
-          <div class="feed-topo">
-            <p class="rotulo">Últimos votos</p>
-            <span><span class="feed-total" id="total">0</span> <span class="feed-rotulo">no total</span></span>
-          </div>
-          <ul class="feed" id="feed"></ul>
-        </div>
-      </aside>
-    </div>
-  </section>
+  <section class="sec cinza" id="secVotos" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Veja quem já votou</h2></div></div><ul class="lista" id="votos"></ul></div></section>
 
-  <section class="secao secao--cinza">
-    <div class="container">
-      <div class="secao-topo" id="como-votar"><h2>Como votar</h2></div>
-      <div class="grade" style="--colunas: 3">
-        <div class="cartao passo">
-          <p class="passo-n">1</p>
-          <p class="passo-titulo">Assista à live</p>
-          <p class="passo-texto">Você recebe RicPoints, os pontos do canal, enquanto assiste na Twitch.</p>
-        </div>
-        <div class="cartao passo">
-          <p class="passo-n">2</p>
-          <p class="passo-titulo">Resgate seu voto</p>
-          <p class="passo-texto">No chat, abra as recompensas e escolha "Jogo: nome do jogo". Cada voto custa <span class="custo-voto">250</span> RicPoints.</p>
-        </div>
-        <div class="cartao passo">
-          <p class="passo-n">3</p>
-          <p class="passo-titulo">Acompanhe a fila</p>
-          <p class="passo-texto">Com <span class="meta-votos">40</span> votos, o jogo tem a posição garantida na fila.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section class="sec cinza"><div class="w"><ric-convites discord="Defenda o seu jogo, combine votos e sugira os próximos da lista."></ric-convites></div></section>
 
-  <section class="container" style="padding: var(--e-9) 0">
-    <ric-discord texto="Sugira os próximos jogos e combine os votos com a comunidade."></ric-discord>
-  </section>
-
-  <section class="secao-patrocinio container" style="padding-bottom: var(--e-9)"><ric-patrocinio></ric-patrocinio></section>
+  <section class="sec"><div class="w"><ric-patrocinio></ric-patrocinio></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-<script type="module" src="/js/icones-botoes.js"></script>
-
 <script type="module" src="/js/pagina-votacao.js"></script>
 </body>
 </html>

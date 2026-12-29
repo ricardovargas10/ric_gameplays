@@ -1,61 +1,61 @@
-// Início: a agenda da semana, a votação do próximo jogo e mais vídeos.
-// Os dados vêm de ao-vivo.js (no PC, direto do servidor de votos; no site, de /api/placar.php) e da agenda no Notion (api/agenda.php).
-import { conectar, ordenar } from "./ao-vivo.js";
+// Início: o jogo em andamento, a agenda da semana, a votação em resumo e os vídeos recentes.
+import { conectar, ordenar, posicoes } from "./ao-vivo.js";
 import { CANAL, esc } from "./componentes.js";
-import { videos, atualizadoEm, playlists, cartaoVideoComPlaylist } from "./util.js";
-import { desenharBarras } from "./barras.js";
-import { buscarAgenda, desenharSemana, periodo, fraseProxima } from "./agenda.js";
+import { videos, playlists, playlistsDoJogo, urlPlaylist } from "./util.js";
+import { buscarAgenda, semana, tira, proximas, listaProximas } from "./agenda.js";
+import { cartaoVideo, semVideos, cena, mini, nomeDe, linkDe, pontosEpisodios, pontosVotos, textoVoto, aoMudar } from "./pecas.js";
 
 const $ = id => document.getElementById(id);
-let jogos = [];
+let jogos = [], listas = [], recentes, eventos, jogando = [], escolhido = 0;
 
-/* ---------- Abertura: com a live no ar, o botão muda de Seguir para Assistir ---------- */
-fetch("/api/live.php").then(r => r.json()).then(l => { if (l.aoVivo) $("principal").textContent = "Assistir à live"; }).catch(() => {});
+/* com a live no ar, o botão muda de "Me siga" para "Assista" */
+fetch("/api/live.php").then(r => r.json()).then(l => { if (l.aoVivo) $("principal").textContent = "Assista à live agora"; }).catch(() => {});
 
-/* ---------- Vídeos ---------- */
-videos("gameplays").then(async lista => {
-  recentes = lista.slice(0, 3); // a partir do mais novo
-  desenharVideos();
-  listas = await playlists();
-  desenharVideos();
-});
-let recentes, listas = [];
-function desenharVideos() {
-  if (!recentes) return;
-  $("videos").innerHTML = recentes.length
-    ? recentes.map(v => cartaoVideoComPlaylist(v, listas, jogos)).join("")
-    : `<p style="color: var(--muted)">Os vídeos não carregaram agora. <a href="${CANAL.youtube.gameplays}" target="_blank" rel="noopener">Ver no YouTube</a></p>`;
-}
-
-/* ---------- Agenda da semana ---------- */
-let eventos, assinatura = "";
-$("periodo").textContent = periodo(desenharSemana($("semana"), [], []).inicio) + " · "; // os dias aparecem na hora; as lives chegam em seguida
 function desenharAgenda() {
+  $("semana").innerHTML = tira(semana(eventos).dias);
   if (eventos === undefined) return;
-  const { quantas } = desenharSemana($("semana"), eventos, jogos);
-  $("agendaAviso").innerHTML = quantas
-    ? `<a href="/agenda#adicionar">Adicionar à minha agenda</a>`
-    : `As lives desta semana ainda não foram marcadas. <a href="${CANAL.whatsapp}" target="_blank" rel="noopener">Receber o aviso no WhatsApp</a>`;
-  const frase = fraseProxima(eventos);
-  $("proxima").hidden = !frase;
-  $("proxima").innerHTML = frase;
+  const lives = proximas(eventos, 4);
+  $("proximas").innerHTML = lives.length ? listaProximas(lives, jogos) : '<li><p class="mut" style="padding: 14px 0">As próximas lives serão marcadas em breve. Me siga na Twitch para receber o aviso.</p></li>';
 }
-buscarAgenda().then(e => { eventos = e; desenharAgenda(); });
+desenharAgenda(); // os dias aparecem na hora; as lives chegam em seguida
+function desenharVideos() {
+  if (recentes) $("videos").innerHTML = recentes.length ? recentes.map((v, i) => cartaoVideo(v, listas, jogos, !i)).join("") : semVideos(CANAL.youtube.gameplays);
+}
 
-/* ---------- Votação: os três jogos na frente; quem já bateu a meta está na fila e sai daqui ---------- */
-conectar({
-  aoEstado: s => {
-    const frente = ordenar((s.opcoes || []).filter(j => j.ordemMeta == null)).slice(0, 3);
-    desenharBarras($("votacao"), frente);
-    if (frente[0]?.metaVotos) $("metaVotos").textContent = frente[0].metaVotos;
-    if (s.custo) $("custoVoto").textContent = s.custo;
-    // data real do placar: ele só muda com o app Votação aberto no PC
-    $("atualizado").textContent = atualizadoEm(s.atualizado);
-    const nova = JSON.stringify((s.biblioteca || []).map(j => [j.nome, j.capa]));
-    if (nova === assinatura) return; // jogos iguais: não redesenha as capas a cada voto
-    assinatura = nova;
-    jogos = s.biblioteca || [];
-    desenharAgenda();
-    desenharVideos();
-  }
+/* jogando agora: as abas trocam o jogo; um ponto por episódio */
+const episodios = j => playlistsDoJogo(listas, j.nome)[0];
+function desenharJogando() {
+  $("jogando").hidden = !jogando.length;
+  if (!jogando.length) return;
+  const lista = [...jogando].sort((a, b) => (episodios(b)?.quantos || 0) - (episodios(a)?.quantos || 0)).slice(0, 3), j = lista[escolhido] || lista[0], p = episodios(j);
+  $("cena").href = linkDe(j);
+  $("cena").setAttribute("aria-label", "Conheça o jogo " + j.nome);
+  $("cena").innerHTML = cena(j);
+  $("abas").hidden = lista.length < 2;
+  $("abas").innerHTML = lista.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${x === j}">${nomeDe(x)}</button>`).join("");
+  $("jogoNome").innerHTML = nomeDe(j);
+  $("jogoTexto").textContent = p ? `Assista ${p.quantos === 1 ? "ao primeiro episódio" : `aos ${p.quantos} episódios`} no YouTube e acompanhe os próximos ao vivo.` : "Acompanhe a campanha ao vivo na Twitch, às 19h.";
+  $("jogoPontos").innerHTML = p ? pontosEpisodios(p.quantos) : "";
+  $("jogoBotoes").innerHTML = (p ? `<a class="botao botao--escuro" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">Assista aos episódios</a>` : `<a class="botao botao--escuro" href="${CANAL.twitch}" target="_blank" rel="noopener">Assista na Twitch</a>`) + `<a class="botao" href="${linkDe(j)}">Conheça o jogo</a>`;
+}
+$("abas").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { escolhido = +b.dataset.i; desenharJogando(); } });
+
+/* votações em resumo: os três na frente de cada uma */
+const resumoVotacao = (id, url, vazio) => aoMudar(opcoes => {
+  const ordem = ordenar(opcoes.filter(j => j.ordemMeta == null)).slice(0, 3), pos = posicoes(ordem);
+  $(id).innerHTML = ordem.map((j, i) => `<li><a class="voto" href="${url}">${mini(j)}<p><span class="nome m">${nomeDe(j)}</span><span class="mut s">${textoVoto(j, pos[i].lider)}</span></p>${pontosVotos(j.votos, j.metaVotos, "pontos--resumo")}</a></li>`).join("") || `<li><p class="linha mut">${vazio}</p></li>`;
 });
+const desenharVotacao = resumoVotacao("votacao", "/votacao", "A próxima seleção de jogos sai em breve."), desenharFilmes = resumoVotacao("votacaoFilmes", "/cinema", "A próxima seleção de filmes sai em breve.");
+const chave = l => l.map(j => [j.id, j.votos, j.metaVotos, j.ordemMeta, j.capa]);
+const jogosNovos = aoMudar(s => { jogos = s.biblioteca || []; jogando = s.jogandoAgora || []; desenharAgenda(); desenharVideos(); desenharJogando(); });
+conectar({ aoEstado: s => {
+  const o = s.opcoes || [];
+  desenharVotacao(chave(o), o);
+  if (s.cinema) desenharFilmes(chave(s.cinema.opcoes || []), s.cinema.opcoes || []);
+  if (s.custo) $("custo").textContent = s.custo;
+  jogosNovos([(s.biblioteca || []).map(j => [j.nome, j.capa]), (s.jogandoAgora || []).map(j => j.id)], s);
+} });
+
+buscarAgenda().then(e => { eventos = e; desenharAgenda(); });
+videos("gameplays").then(l => { recentes = l.slice(0, 3); desenharVideos(); });
+playlists().then(l => { listas = l; desenharVideos(); desenharJogando(); });
