@@ -1,5 +1,5 @@
 // Cinema (/cinema): filmes da votação com capa, sinopse e placar ao vivo; últimos votos; filmes já assistidos.
-import { conectar, ordenar, porcentagemMeta } from "./ao-vivo.js";
+import { conectar, ordenar, porcentagemMeta, posicoes } from "./ao-vivo.js";
 import { esc } from "./componentes.js";
 import { contar, antesDeReordenar } from "./animacoes.js";
 import { capaHTML, agruparVotos, textoVotos } from "./util.js";
@@ -17,6 +17,7 @@ const quando = ms => new Date(ms).toLocaleDateString("pt-BR", { day: "numeric", 
 function desenharFilmes(opcoes) {
   const box = $("filmes");
   const ordem = ordenar(opcoes);
+  const pos = posicoes(ordem);
   if (!ordem.length) { box.innerHTML = `<p style="color: var(--muted)">Nenhum filme na disputa agora. A próxima seleção sai em breve: fique de olho no Discord.</p>`; cartoes.clear(); return; }
   if (!cartoes.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
@@ -30,7 +31,7 @@ function desenharFilmes(opcoes) {
       el.innerHTML = `
         <div class="filme-capa"></div>
         <div class="filme-corpo">
-          <div class="linha" style="gap: var(--e-2)"><span class="pilula pilula--destaque filme-posicao"></span><span class="pilula filme-fila" hidden>Meta batida</span></div>
+          <div class="linha" style="gap: var(--e-2)"><span class="pilula pilula--positiva filme-posicao"></span><span class="pilula pilula--positiva filme-fila" hidden>Meta batida</span></div>
           <h3 class="filme-nome"></h3>
           <p class="filme-ficha"></p>
           <p class="filme-sinopse"></p>
@@ -49,7 +50,10 @@ function desenharFilmes(opcoes) {
     }
     const capa = el.querySelector(".filme-capa");
     if (capa.dataset.url !== (f.capa || "")) { capa.dataset.url = f.capa || ""; capa.innerHTML = capaHTML(f.capa, f.nome); }
-    el.querySelector(".filme-posicao").textContent = `${i + 1}º lugar`;
+    // sem voto, sem posição; votos iguais dividem o lugar
+    const posicao = el.querySelector(".filme-posicao");
+    posicao.hidden = pos[i].semVoto;
+    posicao.textContent = `${pos[i].pos}º lugar${pos[i].empate ? " · empate" : ""}`;
     el.querySelector(".filme-fila").hidden = f.ordemMeta == null;
     el.querySelector(".filme-nome").textContent = f.nome;
     el.querySelector(".filme-ficha").textContent = ficha(f);
@@ -63,7 +67,7 @@ function desenharFilmes(opcoes) {
     el.querySelector(".voto-conta .meta").textContent = f.metaVotos;
     contar(el.querySelector(".voto-pct"), pct, "%");
     if (f.votos > antes) { el.classList.remove("voto-subiu"); void el.offsetWidth; el.classList.add("voto-subiu"); }
-    const lider = i === 0 && f.votos > 0;
+    const lider = pos[i].lider;
     el.classList.toggle("filme--lider", lider);
     el.classList.toggle("voto-lider", lider);
     const barra = el.querySelector("ric-barra");
@@ -104,7 +108,7 @@ function desenharFila(fila = []) {
       <span class="lista-pos">${i + 1}</span>
       ${capaHTML(f.capa, f.nome)}
       <span class="lista-nome">${esc(f.nome)}</span>
-      <span class="lista-direita"><span class="pilula pilula--destaque">Venceu a rodada ${f.rodada}</span></span>
+      <span class="lista-direita"><span class="pilula pilula--positiva">Venceu a rodada ${f.rodada}</span></span>
     </a></li>`).join("");
 }
 /* filme novo na fila: aviso de vencedor no topo */

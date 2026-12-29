@@ -1,7 +1,8 @@
-// Votação (/series): placar ao vivo, quem está na frente e os últimos votos.
+// Votação dos jogos (/votacao): placar ao vivo, quem está na frente e os últimos votos.
 // Mantém a roleta do painel de votação: no voto novo, o número mostra o nome de quem votou e depois o total.
-import { conectar, ordenar, porcentagemMeta } from "./ao-vivo.js";
+import { conectar, ordenar, porcentagemMeta, posicoes, naFrente, juntarNomes } from "./ao-vivo.js";
 import { esc } from "./componentes.js";
+import { lugarNaFila, atualizadoEm } from "./util.js";
 import { contar, antesDeReordenar } from "./animacoes.js";
 import { Roleta } from "./roleta.js";
 
@@ -16,7 +17,8 @@ function img(url, nome, cls = "") {
 function desenharRanking(opcoes) {
   const box = $("ranking");
   const ordem = ordenar(opcoes);
-  if (!ordem.length) { box.innerHTML = `<li class="ranking-vazio">Nenhuma série na votação agora.</li>`; linhas.clear(); return ordem; }
+  const pos = posicoes(ordem);
+  if (!ordem.length) { box.innerHTML = `<li class="ranking-vazio">Nenhum jogo na votação agora.</li>`; linhas.clear(); return ordem; }
   if (!linhas.size) box.innerHTML = "";
   const deslizar = antesDeReordenar(box);
   const ids = new Set(ordem.map(j => j.id));
@@ -44,10 +46,10 @@ function desenharRanking(opcoes) {
     }
     const { el } = l;
     const pct = porcentagemMeta(j);
-    const lider = i === 0 && j.votos > 0;
+    const lider = pos[i].lider;
     el.classList.toggle("rank--lider", lider);
     el.classList.toggle("rank--batida", j.ordemMeta != null);
-    el.querySelector(".rank-pos").textContent = i + 1;
+    el.querySelector(".rank-pos").innerHTML = pos[i].semVoto ? "–" : pos[i].pos + (pos[i].empate ? "<small>empate</small>" : ""); // empate repete o número
     el.querySelector(".rank-nome").textContent = j.nome;
     const capa = el.querySelector(".rank-capa");
     if (capa.dataset.url !== (j.capa || "")) { capa.dataset.url = j.capa || ""; capa.innerHTML = img(j.capa, j.nome); }
@@ -56,7 +58,7 @@ function desenharRanking(opcoes) {
     l.roleta.definir(j.votos);
     const fila = el.querySelector(".rank-fila");
     fila.hidden = j.ordemMeta == null;
-    if (j.ordemMeta != null) fila.textContent = `Meta batida · ${j.ordemMeta + 1}º da fila`;
+    if (j.ordemMeta != null) fila.textContent = `${lugarNaFila(j, opcoes) || 1}º da fila`;
     box.appendChild(el);
   });
   deslizar();
@@ -67,18 +69,28 @@ function desenharRanking(opcoes) {
 function desenharLider(ordem) {
   const [a, b] = ordem;
   const capa = $("liderCapa");
+  const frenteJunto = naFrente(ordem);
+  if (frenteJunto.length > 1) {
+    const url = a.fundo || a.capa || "";
+    if (capa.dataset.url !== url) { capa.dataset.url = url; capa.innerHTML = img(url, a.nome); }
+    $("liderRotulo").textContent = "Empate na frente";
+    $("liderNome").textContent = juntarNomes(frenteJunto.map(j => j.nome));
+    $("liderInfo").textContent = `${a.votos} ${a.votos === 1 ? "voto" : "votos"} cada · ${porcentagemMeta(a)}% da meta. O próximo voto desempata.`;
+    return;
+  }
   if (!a || !a.votos) {
+    $("liderRotulo").textContent = "Na frente";
     $("liderNome").textContent = "Nenhum voto ainda";
-    $("liderInfo").textContent = "O primeiro voto abre a corrida.";
+    $("liderInfo").textContent = "Seja a primeira pessoa a votar.";
     capa.innerHTML = `<span class="capa-reserva">Nenhum voto ainda</span>`; capa.dataset.url = "";
     return;
   }
   const url = a.fundo || a.capa || "";
   if (capa.dataset.url !== url) { capa.dataset.url = url; capa.innerHTML = img(url, a.nome); }
-  $("liderRotulo").textContent = a.ordemMeta != null ? "Meta batida · próxima da fila" : "Na frente";
+  $("liderRotulo").textContent = a.ordemMeta != null ? "Meta atingida · próximo da fila" : "Na frente";
   $("liderNome").textContent = a.nome;
   const frente = b ? a.votos - b.votos : a.votos;
-  $("liderInfo").textContent = `${a.votos} de ${a.metaVotos} votos da meta (${porcentagemMeta(a)}%)` + (b ? ` · ${frente} à frente da segunda` : "");
+  $("liderInfo").textContent = `${a.votos} de ${a.metaVotos} votos da meta (${porcentagemMeta(a)}%)` + (b ? ` · ${frente} à frente do segundo` : "");
 }
 
 /* ---------- últimos votos: nome, jogo e quantos votos a pessoa deu ---------- */
@@ -110,12 +122,13 @@ conectar({
     const ordem = desenharRanking(s.opcoes || []);
     desenharLider(ordem);
     contar($("total"), s.total || 0);
+    $("atualizado").textContent = atualizadoEm(s.atualizado);
     if (ordem[0]?.metaVotos) document.querySelectorAll(".meta-votos").forEach(e => { e.textContent = ordem[0].metaVotos; });
     if (s.custo) document.querySelectorAll(".custo-voto").forEach(e => { e.textContent = s.custo; });
     recentes = (s.ultimos || []).slice();
     desenharFeed();
   },
-  // voto novo: o número da série vira o nome de quem votou (roleta) e a pessoa sobe no feed
+  // voto novo: o número do jogo vira o nome de quem votou (roleta) e a pessoa sobe no feed
   aoVoto: v => {
     if ((v.lista || "principal") !== "principal") return;
     linhas.get(v.jogoId)?.roleta.votar(v.quem, v.votos);
