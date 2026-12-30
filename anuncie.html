@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anuncie no canal · Ric Gameplays</title>
-<meta name="description" content="Anuncie sua marca nas lives, nos vídeos e no site do Ric Gameplays. Veja os formatos e os números do canal.">
+<meta name="description" content="Anuncie sua marca nas lives, nos vídeos e no site do Ric Gameplays. Veja os formatos e peça o mídia kit.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,10 +13,10 @@
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
-<ric-topo pagina=""></ric-topo>
+<ric-topo pagina="anuncie"></ric-topo>
 
 <main>
-<section class="abre"><div class="w"><div class="abre-grade abre-grade--texto"><h1 class="g">Anuncie sua marca nas lives, nos vídeos e no site do Ric</h1><div><p class="lead">Apresente seu produto para quem acompanha o canal e participa das votações. Toda ação é identificada como patrocínio.</p><div class="botoes"><a class="botao botao--principal" href="mailto:contato.ricgameplays@gmail.com">Peça uma proposta</a><a class="botao" href="#numeros">Veja os números</a></div></div></div></div></section>
+<section class="abre"><div class="w"><div class="abre-grade abre-grade--texto"><h1 class="g">Anuncie sua marca nas lives, nos vídeos e no site do Ric</h1><div><p class="lead">Apresente seu produto para quem acompanha o canal e participa das votações. Toda ação é identificada como patrocínio.</p><div class="botoes"><a class="botao botao--principal" href="mailto:contato.ricgameplays@gmail.com?subject=Quero%20anunciar%20no%20Ric%20Gameplays">Peça o mídia kit</a></div></div></div></div></section>
 
   <section class="sec cinza"><div class="w">
     <div class="lado"><div><h2 class="l">Escolha onde a sua marca vai aparecer</h2><p class="lead">Os valores são definidos de acordo com o formato e o período.</p></div><dl class="ficha">
@@ -25,30 +25,9 @@
       <div><dt class="m" style="color: var(--ink)">No site</dt><dd style="font-weight: 400">Seu anúncio aparece na página inicial e nas páginas de jogos.</dd></div>
       <div><dt class="m" style="color: var(--ink)">Na comunidade</dt><dd style="font-weight: 400">Sorteios, chaves de jogos e desafios com quem participa do Discord.</dd></div></dl></div></div></section>
 
-  <section class="sec" id="numeros"><div class="w">
-    <div class="lado"><div><h2 class="l">Conheça os números do canal</h2></div><div class="numeros">
-      <div><p class="l" data-numero="instagram.visualizacoes30">0</p><p>visualizações no Instagram em 30 dias</p></div><div><p class="l" data-numero="instagram.alcance30">0</p><p>contas alcançadas no Instagram em 30 dias</p></div><div><p class="l" data-numero="twitch.horasMes" data-sufixo="h">0</p><p>de live por mês</p></div><div><p class="l" data-numero="instagram.seguidores">0</p><p>seguidores no Instagram</p></div><div><p class="l" data-numero="youtube.ric_gameplays">0</p><p>inscritos no Ric Gameplays</p></div>
-      <div><p class="l" data-numero="twitch.seguidores">0</p><p>seguidores na Twitch</p></div><div><p class="l" data-numero="tiktok">0</p><p>seguidores no TikTok</p></div><div><p class="l" data-numero="youtube.ric_lives">0</p><p>inscritos no Ric Lives</p></div><div><p class="l" data-numero="discord">0</p><p>membros no Discord</p></div><div><p class="l" data-numero="twitch.maiorPico">0</p><p>pico de espectadores em uma live</p></div>
-    </div></div></div></section>
-
-  <section class="sec cinza"><div class="w"><div class="bloco bloco--rosa bloco--faixa"><div><h2 class="l">Conte o que você quer divulgar</h2><p>Escreva para <a class="liga" href="mailto:contato.ricgameplays@gmail.com">contato.ricgameplays@gmail.com</a> com o nome da marca, o período e o formato. Você recebe a proposta com valores e números atualizados.</p></div><a class="botao botao--escuro" href="mailto:contato.ricgameplays@gmail.com">Peça uma proposta</a></div></div></section>
+  <section class="sec"><div class="w"><div class="bloco bloco--rosa bloco--faixa"><div><h2 class="l">Receba o mídia kit do canal</h2><p>Escreva para <a class="liga" href="mailto:contato.ricgameplays@gmail.com?subject=Quero%20anunciar%20no%20Ric%20Gameplays">contato.ricgameplays@gmail.com</a> com o nome da marca e o que você quer divulgar. Você recebe os números do canal, os formatos e os valores.</p></div><a class="botao botao--escuro" href="mailto:contato.ricgameplays@gmail.com?subject=Quero%20anunciar%20no%20Ric%20Gameplays">Peça o mídia kit</a></div></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
-<script type="module">
-import { contar } from "/js/animacoes.js";
-const fmt = new Intl.NumberFormat("pt-BR");
-try {
-  const d = await (await fetch("/api/numeros.php")).json();
-  document.querySelectorAll("[data-numero]").forEach(el => {
-    const v = el.dataset.numero.split(".").reduce((o, k) => o?.[k], d), sufixo = el.dataset.sufixo || "";
-    if (v == null) { el.parentElement.hidden = true; return; }
-    // número grande fica curto (228 mil); o pequeno conta até o valor
-    if (v >= 10000) el.textContent = fmt.format(Math.round(v / 1000)) + " mil";
-    else if (v >= 1000 || !Number.isInteger(v)) el.textContent = fmt.format(v) + sufixo;
-    else { el.dataset.valor = 0; contar(el, v, sufixo); }
-  });
-} catch {}
-</script>
 </body>
 </html>

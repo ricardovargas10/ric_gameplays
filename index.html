@@ -18,19 +18,21 @@
 <main>
 <section class="abre"><div class="w">
     <h1 class="xl">Lives <img class="capsula" src="/img/ric-frase.jpg" alt=""> todos os dias às&nbsp;19h, na&nbsp;<a href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener"><span class="marca marca--twitch"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2 2 6.5V20h5v3h3.5l3-3H19l3-3V2H4Zm16 12-2.5 2.5h-5L10 19v-2.5H6V4h14v10Zm-7-7h2v5h-2V7Zm-5 0h2v5H8V7Z"/></svg></span> Twitch</a> e&nbsp;<a href="https://youtube.com/@ric_lives" target="_blank" rel="noopener"><span class="marca marca--youtube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8C22 15.3 22 12 22 12ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg></span> YouTube</a></h1>
-    <div class="abre-pe"><p class="lead">Assista às campanhas completas ao vivo, converse comigo no chat e vote no próximo jogo do canal.</p>
-      <!-- com a live no ar, o primeiro botão vira "Assista à live agora" -->
-      <div class="botoes"><a class="botao botao--principal" id="principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Me siga na Twitch</a><a class="botao" href="/agenda">Veja a agenda</a></div></div>
-    <div class="painel">
-      <article class="cartao" id="jogando"><a class="cena" id="cena" href="/jogos"></a>
-        <div class="jogando-pe"><div class="jogando-abas"><p class="rotulo">Jogando agora</p><div class="abas" id="abas" hidden></div></div><div><h2 class="n" id="jogoNome" style="font-size: 26px; letter-spacing: -.02em"></h2><p class="mut" id="jogoTexto"></p><div id="jogoPontos" style="margin-top: 14px"></div></div><div class="botoes" id="jogoBotoes"></div></div></article>
-      <aside class="quadro"><h2 class="n">Agenda da semana</h2><ol class="tira" id="semana"></ol><ul class="proximas" id="proximas"></ul><a class="botao" href="/agenda">Veja a agenda completa</a></aside>
+    <!-- com a live no ar, o primeiro botão vira "Assista à live agora" -->
+    <div class="botoes"><a class="botao botao--principal" id="principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Me siga na Twitch</a><a class="botao" href="/agenda">Veja a agenda</a></div>
+  </div></section>
+
+  <section class="sec cinza"><div class="w"><div class="lado">
+      <div><h2 class="l">Agenda da semana</h2><p class="lead" id="periodo"></p><div class="botoes"><a class="botao" href="/agenda">Veja a agenda completa</a></div></div>
+      <div><ol class="semana" id="semana"></ol><p class="lead" id="vazia" hidden>As lives desta semana ainda não foram marcadas.</p></div>
     </div></div></section>
 
-  <section class="sec cinza"><div class="w"><div class="grade votacoes">
-      <div style="padding-right: clamp(0px, 2.4vw, 40px)"><h2 class="l">Acumule pontos assistindo às lives na Twitch e escolha o próximo jogo e o próximo filme</h2><p class="lead" style="margin-top: 14px">Cada voto custa <span id="custo">250</span> RicPoints, os pontos do canal. Os vencedores garantem lugar nas próximas lives.</p></div>
-      <div class="quadro"><h3 class="n">Próximo jogo</h3><ul class="lista" id="votacao"></ul><a class="botao botao--escuro" href="/votacao">Vote no próximo jogo</a></div>
-      <div class="quadro"><h3 class="n">Próximo filme</h3><ul class="lista" id="votacaoFilmes"></ul><a class="botao botao--escuro" href="/cinema">Vote no próximo filme</a></div>
+  <!-- jogo em andamento; sem nenhum, mostra a última campanha publicada -->
+  <section class="sec" id="jogando" hidden><div class="w jogando"><h2 class="l frase" id="frase"></h2><a class="cena" id="cena" href="/jogos"></a><div class="jogando-pe" id="pe"></div></div></section>
+
+  <section class="sec cinza"><div class="w"><div class="lado">
+      <div><h2 class="l">Acumule pontos assistindo às lives na Twitch e escolha o próximo jogo</h2><p class="lead">Cada voto custa <span id="custo">250</span> RicPoints, os pontos do canal. O jogo que alcançar <span id="meta">80</span> votos garante lugar nas próximas lives.</p><div class="botoes"><a class="botao botao--escuro" href="/votacao">Vote no próximo jogo</a><a class="botao" href="/cinema">Vote no próximo filme</a></div></div>
+      <div class="caixa"><ul class="lista" id="votacao"></ul></div>
     </div></div></section>
 
   <section class="sec"><div class="w">

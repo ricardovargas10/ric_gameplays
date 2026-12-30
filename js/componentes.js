@@ -37,7 +37,8 @@ const MENU = [
   { id: 'jogos',  rotulo: 'Jogos',   href: '/jogos' },    /* abas: Jogos do canal e Todos os jogos (/biblioteca) */
   { id: 'votacao', rotulo: 'Votação', href: '/votacao' }, /* abas: Jogos e Cinema (/cinema) */
   { id: 'videos', rotulo: 'Vídeos',  href: '/videos' },
-  { id: 'sobre',  rotulo: 'Sobre',   href: '/sobre' }
+  { id: 'sobre',  rotulo: 'Sobre',   href: '/sobre' },
+  { id: 'anuncie', rotulo: 'Anuncie', href: '/anuncie' }
 ];
 
 const ICONES = {
@@ -84,7 +85,7 @@ class RicTopo extends HTMLElement {
     const baixo = document.createElement('nav');
     baixo.className = 'menu-baixo';
     baixo.setAttribute('aria-label', 'Atalhos');
-    baixo.innerHTML = MENU.filter(m => m.id !== 'sobre').map(link).join('');
+    baixo.innerHTML = MENU.filter(m => !['sobre', 'anuncie'].includes(m.id)).map(link).join('');
     document.body.append(baixo);
   }
 }
@@ -101,20 +102,20 @@ class RicTema extends HTMLElement {
 
 /* ---------- Rodapé ---------- */
 const COLUNAS = [
-  ['Ao vivo', [['Twitch', CANAL.twitch, 'twitch'], ['Ric Lives', CANAL.youtube.lives, 'youtube'], ['Cinefy', CANAL.cinefy, 'cinefy']]],
-  ['Vídeos', [['Ric Gameplays', CANAL.youtube.gameplays, 'youtube'], ['Ricardo Carvalho', CANAL.youtube.vlogs, 'youtube'], ['TikTok', CANAL.redes.tiktok, 'tiktok']]],
+  ['Ao vivo', [['Twitch', CANAL.twitch, 'twitch'], ['Canal de lives', CANAL.youtube.lives, 'youtube'], ['Cinefy', CANAL.cinefy, 'cinefy']]],
+  ['Vídeos', [['Canal de gameplays', CANAL.youtube.gameplays, 'youtube'], ['Canal de vlogs', CANAL.youtube.vlogs, 'youtube'], ['TikTok', CANAL.redes.tiktok, 'tiktok']]],
   ['Redes', [['Instagram', CANAL.redes.instagram, 'instagram'], ['Twitter/X', CANAL.redes.x, 'x'], ['Threads', CANAL.redes.threads, 'threads']]],
   ['Comunidade', [['Discord', CANAL.discord, 'discord'], ['WhatsApp', CANAL.whatsapp, 'whatsapp'], ['LivePix', CANAL.livepix, 'livepix'], ['Spotify', CANAL.spotify, 'spotify']]],
   ['No site', [['Agenda', '/agenda'], ['Votação', '/votacao'], ['Cinema', '/cinema'], ['Jogos', '/jogos']]]
 ];
-const PAGINAS = [['Sobre', '/sobre'], ['Apoie o canal', '/apoie'], ['Anuncie', '/anuncie'], ['Links', '/links'], ['Privacidade', '/privacidade'], ['Termos de uso', '/termos']];
+const PAGINAS = [['Sobre', '/sobre'], ['Apoie o canal', '/apoie'], ['Links', '/links'], ['Privacidade', '/privacidade'], ['Termos de uso', '/termos']];
 const fora = u => (u.startsWith('/') ? '' : ' target="_blank" rel="noopener"');
 class RicRodape extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `
       <footer class="rodape"><div class="w">
         <div class="rodape-topo">
-          <div class="rodape-eu"><img src="/img/rosto.jpg" alt="" width="56" height="56"><h2 class="n">Ric Gameplays</h2><p>Lives todos os dias às 19h, com jogos e filmes escolhidos por quem assiste.</p><a class="botao botao--escuro" href="${CANAL.twitch}" target="_blank" rel="noopener">Me siga na Twitch</a></div>
+          <div class="rodape-eu"><img src="/img/rosto.jpg" alt="" width="56" height="56"><h2 class="n">Ric Gameplays</h2><p>Lives todos os dias às 19h, com jogos e filmes escolhidos por quem assiste.</p><div class="botoes"><a class="botao botao--escuro" href="${CANAL.twitch}" target="_blank" rel="noopener">Me siga na Twitch</a><a class="botao" href="/anuncie">Anuncie no canal</a></div></div>
           <div class="rodape-colunas">${COLUNAS.map(([t, itens]) => `<div><p>${t}</p><ul>${itens.map(([n, u, i]) => `<li><a href="${u}"${fora(u)}>${i ? ICONES[i] : ''}${n}</a></li>`).join('')}</ul></div>`).join('')}</div>
         </div>
         <div class="rodape-nome"><p>@ric_gameplays</p></div>

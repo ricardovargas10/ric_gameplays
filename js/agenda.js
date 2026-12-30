@@ -1,4 +1,4 @@
-// Peças da agenda usadas na Início e na página Agenda: a tira da semana, as próximas lives e o calendário.
+// Peças da agenda usadas na Início e na página Agenda: a semana da Início, as próximas lives e o calendário.
 import { esc } from "./componentes.js";
 import { lerCalendario, livesEntre, livesDoDia, domingoDaSemana, diaBR, mesmoJogo } from "./agenda-dados.js";
 import { linkDe, nomeDe } from "./pecas.js";
@@ -33,10 +33,6 @@ function dia(d) {
 }
 /* as próximas lives marcadas, da mais perto para a mais longe */
 export const proximas = (eventos, n) => { const agora = new Date(); return livesEntre(eventos || [], new Date(+agora - 5 * 3600000), new Date(+agora + 21 * DIA)).slice(0, n); };
-export const listaProximas = (lives, jogos) => lives.map(v => {
-  const l = dadosDaLive(v, jogos), tag = l.link ? "a" : "div";
-  return `<li><${tag} class="live"${l.link ? ` href="${l.link}"` : ""}>${mini(l, "mini--peq")}<span><b>${l.nome}</b><span class="mut">${dia(v.inicio)}</span></span><span>${hora(v.inicio)}</span></${tag}></li>`;
-}).join("");
 /* "amanhã, às 19h" para a próxima live marcada de um jogo; vazio se não houver */
 export function proximaDoJogo(eventos, nome) {
   const v = proximas(eventos, 60).find(l => mesmoJogo(l.jogo, nome)), d = v && dia(v.inicio);
@@ -61,8 +57,11 @@ export function semana(eventos, pular = 0) {
   return { inicio, dias, quantas: dias.reduce((n, x) => n + x.lives.length, 0) };
 }
 const classe = x => `${x.lives.length ? "tem" : ""}${x.hoje ? " hoje" : ""}`;
-/* sete dias em uma tira pequena (Início) */
-export const tira = dias => dias.map(x => `<li class="${classe(x)}"><span>${x.nome}</span><b>${x.numero}</b></li>`).join("");
+/* a semana em sete colunas pequenas, com o nome e o horário só nos dias de live (Início) */
+export const semanaCurta = (dias, jogos) => dias.map(x => {
+  const v = x.lives[0], l = v && dadosDaLive(v, jogos), tag = l?.link ? "a" : "div";
+  return `<li class="${classe(x)}"><${tag}${l?.link ? ` href="${l.link}"` : ""}><span>${x.hoje ? "Hoje" : x.nome}</span><strong class="num">${x.numero}</strong>${l ? `<b>${l.nome}</b><span>${hora(v.inicio)}</span>` : ""}</${tag}></li>`;
+}).join("");
 /* calendário em sete colunas, com imagem, nome e horário de cada live (Agenda) */
 export const calendario = (dias, jogos) => dias.map(x => `<li class="${classe(x)}"><p class="dia">${x.hoje ? "Hoje" : x.nome} <b>${x.numero}</b></p>${x.lives.map(v => {
   const l = dadosDaLive(v, jogos), tag = l.link ? "a" : "div";
