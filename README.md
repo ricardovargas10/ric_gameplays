@@ -10,13 +10,13 @@ Site oficial do canal **Ric Gameplays** e sistema de votação da comunidade, em
 - Mostrar a agenda da semana, com dia, horário e jogo ou filme de cada live.
 - Receber os votos da comunidade, feitos com RicPoints (os pontos do canal na Twitch), e mostrar o placar ao vivo.
 - Reunir vídeos, playlists de cada jogo, redes sociais, Discord, WhatsApp e formas de apoio.
-- Dar às marcas os números atualizados do canal e um contato comercial.
+- Apresentar às marcas os formatos de patrocínio e um contato comercial.
 
 ## O que o site tem
 
 | Página | Endereço | Conteúdo |
 |---|---|---|
-| Início | `/` | Jogo em andamento, agenda da semana, votações de jogos e de filmes, vídeos recentes e comunidade |
+| Início | `/` | Agenda da semana, jogo em andamento, votação, vídeos recentes e comunidade |
 | Agenda | `/agenda` | Lives da semana, gravações anteriores e botão para adicionar as lives ao calendário do celular |
 | Jogos | `/jogos` | Jogos em andamento, fila, votação, frequentes, zerados e pausados |
 | Todos os jogos | `/biblioteca` | Lista completa, com busca e filtro por gênero |

@@ -73,7 +73,8 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/api/placar.php") { // o placar publicado, guardado por 2 s para várias abas abertas
     try {
       if (!placar || Date.now() - placar.t > 2000) placar = { t: Date.now(), dados: fetch("https://lives.temeron.com.br/api/placar.php?t=" + Date.now()).then(r => r.text()) };
-      const d = await placar.dados;
+      let d = await placar.dados;
+      if (/[?&]semjogo/.test(req.headers.referer || "")) { const x = JSON.parse(d); if (x.placar) x.placar.jogandoAgora = []; d = JSON.stringify(x); } // ?semjogo mostra a Início sem jogo longo em andamento
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(d);
     } catch { placar = null; res.writeHead(502); res.end("{}"); }
     return;

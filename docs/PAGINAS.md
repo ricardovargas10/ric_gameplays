@@ -8,7 +8,7 @@ Topo, rodapé e convites são Web Components definidos em [`public/js/componente
 
 | Componente | Função |
 |---|---|
-| `<ric-topo pagina="jogos">` | Marca, menu (Agenda, Jogos, Votação, Vídeos, Sobre), tema claro ou escuro e botão do Discord. No celular, o menu fica na parte de baixo da tela |
+| `<ric-topo pagina="jogos">` | Marca, menu (Agenda, Jogos, Votação, Vídeos, Sobre, Anuncie), tema claro ou escuro e botão do Discord. No celular, o menu fica na parte de baixo da tela |
 | `<ric-rodape>` | Lives, canais, redes sociais, comunidade, páginas do site e links institucionais |
 | `<ric-convites>` | Convites do fim das páginas, sempre nesta sequência: Discord, WhatsApp e Cinefy. Os atributos `discord`, `whatsapp` e `cinefy` trocam a frase de cada um |
 | `<ric-patrocinio>` | Espaço de patrocínio, com o selo "Patrocínio". Fica oculto quando não há patrocinador ativo |
@@ -20,7 +20,7 @@ Os links do canal, o menu e o patrocinador ativo ficam nas constantes `CANAL` e 
 
 | Página | Seções, em ordem | Origem dos dados |
 |---|---|---|
-| **Início** `/` | Abertura · Jogo em andamento e agenda da semana · Votações de jogos e de filmes · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
+| **Início** `/` | Abertura · Agenda da semana · Jogo em andamento ou, sem nenhum, a última campanha publicada · Votação de jogos · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
 | **Agenda** `/agenda` | Botões para salvar no iPhone, Mac ou Google Agenda e próxima live · Calendário de domingo a sábado, com botões para mudar de semana · Gravações das lives anteriores | Agenda, lista de jogos e vídeos do canal de lives |
 | **Jogos** `/jogos` | Etapas com a quantidade de jogos · Jogos em andamento · Lista por situação: na votação, na fila, toda semana (com os servidores de Hytale), de vez em quando, zerados e em pausa. Situação vazia fica oculta | Placar, lista de jogos e playlists |
 | **Todos os jogos** `/biblioteca` | Busca por nome, filtro por gênero e tabela com gênero, ano e situação nas lives | Lista de jogos |
@@ -31,7 +31,7 @@ Os links do canal, o menu e o patrocinador ativo ficam nas constantes `CANAL` e 
 | **Links** `/links` | Último vídeo ou "Ao vivo agora", lives, canais, redes, comunidade e e-mail com cópia em um clique | Situação da live e vídeos |
 | **Sobre** `/sobre` | Apresentação, formas de participar, equipamentos e a Temeron | Texto fixo |
 | **Apoie** `/apoie` | Inscrição nos três canais, Twitch e compartilhamento · LivePix, sub e Cinefy · Como ganhar RicPoints | Texto fixo |
-| **Anuncie** `/anuncie` | Formatos, números do canal e contato | Números do canal |
+| **Anuncie** `/anuncie` | Formatos e pedido do mídia kit por e-mail | Texto fixo |
 | **Privacidade** e **Termos** | Política de privacidade (LGPD) e regras de uso | Texto fixo |
 | **404** | Aviso com links para a Início e para Jogos, com status 404 | Texto fixo |
 

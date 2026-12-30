@@ -13,6 +13,18 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.0.1] - 2026-12-29
+
+### Alterado
+- **Início** com menos informação: título, agenda da semana, jogo em andamento e votação, um assunto por vez.
+- **Início** sem jogo longo em andamento mostra a última campanha publicada.
+- **Rodapé** com os canais de lives, de gameplays e de vlogs e o mesmo espaço entre as colunas.
+- **Anuncie** no menu, no rodapé e com pedido do mídia kit por e-mail.
+- **Sobre**: texto da Temeron e convite para marcas e estúdios de jogos.
+
+### Corrigido
+- Rolagem com a roda do mouse, que andava em arrancadas.
+
 ## [3.0.0] - 2026-12-29
 
 ### Novo

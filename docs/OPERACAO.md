@@ -51,6 +51,7 @@ As mudanças no Notion aparecem no site em até 3 minutos. As de jogos e filmes 
 |---|---|
 | `http://localhost:3100/agenda?exemplo` | Agenda de teste, com os casos mais comuns |
 | `http://localhost:3100/?aovivo` | Simula a live no ar |
+| `http://localhost:3100/?semjogo` | Mostra a Início sem jogo longo em andamento |
 | `http://localhost:3100/?testeCookies` | Mostra o aviso de cookies |
 
 ## Publicar uma versão

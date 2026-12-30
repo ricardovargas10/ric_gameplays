@@ -9,7 +9,7 @@
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- revelar ao rolar ---------- */
-const ALVOS = ".sec-topo, .painel > *, .videos > *, .alterna > *, .grade > *, .lista > *, .opcoes > *, .etapas > *, .passos > *, .calendario, .tabela, .numeros > *, .ficha > *, .lado > *, .links-pilha > *";
+const ALVOS = ".sec-topo, .videos > *, .alterna > *, .grade > *, .lista > *, .opcoes > *, .etapas > *, .passos > *, .calendario, .tabela, .numeros > *, .ficha > *, .lado > *, .links-pilha > *";
 const observador = "IntersectionObserver" in window && !calmo
   ? new IntersectionObserver(entradas => {
       entradas.forEach(e => {
@@ -90,21 +90,6 @@ function varrer(raiz = document) {
 new MutationObserver(lista => {
   for (const m of lista) m.addedNodes.forEach(n => { if (n.nodeType === 1) { varrer(n.parentElement || document); if (n.tagName === "IMG") fadeImagem(n); } });
 }).observe(document.documentElement, { childList: true, subtree: true });
-
-/* ---------- rolagem suave (Lenis) ----------
-   Só com mouse (no celular o toque já é suave), nunca no telão e nunca para quem pediu menos movimento. */
-if (!calmo && matchMedia("(pointer: fine)").matches && !document.getElementById("tela")) {
-  const s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js";
-  s.onload = () => {
-    if (!window.Lenis) return;
-    const lenis = new window.Lenis({ duration: 1.1, easing: t => 1 - Math.pow(1 - t, 3), anchors: true });
-    const quadro = t => { lenis.raf(t); requestAnimationFrame(quadro); };
-    requestAnimationFrame(quadro);
-    lenis.on("scroll", sombraTopo);
-  };
-  document.head.append(s);
-}
 
 document.documentElement.classList.add("animado");
 varrer();
