@@ -216,8 +216,6 @@ a:hover > .cena .toca, .cena:hover .toca { transform: scale(1.1); }
 /* ---------- vídeos ---------- */
 .videos { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--gap); }
 .videos--um > :first-child { grid-row: span 2; } .videos--um > :first-child .video-pe { align-items: flex-start; padding-top: 20px; }
-/* fileiras que alternam dois terços e um terço, com imagens da mesma altura */
-.alterna { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 52px) var(--gap); } .alterna > :nth-child(4n+1), .alterna > :nth-child(4n+4) { grid-column: span 2; } .alterna .cena { aspect-ratio: auto; height: clamp(230px, 24vw, 340px); }
 .video-pe { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0 0; } .video-pe > div { flex: 1; }
 .video h3 { font-size: var(--m); font-weight: 600; line-height: 1.35; } .videos--um > :first-child h3 { font-size: 26px; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 4px; }
 .serie { display: inline-block; margin-top: 2px; font-size: var(--s); color: var(--mut); transition: color .2s; } .serie:hover { color: var(--red); }
@@ -311,7 +309,7 @@ img.carregando { opacity: 0; }
 @media (max-width: 720px) {
   :root { --gap: 14px; --r: 18px; --n: 19px; }
   .topo { min-height: 64px; } .topo .botao { padding: 0 16px; }
-  .grade, .alterna { grid-template-columns: minmax(0, 1fr); } .grade--jogos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .alterna > * { grid-column: auto !important; } .alterna .cena { height: auto; aspect-ratio: 16 / 9; }
+  .grade { grid-template-columns: minmax(0, 1fr); } .grade--jogos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .etapas { gap: 10px; font-size: 14px; } .etapas b { font-size: 22px; }
   .jogando .cena { aspect-ratio: 4 / 3; }
   /* a semana em lista: só os dias com live */

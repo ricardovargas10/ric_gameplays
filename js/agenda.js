@@ -22,7 +22,7 @@ function dadosDaLive(l, jogos) {
   const conversa = /^(just chatting|só na conversa)$/i.test(l.jogo), j = !conversa && l.jogo && jogos.find(x => mesmoJogo(x.nome, l.jogo));
   let nome = (!conversa && l.jogo) || l.titulo || "Live";
   if (nome === nome.toUpperCase() && !l.jogo) nome = nome[0] + nome.slice(1).toLowerCase(); // "LIVE DE VIRADA DE ANO"
-  return { nome: j ? nomeDe(j) : esc(nome), link: j ? linkDe(j) : "", imagem: l.capa || j?.capa || "/img/ric-live.webp" };
+  return { nome: j ? nomeDe(j) : esc(nome), link: j ? linkDe(j) : "", imagem: l.capa || j?.thumb || j?.capa || "/img/ric-live.webp" };
 }
 const mini = (l, cls = "") => `<span class="mini ${cls}"><img src="${esc(l.imagem)}" alt="" loading="lazy"></span>`;
 const maiuscula = t => t[0].toUpperCase() + t.slice(1);

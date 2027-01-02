@@ -2,7 +2,7 @@
 import { conectar, ordenar, posicoes } from "./ao-vivo.js";
 import { playlists, playlistsDoJogo, urlPlaylist, SERVIDORES_HYTALE } from "./util.js";
 import { CANAL, esc } from "./componentes.js";
-import { cena, nomeDe, linkDe, cartaoJogo, pontosEpisodios, etapas, etapaDe, textoVoto, plural, aoMudar } from "./pecas.js";
+import { thumb, nomeDe, linkDe, cartaoJogo, pontosEpisodios, etapas, etapaDe, textoVoto, plural, aoMudar } from "./pecas.js";
 import { situacao } from "./textos-jogos.js";
 
 const $ = id => document.getElementById(id);
@@ -12,12 +12,13 @@ const episodios = j => { const p = eps(j); return p ? plural(p.quantos, "episód
 
 function cartaoJogando(j) {
   const p = eps(j), [, texto] = situacao(j, p);
-  return `<article class="cartao"><a class="cena" href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}">${cena(j)}</a><div class="dentro"><h3 class="n">${nomeDe(j)}</h3><p class="mut">${esc(texto)}</p>${p ? pontosEpisodios(p.quantos) : ""}<div class="botoes"><a class="botao botao--escuro" href="${esc(p ? urlPlaylist(p) : CANAL.twitch)}" target="_blank" rel="noopener">${p ? "Assista aos episódios" : "Assista na Twitch"}</a><a class="botao" href="${linkDe(j)}">Conheça o jogo</a></div></div></article>`;
+  return `<article class="cartao"><a class="cena" href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}">${thumb(j)}</a><div class="dentro"><h3 class="n">${nomeDe(j)}</h3><p class="mut">${esc(texto)}</p>${p ? pontosEpisodios(p.quantos) : ""}<div class="botoes"><a class="botao botao--escuro" href="${esc(p ? urlPlaylist(p) : CANAL.twitch)}" target="_blank" rel="noopener">${p ? "Assista aos episódios" : "Assista na Twitch"}</a><a class="botao" href="${linkDe(j)}">Conheça o jogo</a></div></div></article>`;
 }
 function desenhar() {
   if (!estado) return;
   const todos = estado.biblioteca || [], jogando = [...(estado.jogandoAgora || [])].sort((a, b) => (eps(b)?.quantos || 0) - (eps(a)?.quantos || 0));
   $("jogando").innerHTML = jogando.map(cartaoJogando).join("");
+  $("jogando").style.setProperty("--cols", jogando.length > 2 ? 3 : 2);
   $("secJogando").hidden = !jogando.length;
   $("etapas").innerHTML = etapas({ todos });
 
@@ -27,7 +28,7 @@ function desenhar() {
     fila: ["Na fila", todos.filter(j => etapaDe(j) === 1).sort((a, b) => a.ordemMeta - b.ordemMeta), (j, i) => `${i + 1}º da fila`],
     semana: ["Toda semana", todos.filter(j => j.frequencia === "Frequente"), episodios],
     vez: ["De vez em quando", todos.filter(j => j.frequencia === "De vez em quando"), episodios],
-    zerados: ["Zerados", todos.filter(j => j.status === "Feito" && !j.frequente), j => (eps(j) ? "Campanha completa em " + plural(eps(j).quantos, "vídeo", "episódios") : "Campanha concluída")],
+    zerados: ["Zerados", todos.filter(j => j.status === "Zerado" && !j.frequente), j => (eps(j) ? "Campanha completa em " + plural(eps(j).quantos, "vídeo", "episódios") : "Campanha concluída")],
     pausados: ["Em pausa", todos.filter(j => j.status === "Pausado" && !j.frequente), () => "Peça a volta no Discord"]
   };
   const cheios = Object.entries(GRUPOS).filter(([, g]) => g[1].length);

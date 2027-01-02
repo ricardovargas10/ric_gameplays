@@ -42,7 +42,8 @@ export function situacao(j, p, todos = []) {
   if (j.frequencia === "Frequente") return ["Toda semana nas lives", `O Ric joga ${nome} toda semana.${video}`];
   if (j.frequencia === "De vez em quando") return ["De vez em quando nas lives", `O Ric joga ${nome} de vez em quando nas lives.${n ? ` Assista ${eps(n)} no YouTube e apareça na próxima live.` : " Siga na Twitch para não perder a próxima."}`];
   if (j.status === "Jogando") return ["Jogando agora", `O Ric está jogando ${nome} nas lives.${video}`];
-  if (j.status === "Feito") return ["Zerado no canal", `O Ric zerou ${nome}. ${n ? `Assista à campanha completa em ${n} ${n === 1 ? "vídeo" : "episódios"} no YouTube.` : "Siga na Twitch para acompanhar as próximas campanhas."}`];
+  if (j.status === "Feito") return ["Já jogado no canal", `O Ric já jogou ${nome} nas lives. ${n ? `Assista ${eps(n)} no YouTube.` : "Siga na Twitch para acompanhar as próximas lives."}`];
+  if (j.status === "Zerado") return ["Zerado no canal", `O Ric zerou ${nome}. ${n ? `Assista à campanha completa em ${n} ${n === 1 ? "vídeo" : "episódios"} no YouTube.` : "Siga na Twitch para acompanhar as próximas campanhas."}`];
   if (j.ordemMeta != null) return ["Escolhido pela comunidade", `A comunidade escolheu ${nome}, e ele é o ${lugarNaFila(j, todos) || 1}º da fila. Siga na Twitch para acompanhar a estreia.`];
   if (j.opcao) return ["Na votação", `Quer ver o Ric jogando ${nome}? Acumule pontos assistindo às lives na Twitch e vote neste jogo.`];
   if (j.status === "Pausado") return ["Em pausa", `O Ric começou ${nome} e pausou a campanha. ${n ? `Assista ${eps(n)} no YouTube e peça a volta no Discord.` : "Peça a volta no Discord."}`];
@@ -53,7 +54,8 @@ export function estado(j) {
   if (j.status === "Jogando" && !j.frequente) return ["Jogando agora", "on"];
   if (j.frequencia === "Frequente") return ["Toda semana", "on"];
   if (j.frequencia === "De vez em quando") return ["De vez em quando", "on"];
-  if (j.status === "Feito") return ["Zerado", "feito"];
+  if (j.status === "Zerado") return ["Zerado", "feito"];
+  if (j.status === "Feito") return ["Já jogado", "feito"];
   if (j.ordemMeta != null) return ["Na fila das lives", "on"];
   if (j.opcao) return ["Na votação", "on"];
   if (j.status === "Pausado") return ["Em pausa", ""];
