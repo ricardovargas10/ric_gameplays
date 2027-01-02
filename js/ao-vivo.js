@@ -22,7 +22,7 @@ export function conectar({ aoEstado, aoVoto, todas = false }) {
   return fonte;
 }
 
-// Site público (lives.temeron.com.br): lê o placar de /api/placar.php a cada 3 s.
+// Site público (ricgameplays.com.br): lê o placar de /api/placar.php a cada 3 s.
 async function conectarPublico({ aoEstado, aoVoto, todas }) {
   const linhas = {};
   const ultimoVisto = { principal: 0, entre: 0, cinema: 0 };

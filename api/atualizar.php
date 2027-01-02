@@ -1,5 +1,5 @@
 <?php
-// Atualiza o site (lives.temeron.com.br) com a branch "site" do GitHub.
+// Atualiza o site (ricgameplays.com.br) com a branch "site" do GitHub.
 // Chamado pelo PC do Ric (node publicar-site.js) com a chave secreta no cabeçalho X-Chave.
 // Arquivos que saíram do site são apagados; a pasta api/dados (o placar) nunca é tocada.
 header('Content-Type: application/json; charset=utf-8');
