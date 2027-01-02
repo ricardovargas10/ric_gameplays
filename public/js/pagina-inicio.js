@@ -4,7 +4,7 @@ import { CANAL, esc } from "./componentes.js";
 import { mesmoJogo } from "./agenda-dados.js";
 import { videos, playlists, playlistsDoJogo, urlPlaylist, ehJogo } from "./util.js";
 import { buscarAgenda, semana, semanaCurta, periodo } from "./agenda.js";
-import { cartaoVideo, semVideos, cena, mini, nomeDe, linkDe, pontosEpisodios, pontosVotos, textoVoto, aoMudar } from "./pecas.js";
+import { cartaoVideo, semVideos, cena, thumb, mini, nomeDe, linkDe, pontosEpisodios, pontosVotos, textoVoto, aoMudar } from "./pecas.js";
 
 const $ = id => document.getElementById(id);
 let jogos = [], listas = [], publicados = [], recentes, eventos, jogando = [], escolhido = 0;
@@ -49,10 +49,18 @@ const desenharVotacao = aoMudar(opcoes => {
   const ordem = ordenar(opcoes.filter(j => j.ordemMeta == null)).slice(0, 3), pos = posicoes(ordem);
   $("votacao").innerHTML = ordem.map((j, i) => `<li><a class="voto" href="/votacao">${mini(j)}<p><span class="nome n">${nomeDe(j)}</span><span class="mut">${textoVoto(j, pos[i].lider)}</span></p>${pontosVotos(j.votos, j.metaVotos, "pontos--resumo")}</a></li>`).join("") || '<li><p class="linha mut">A próxima seleção de jogos sai em breve.</p></li>';
 });
+/* cinema em resumo: a próxima sessão primeiro, depois os filmes na frente */
+const desenharCinema = aoMudar(({ fila = [], opcoes = [] }) => {
+  const ordem = ordenar(opcoes), pos = posicoes(ordem);
+  const cartoes = [...fila.slice(0, 1).map(f => [f, '<p class="rotulo">Próxima sessão</p>']), ...ordem.map((f, i) => [f, `<p class="mut s">${textoVoto(f, pos[i].lider)}</p>${pontosVotos(f.votos, f.metaVotos, "pontos--resumo")}`])].slice(0, 3);
+  $("cinema").hidden = !cartoes.length;
+  $("filmes").innerHTML = cartoes.map(([f, pe]) => `<a class="cartao video" href="/cinema"><span class="cena">${thumb(f)}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(f)}</span>${pe}</span></a>`).join("");
+});
 const jogosNovos = aoMudar(s => { jogos = s.biblioteca || []; jogando = s.jogandoAgora || []; desenharAgenda(); desenharVideos(); desenharJogando(); });
 conectar({ aoEstado: s => {
   const o = s.opcoes || [];
   desenharVotacao(o.map(j => [j.id, j.votos, j.metaVotos, j.ordemMeta, j.capa]), o);
+  if (s.cinema) desenharCinema(s.cinema, s.cinema);
   if (s.custo) $("custo").textContent = s.custo;
   if (o[0]?.metaVotos) $("meta").textContent = o[0].metaVotos;
   jogosNovos([(s.biblioteca || []).map(j => [j.nome, j.capa]), (s.jogandoAgora || []).map(j => j.id)], s);

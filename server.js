@@ -744,7 +744,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   // vídeos e números: quem busca é o site na Hostinger; aqui no PC só repassa
-  if (["/api/videos.php", "/api/numeros.php", "/api/live.php", "/api/agenda.php", "/api/playlists.php"].includes(url.pathname)) {
+  if (["/api/videos.php", "/api/numeros.php", "/api/live.php", "/api/agenda.php", "/api/playlists.php", "/api/metas.php"].includes(url.pathname)) {
     try {
       const r = await fetch(hostinger.url.replace(/placar\.php$/, url.pathname.split("/").pop()) + url.search);
       res.writeHead(r.status, { "Content-Type": "application/json; charset=utf-8" });

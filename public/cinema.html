@@ -13,7 +13,7 @@
 <script type="module" src="/js/componentes.js"></script>
 </head>
 <body>
-<ric-topo pagina="votacao"></ric-topo>
+<ric-topo pagina="cinema"></ric-topo>
 
 <main>
 <section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Vote no próximo filme que vamos assistir juntos</h1><p class="lead">O filme vencedor será transmitido na Twitch, mas você poderá reassistir o VOD no Cinefy!</p><div class="botoes"><a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Vote na Twitch</a><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div><div class="aviso-topo" id="vencedor" hidden></div></div>
@@ -27,6 +27,11 @@
 
   <section class="sec cinza"><div class="w"><div class="sec-topo"><div><h2 class="l">Escolha entre estes filmes</h2><p class="mut" style="margin-top: 6px">Cada ponto vermelho é um voto. <span id="atualizado"></span>.</p></div><nav class="abas" aria-label="Votações"><a href="/votacao">Jogos</a><a href="/cinema" aria-current="page">Filmes</a></nav></div>
     <div class="opcoes" id="opcoes"></div></div></section>
+
+  <!-- metas de filme criadas no incentive.gg; some quando não há nenhuma -->
+  <section class="sec" id="secMetas" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Complete uma meta e garanta a sessão do filme</h2><p class="lead">Contribua com um Pix pelo Incentive. O filme que alcançar a meta é transmitido na live.</p></div><a class="botao" href="https://incentive.gg/ric_gameplays" target="_blank" rel="noopener">Veja todas as metas</a></div>
+    <div class="opcoes" id="metas"></div></div></section>
 
   <section class="sec" id="secVotos" hidden><div class="w">
     <div class="sec-topo"><div><h2 class="l">Veja quem já votou</h2></div></div><ul class="lista" id="votos"></ul></div></section>

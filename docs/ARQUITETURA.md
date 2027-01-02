@@ -70,6 +70,7 @@ Páginas estáticas em `public/`, hospedadas na Hostinger. Cada página carrega 
 | `live.php` | GET | Informa se a live está no ar, com título, jogo e imagem | 60 s |
 | `videos.php?canal=` | GET | Vídeos recentes de `gameplays`, `lives` ou `vlogs` | 15 min |
 | `playlists.php` | GET | Playlists do canal, com ano e primeiro episódio | 3 h |
+| `metas.php` | GET | Metas da conta ric_gameplays no incentive.gg (lista pública, sem chave) | 60 s |
 | `numeros.php` | GET | Números do canal para a página Anuncie | 6 h |
 | `capa.php` | POST | Recebe a imagem de um filme. Exige chave | |
 | `ligar-notion.php` | POST | Guarda o acesso de leitura da agenda. Exige chave | |
@@ -182,6 +183,7 @@ Instagram, WhatsApp, Spotify, LivePix, Cinefy, X e Threads aparecem como links. 
 
 - O placar depende do servidor de votação aberto. Com ele fechado, o site mostra o último placar e a data da atualização.
 - A página de cada jogo é montada no navegador, a partir de um modelo único.
+- As metas vêm do mesmo endereço público que a página incentive.gg/ric_gameplays usa. Ele não tem documentação oficial: se mudar, o ajuste é em `metas.php`.
 - Vídeos, playlists e inscritos do YouTube vêm de páginas públicas. Uma mudança no YouTube pode exigir ajuste em `playlists.php` ou `numeros.php`.
 
 ## Arquivos de versões anteriores

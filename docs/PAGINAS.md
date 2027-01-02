@@ -20,17 +20,17 @@ Os links do canal, o menu e o patrocinador ativo ficam nas constantes `CANAL` e 
 
 | Página | Seções, em ordem | Origem dos dados |
 |---|---|---|
-| **Início** `/` | Abertura · Agenda da semana · Jogo em andamento ou, sem nenhum, a última campanha publicada · Votação de jogos · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
+| **Início** `/` | Abertura · Agenda da semana · Jogo em andamento ou, sem nenhum, a última campanha publicada · Votação de jogos · Cinema, com a próxima sessão e os filmes na frente · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
 | **Agenda** `/agenda` | Botões para salvar no iPhone, Mac ou Google Agenda e próxima live · Calendário de domingo a sábado, com botões para mudar de semana · Gravações das lives anteriores | Agenda, lista de jogos e vídeos do canal de lives |
 | **Jogos** `/jogos` | Etapas com a quantidade de jogos · Jogos em andamento · Lista por situação: na votação, na fila, toda semana (com os servidores de Hytale), de vez em quando, zerados e em pausa. Situação vazia fica oculta | Placar, lista de jogos e playlists |
 | **Todos os jogos** `/biblioteca` | Busca por nome, filtro por gênero e tabela com gênero, ano e situação nas lives | Lista de jogos |
 | **Página do jogo** `/jogos/<nome>` | Imagem, situação no canal, próxima live do jogo, primeiro e último episódio, etapa atual, resumo, ficha, loja oficial, episódios recentes e outros jogos | Lista de jogos, agenda, playlists e vídeos |
 | **Votação** `/votacao` | Como votar · Jogos na disputa, todos do mesmo tamanho, com um ponto por voto · Etapas do jogo no canal · Últimos votos | Placar |
-| **Cinema** `/cinema` | Como votar · Próximas sessões · Filmes na disputa, com trailer e resumo · Últimos votos · Filmes já assistidos. As sessões são transmitidas na live da Twitch, e o VOD fica no Cinefy | Placar |
+| **Cinema** `/cinema` | Como votar · Próximas sessões · Filmes na disputa, com trailer e resumo · Metas de filme do incentive.gg · Últimos votos · Filmes já assistidos. As sessões são transmitidas na live da Twitch, e o VOD fica no Cinefy | Placar e metas |
 | **Vídeos** `/videos` | Os três canais · Vídeos mais recentes · Campanhas por jogo, com o primeiro e o último episódio · Lives completas · Vlogs | Vídeos dos três canais, playlists e agenda |
-| **Links** `/links` | Último vídeo ou "Ao vivo agora", lives, canais, redes, comunidade e e-mail com cópia em um clique | Situação da live e vídeos |
+| **Links** `/links` | Último vídeo ou "Ao vivo agora", lives, canais, redes, comunidade, e-mail com cópia em um clique e "Sobre o Ric" | Situação da live e vídeos |
 | **Sobre** `/sobre` | Apresentação, formas de participar, equipamentos e a Temeron | Texto fixo |
-| **Apoie** `/apoie` | Inscrição nos três canais, Twitch e compartilhamento · LivePix, sub e Cinefy · Como ganhar RicPoints | Texto fixo |
+| **Apoie** `/apoie` | Inscrição nos três canais, Twitch e compartilhamento · LivePix, sub e Cinefy · Metas do incentive.gg · Como ganhar RicPoints | Texto fixo e metas |
 | **Anuncie** `/anuncie` | Formatos e pedido do mídia kit por e-mail | Texto fixo |
 | **Privacidade** e **Termos** | Política de privacidade (LGPD) e regras de uso | Texto fixo |
 | **404** | Aviso com links para a Início e para Jogos, com status 404 | Texto fixo |

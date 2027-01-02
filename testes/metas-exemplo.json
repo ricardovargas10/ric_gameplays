@@ -1,0 +1,38 @@
+[
+  {
+    "id": "a",
+    "nome": "Pecadores",
+    "texto": null,
+    "imagem": "/capas-filmes/1e518ed4dd2a8047b081ef5537fa8471-f3191d9b78.jpg",
+    "url": "https://incentive.gg/ric_gameplays",
+    "atual": 17000,
+    "alvo": 20000
+  },
+  {
+    "id": "b",
+    "nome": "Filme: Eduardo & Mônica",
+    "texto": null,
+    "imagem": "/capas-filmes/064738fb42b544c78c4c1e5ba24dc0bb-286cc78da4.png",
+    "url": "https://incentive.gg/ric_gameplays",
+    "atual": 4500,
+    "alvo": 20000
+  },
+  {
+    "id": "c",
+    "nome": "Sociedade da neve",
+    "texto": null,
+    "imagem": "/capas-filmes/957e691c50a44f329b91f225bc043a01-f37a796987.webp",
+    "url": "https://incentive.gg/ric_gameplays",
+    "atual": 20000,
+    "alvo": 20000
+  },
+  {
+    "id": "d",
+    "nome": "Upgrade do PC",
+    "texto": null,
+    "imagem": null,
+    "url": "https://incentive.gg/ric_gameplays",
+    "atual": 106850,
+    "alvo": 1200000
+  }
+]

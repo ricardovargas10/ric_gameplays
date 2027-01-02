@@ -13,6 +13,15 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.1.0] - 2027-01-02
+
+### Adicionado
+- **Cinema** no menu do site e uma seção na Início com os filmes da votação e a próxima sessão.
+- **Metas do incentive.gg** no Cinema (só as de filme) e na página Apoie (todas). Aparecem sozinhas quando o Ric cria uma meta.
+
+### Corrigido
+- **Links**: o fim da página voltou, com o horário das lives, o "Sobre o Ric" e o @ do canal.
+
 ## [3.0.3] - 2027-01-01
 
 ### Alterado

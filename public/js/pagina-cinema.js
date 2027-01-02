@@ -4,6 +4,7 @@ import { esc } from "./componentes.js";
 import { atualizadoEm } from "./util.js";
 import { criarOpcoes, desenharVotos } from "./opcoes.js";
 import { mini, aoMudar } from "./pecas.js";
+import { mostrarMetas, ehFilme } from "./metas.js";
 
 const $ = id => document.getElementById(id), lista = criarOpcoes($("opcoes"), "Filme");
 const trocar = (cls, v) => { if (v) document.querySelectorAll(cls).forEach(e => { e.textContent = v; }); };
@@ -25,6 +26,8 @@ function anunciar(fila) {
   }
   antes = fila.map(f => f.id);
 }
+let filmes = [];
+const redesenharMetas = mostrarMetas($("secMetas"), $("metas"), m => ehFilme(m, filmes));
 conectar({
   aoEstado: s => {
     const o = s.opcoes || [], fila = s.fila || [], vistos = s.assistidos || [];
@@ -32,6 +35,8 @@ conectar({
     desenharVotos($("secVotos"), $("votos"), s.ultimos, o);
     desenharSessoes([fila.map(f => [f.id, f.capa]), vistos.map(f => [f.id, f.capa])], fila, vistos);
     anunciar(fila);
+    filmes = [...o, ...fila, ...vistos];
+    redesenharMetas();
     trocar(".meta-votos", o[0]?.metaVotos);
     trocar(".custo-voto", s.custo);
     $("atualizado").textContent = atualizadoEm(s.atualizado);

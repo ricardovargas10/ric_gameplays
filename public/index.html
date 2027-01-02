@@ -31,17 +31,22 @@
   <section class="sec" id="jogando" hidden><div class="w jogando"><h2 class="l frase" id="frase"></h2><a class="cena" id="cena" href="/jogos"></a><div class="jogando-pe" id="pe"></div></div></section>
 
   <section class="sec cinza"><div class="w"><div class="lado">
-      <div><h2 class="l">Acumule pontos assistindo às lives na Twitch e escolha o próximo jogo</h2><p class="lead">Cada voto custa <span id="custo">250</span> RicPoints, os pontos do canal. O jogo que alcançar <span id="meta">80</span> votos garante lugar nas próximas lives.</p><div class="botoes"><a class="botao botao--escuro" href="/votacao">Vote no próximo jogo</a><a class="botao" href="/cinema">Vote no próximo filme</a></div></div>
+      <div><h2 class="l">Acumule pontos assistindo às lives na Twitch e escolha o próximo jogo</h2><p class="lead">Cada voto custa <span id="custo">250</span> RicPoints, os pontos do canal. O jogo que alcançar <span id="meta">80</span> votos garante lugar nas próximas lives.</p><div class="botoes"><a class="botao botao--escuro" href="/votacao">Vote no próximo jogo</a></div></div>
       <div class="caixa"><ul class="lista" id="votacao"></ul></div>
     </div></div></section>
 
-  <section class="sec"><div class="w">
+  <!-- cinema: a próxima sessão (quando já há filme vencedor) e os filmes na frente da votação -->
+  <section class="sec" id="cinema" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Escolha o próximo filme da sessão de cinema</h2><p class="lead">O filme vencedor é transmitido na Twitch, e você pode reassistir o VOD no Cinefy.</p></div><div class="botoes"><a class="botao botao--escuro" href="/cinema">Vote no próximo filme</a><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div></div>
+    <div class="videos" id="filmes"></div></div></section>
+
+  <section class="sec cinza"><div class="w">
     <div class="sec-topo"><div><h2 class="l">Perdeu a live? Assista no YouTube</h2><p class="lead">Assista às campanhas completas, editadas em episódios no canal Ric Gameplays.</p></div><a class="botao" href="/videos">Veja todos os vídeos</a></div>
     <div class="videos videos--um" id="videos"></div></div></section>
 
-  <section class="sec cinza"><div class="w"><ric-convites></ric-convites></div></section>
+  <section class="sec"><div class="w"><ric-convites></ric-convites></div></section>
 
-  <section class="sec"><div class="w"><ric-patrocinio></ric-patrocinio></div></section>
+  <section class="sec cinza"><div class="w"><ric-patrocinio></ric-patrocinio></div></section>
 </main>
 
 <ric-rodape></ric-rodape>

@@ -57,6 +57,10 @@
     <a class="link" style="--cor: #1DB954; --letra: #0B0B0B" href="https://open.spotify.com/playlist/2mQninpIxtRe11WPOM6ceH" target="_blank" rel="noopener"><span class="link-icone" data-icone="spotify"></span><span class="link-textos"><b>Playlist dos inscritos</b><span>No Spotify</span></span></a>
     <a class="link" style="--cor: #111; --letra: #FFF" href="mailto:contato.ricgameplays@gmail.com" data-copiar-email="contato.ricgameplays@gmail.com"><span class="link-icone" data-icone="email"></span><span class="link-textos"><b>Mande um e-mail</b><span>contato.ricgameplays@gmail.com</span></span></a>
   </div>
+
+  <p class="links-horario rotulo">Live todos os dias às 19h!</p>
+  <div class="links-sobre"><h2 class="n">Sobre o Ric</h2><p>Faço lives, vlogs e jogo pela internet alheia! Me siga nas redes sociais e entre para a minha comunidade!</p></div>
+  <p class="links-rodape s mut">@ric_gameplays · <span id="ano">2027</span></p>
 </div>
 </main>
 <script type="module" src="/js/icones-botoes.js"></script>
@@ -65,6 +69,7 @@ import { videos } from "/js/util.js";
 import { esc } from "/js/componentes.js";
 import { tituloVideo } from "/js/pecas.js";
 const $ = id => document.getElementById(id);
+$("ano").textContent = new Date().getFullYear();
 
 // clique no e-mail: copia o endereço e avisa; se o navegador não deixar copiar, abre o app de e-mail
 document.querySelector("[data-copiar-email]").addEventListener("click", async e => {

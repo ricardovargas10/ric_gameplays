@@ -1,5 +1,5 @@
 // Prévia do site novo no PC (http://localhost:3100), sem tocar no site no ar nem no servidor de votos.
-// Serve public/, repassa /api/* para o servidor de votos (porta 3000) e faz /api/videos.php como a Hostinger faz.
+// Serve public/, repassa /api/* para o servidor de votos (porta 3000) e lê vídeos, agenda e placar do site no ar.
 // Uso: node previa.js
 import http from "node:http";
 import fs from "node:fs";
@@ -9,17 +9,6 @@ import { fileURLToPath } from "node:url";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const PORTA = Number(process.env.PORTA || 3100);
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".json": "application/json" };
-const CANAIS = { gameplays: "UCeeHV2yqONpm0lqA4dCTVzg", lives: "UCknl-RBDoO-246RVlc6P5GA", vlogs: "UClLCVzD7PatYtOXOvvGMKRA" };
-
-async function videos(canal) {
-  const id = CANAIS[canal] || CANAIS.gameplays;
-  const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${canal === "lives" ? "UULV" : "UULF"}${id.slice(2)}`)).text();
-  return xml.split("<entry>").slice(1).map(e => {
-    const v = e.match(/<yt:videoId>([^<]+)/)?.[1];
-    const des = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-    return { id: v, titulo: des(e.match(/<title>([^<]+)/)?.[1] || ""), url: `https://www.youtube.com/watch?v=${v}`, thumb: `https://i.ytimg.com/vi/${v}/hqdefault.jpg`, data: e.match(/<published>([^<]+)/)?.[1] };
-  });
-}
 
 // as playlists como a Hostinger faz em api/playlists.php (mesma lógica, para testar no PC)
 const pegar = u => fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36", "Accept-Language": "pt-BR,pt;q=0.9" } }).then(r => r.text());
@@ -51,7 +40,17 @@ http.createServer(async (req, res) => {
     try { const r = await fetch("https://ricgameplays.com.br" + url.pathname); res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "image/jpeg" }); res.end(Buffer.from(await r.arrayBuffer())); } catch { res.writeHead(502); res.end(); }
     return;
   }
-  if (url.pathname === "/api/live.php" || url.pathname === "/api/numeros.php") { try { res.writeHead(200, { "Content-Type": "application/json" }); res.end(await (await fetch("https://ricgameplays.com.br" + url.pathname)).text()); } catch { res.writeHead(502); res.end("{}"); } return; }
+  if (["/api/live.php", "/api/numeros.php", "/api/videos.php"].includes(url.pathname)) { try { res.writeHead(200, { "Content-Type": "application/json" }); res.end(await (await fetch("https://ricgameplays.com.br" + url.pathname + url.search)).text()); } catch { res.writeHead(502); res.end("{}"); } return; }
+  if (url.pathname === "/api/metas.php") { // com ?metas no endereço da página, usa metas de exemplo
+    try {
+      const d = /[?&]metas/.test(req.headers.referer || "") ? JSON.parse(fs.readFileSync(path.join(RAIZ, "../testes/metas-exemplo.json"), "utf8"))
+        : (await (await fetch("https://api.incentive.gg/v2/creators/ric_gameplays/interactions")).json()).filter(m => m.kind === "goal").map(m => ({
+          id: m.id, nome: m.name, texto: m.description, imagem: m.image && `https://cdn.incentive.gg/interactions/goals/${m.id}/${m.image}`,
+          url: `https://incentive.gg/ric_gameplays/meta/${m.slug}`, atual: m.goal.currentAmount, alvo: m.goal.targetAmount }));
+      res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(d));
+    } catch { res.writeHead(502); res.end("[]"); }
+    return;
+  }
   if (url.pathname === "/api/agenda.php") { // com ?exemplo no endereço da página, usa a agenda de teste
     try {
       const ics = /\?exemplo/.test(req.headers.referer || "") ? fs.readFileSync(path.join(RAIZ, "../testes/agenda-exemplo.ics"), "utf8")
@@ -63,11 +62,6 @@ http.createServer(async (req, res) => {
   if (url.pathname === "/api/playlists.php") {
     try { const d = JSON.stringify(await playlists()); res.writeHead(200, { "Content-Type": "application/json" }); res.end(d); }
     catch (e) { console.error("playlists:", e.message); playlistsProntas = null; res.writeHead(502); res.end("[]"); }
-    return;
-  }
-  if (url.pathname === "/api/videos.php") {
-    try { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(await videos(url.searchParams.get("canal")))); }
-    catch { res.writeHead(502); res.end("[]"); }
     return;
   }
   if (url.pathname === "/api/placar.php") { // o placar publicado, guardado por 2 s para várias abas abertas

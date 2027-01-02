@@ -33,6 +33,7 @@ Uma chave do [TMDB](https://www.themoviedb.org/settings/api) completa capa, sino
 | Marcar uma live | Na agenda do Notion, clique no dia e escolha o jogo ou o filme |
 | Mudar o horário | No campo Data, ligue **Incluir horário** |
 | Cancelar uma live | Apague a marcação no Notion |
+| Mostrar uma meta no site | Crie a meta em [incentive.gg/panel](https://incentive.gg/panel). Para ela entrar também no Cinema, comece o nome com `Filme:` |
 | Colocar um jogo na votação | Marque **Na votação?** no Notion |
 | Zerar um jogo | Mude o **Status** para `Zerado`. Vale mesmo se a Categoria for `Frequente` |
 | Encerrar um jogo sem zerar | Mude o **Status** para `Feito` |
