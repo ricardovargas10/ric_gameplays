@@ -59,10 +59,10 @@ export function semana(eventos, pular = 0) {
   return { inicio, dias, quantas: dias.reduce((n, x) => n + x.lives.length, 0) };
 }
 const classe = x => `${x.lives.length ? "tem" : ""}${x.hoje ? " hoje" : ""}`;
-/* a semana em sete colunas pequenas, com o nome e o horário só nos dias de live (Início) */
+/* a semana em sete colunas pequenas, com a imagem, o nome e o horário só nos dias de live (Início) */
 export const semanaCurta = (dias, jogos) => dias.map(x => {
   const v = x.lives[0], l = v && dadosDaLive(v, jogos), cine = x.lives.find(y => y.filme && y !== v), tag = l?.link || cine ? "a" : "div";
-  return `<li class="${classe(x)}"><${tag}${tag === "a" ? ` href="${cine ? "/cinema" : l.link}"` : ""}><span>${x.hoje ? "Hoje" : x.nome}</span><strong class="num">${x.numero}</strong>${l ? `<b>${v.filme ? "CineRic" : l.nome}</b><span>${hora(v.inicio)}</span>` : ""}${cine ? `<b class="cine">CineRic</b><span>${hora(cine.inicio)}</span>` : ""}</${tag}></li>`;
+  return `<li class="${classe(x)}"><${tag}${tag === "a" ? ` href="${cine ? "/cinema" : l.link}"` : ""}><span>${x.hoje ? "Hoje" : x.nome}</span><strong class="num">${x.numero}</strong>${l ? `${mini(l)}<b>${v.filme ? "CineRic" : l.nome}</b><span>${hora(v.inicio)}</span>` : ""}${cine ? `<b class="cine">CineRic</b><span>${hora(cine.inicio)}</span>` : ""}</${tag}></li>`;
 }).join("");
 /* calendário em sete colunas, com imagem, nome e horário de cada live (Agenda) */
 export const calendario = (dias, jogos) => dias.map(x => `<li class="${classe(x)}"><p class="dia">${x.hoje ? "Hoje" : x.nome} <b>${x.numero}</b></p><div class="eventos">${x.lives.map(v => {

@@ -46,6 +46,12 @@ $fp = fopen($arquivo, 'c+');
 flock($fp, LOCK_EX);
 $atual = json_decode(stream_get_contents($fp), true) ?: [];
 foreach ($novo['linhas'] as $l) {
+  // o que foi ao ar na Twitch vai para um arquivo à parte: quem usa é a agenda (agenda.php)
+  if (($l['id'] ?? '') === 'lives' && is_array($l['dados'] ?? null)) {
+    $lives = array_map(fn($x) => array_intersect_key((array) $x, array_flip(['inicio', 'fim', 'jogo', 'titulo', 'capa'])), array_slice($l['dados'], -60));
+    file_put_contents(__DIR__ . '/dados/lives.json', json_encode($lives, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    continue;
+  }
   // só as linhas que o site usa
   if (isset($l['id']) && in_array($l['id'], ['placar', 'biblioteca', 'numeros'], true)) $atual[$l['id']] = $l['dados'] ?? null;
 }
