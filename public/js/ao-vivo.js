@@ -139,5 +139,5 @@ export function capa(url, nome, cls = "capa") {
 }
 
 export const CORES_STATUS = {
-  "Pensando": "cinza", "Quero jogar": "laranja", "Jogando": "azul", "Joguei no off": "vermelho", "Feito": "verde"
+  "Pensando": "cinza", "Quero jogar": "laranja", "Jogando": "azul", "Joguei no off": "vermelho", "Zerado": "verde", "Feito": "verde"
 };

@@ -13,6 +13,16 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.0.3] - 2027-01-01
+
+### Alterado
+- **Zerado** e **Feito** separados: só os jogos marcados como Zerado vão para Zerados, mesmo os frequentes. Os marcados como Feito aparecem como Já jogado.
+- **Imagens dos jogos** nos cartões: a arte oficial com o logo, sem cortar.
+
+### Corrigido
+- Capa do EAFC 26.
+- YAPYAP mostrava as informações de outro jogo.
+
 ## [3.0.2] - 2027-01-01
 
 ### Alterado

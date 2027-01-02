@@ -93,7 +93,7 @@ export const ordenarFrequentes = lista => [...lista].sort((a, b) => (b.frequenci
 
 /* o que o jogo é no canal, em uma frase */
 /* lugar na fila, contando só quem ainda está nela (quem já começou a ser jogado sai) */
-export const lugarNaFila = (j, lista) => lista.filter(x => x.ordemMeta != null && x.status !== "Jogando" && x.status !== "Feito" && x.ordemMeta <= j.ordemMeta).length;
+export const lugarNaFila = (j, lista) => lista.filter(x => x.ordemMeta != null && x.status !== "Jogando" && !["Zerado", "Feito"].includes(x.status) && x.ordemMeta <= j.ordemMeta).length;
 /* "Atualizado em 08/12, às 11h54": o placar só muda com o app Votação aberto no PC */
 export const atualizadoEm = t => (t ? `Atualizado em ${new Date(t).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(", ", ", às ").replace(/:(\d\d)$/, "h$1")}` : "");
 
@@ -102,9 +102,10 @@ export function statusNoCanal(j, todos = []) {
     ? "Frequente, jogado toda semana nas lives. Não participa da votação."
     : "Jogado de vez em quando nas lives, sem participar da votação.";
   if (j.status === "Jogando") return "Em andamento nas lives.";
+  if (j.status === "Zerado") return "Zerado no canal.";
+  if (j.status === "Feito") return "Já jogado no canal.";
   if (j.ordemMeta != null) return `Meta de votos atingida. É o ${lugarNaFila(j, todos) || 1}º da fila.`;
   if (j.opcao) return `Na votação: ${j.votos} de ${j.metaVotos} votos da meta. Resgate "Jogo: ${j.nome}" com RicPoints na Twitch.`;
-  if (j.status === "Feito") return "Zerado no canal.";
   if (j.status === "Pausado") return "Pausado por enquanto. Pode voltar.";
   if (j.status === "Joguei no off") return "Jogado fora das lives.";
   return "Na lista de jogos do canal.";
@@ -112,9 +113,10 @@ export function statusNoCanal(j, todos = []) {
 export function pilulaStatus(j) {
   if (j.frequente) return j.frequencia === "Frequente" ? "Frequente" : "De vez em quando";
   if (j.status === "Jogando") return "Jogando";
+  if (j.status === "Zerado") return "Zerado";
+  if (j.status === "Feito") return "Já jogado";
   if (j.ordemMeta != null) return "Na fila";
   if (j.opcao) return "Na votação";
-  if (j.status === "Feito") return "Zerado";
   if (j.status === "Pausado") return "Pausado";
   return null;
 }

@@ -34,7 +34,8 @@ Uma chave do [TMDB](https://www.themoviedb.org/settings/api) completa capa, sino
 | Mudar o horário | No campo Data, ligue **Incluir horário** |
 | Cancelar uma live | Apague a marcação no Notion |
 | Colocar um jogo na votação | Marque **Na votação?** no Notion |
-| Encerrar um jogo | Mude o **Status** para `Feito` |
+| Zerar um jogo | Mude o **Status** para `Zerado`. Vale mesmo se a Categoria for `Frequente` |
+| Encerrar um jogo sem zerar | Mude o **Status** para `Feito` |
 | Colocar um filme na disputa | Marque **Votação?** na biblioteca de filmes |
 | Registrar uma sessão de cinema | No painel, clique em **Assistido** |
 | Corrigir ou zerar votos | No painel, em **Votos dos jogos** |

@@ -41,7 +41,7 @@ erDiagram
 | Nome | Título | Nome do jogo e endereço da página |
 | Categoria | Seleção | `Frequente` e `De vez em quando` ficam fora da votação |
 | Na votação? | Caixa | Inclui o jogo na votação e cria a recompensa na Twitch |
-| Status | Seleção | `Pensando`, `Quero jogar`, `Jogando`, `Pausado`, `Joguei no off` ou `Feito` |
+| Status | Seleção | `Pensando`, `Quero jogar`, `Jogando`, `Pausado`, `Joguei no off`, `Feito` (jogado, sem zerar) ou `Zerado` |
 | Modo | Seleção | `Solo`, `Coop`, `Competitivo` ou `Survival` |
 | Plataforma | Seleção | Mostrada na página do jogo |
 | Preço e Promo | Número | Referência de preço, sem exibição no site |
@@ -131,7 +131,7 @@ A pasta é fechada para a internet e não é alterada pelas publicações. As im
 }
 ```
 
-Campos principais de cada jogo: `id`, `nome`, `status`, `tipo` (modo), `plataforma`, `frequente`, `opcao` (na votação), `votos`, `metaVotos`, `ordemMeta` (posição na fila, a partir de 0), `capa`, `capaVertical`, `fundo`, `sinopse`, `generos`, `lancamento`, `desenvolvedora`, `lojaUrl` e `lojaNome`.
+Campos principais de cada jogo: `id`, `nome`, `status`, `tipo` (modo), `plataforma`, `frequente`, `opcao` (na votação), `votos`, `metaVotos`, `ordemMeta` (posição na fila, a partir de 0), `capa`, `thumb` (arte com o logo, usada nos cartões), `capaVertical`, `fundo`, `sinopse`, `generos`, `lancamento`, `desenvolvedora`, `lojaUrl` e `lojaNome`.
 
 ## Formato da agenda (`GET /api/agenda.php`)
 

@@ -9,7 +9,7 @@ export const nomeDe = j => esc(String(j.nome || "").replace(/:\s+/g, " ").replac
 export const linkDe = j => "/jogos/" + slug(j.nome);
 
 /* ---------- imagens ----------
-   Cena escolhida à mão para os jogos em destaque; nos outros, a arte da Steam sem letreiro e, se faltar, uma cena ou a capa. */
+   Imagem grande da Início e da página do jogo: cena escolhida à mão para os jogos em destaque; nos outros, a arte da Steam sem letreiro e, se faltar, uma cena ou a capa. */
 const CENAS = { "horizon-forbidden-west": "horizon", "little-nightmares-ii": "nightmares", "red-dead-redemption-2": "rdr2", "death-stranding-2": "ds2", "pragmata": "pragmata" };
 /* cena de filme usada só enquanto a coluna Capa do Notion estiver vazia (a do Notion sempre vale por cima) */
 const CENAS_FILMES = { "pecadores": "https://assets.www.warnerbros.co.uk/drupal-root/public/sin11.jpg" };
@@ -21,8 +21,11 @@ export function cena(j) {
   const steam = String(j.lojaUrl || "").match(/app\/(\d+)/)?.[1], feita = CENAS[slug(j.nome)];
   return `<span class="so-nome l">${nomeDe(j)}</span>` + img([feita && `/img/jogos/${feita}.jpg`, steam && `https://shared.steamstatic.com/store_item_assets/steam/apps/${steam}/library_hero.jpg`, j.fundo, j.capa || CENAS_FILMES[slug(j.nome)]]);
 }
+/* imagem dos cartões: a arte promocional com o logo do jogo (nos filmes, a capa do Notion) */
+const artes = j => [j.thumb, j.capa, CENAS_FILMES[slug(j.nome || "")], j.fundo];
+export const thumb = j => `<span class="so-nome l">${nomeDe(j)}</span>` + img(artes(j));
 /* imagem pequena, para listas e votação */
-export const mini = (j, cls = "") => { const feita = CENAS[slug(j.nome || "")]; return `<span class="mini ${cls}">${img([feita && `/img/jogos/${feita}.jpg`, j.capa, j.fundo, CENAS_FILMES[slug(j.nome || "")]])}</span>`; };
+export const mini = (j, cls = "") => `<span class="mini ${cls}">${img(artes(j))}</span>`;
 
 /* ---------- pontos ---------- */
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -39,7 +42,7 @@ export function textoVoto(j, lider) {
 }
 
 /* ---------- cartão de jogo: imagem, nome e um dado ---------- */
-export const cartaoJogo = (j, info = "") => `<a class="cartao" href="${linkDe(j)}"><span class="cena">${img([j.capa, j.fundo])}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(j)}</span><span class="mut s">${info}</span></span></a>`;
+export const cartaoJogo = (j, info = "") => `<a class="cartao" href="${linkDe(j)}"><span class="cena">${img(artes(j))}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(j)}</span><span class="mut s">${info}</span></span></a>`;
 
 /* ---------- vídeos ---------- */
 /* Os títulos do YouTube são escritos em maiúsculas. No site saem em minúsculas, menos os nomes próprios desta lista
@@ -65,10 +68,10 @@ export function cartaoVideo(v, listas = [], jogos = [], grande = false) {
 /* campanha no YouTube: a cena do jogo, o nome, os episódios e o botão que abre a playlist no primeiro */
 export function cartaoCampanha(p, j) {
   const url = `href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener"`, nome = j ? nomeDe(j) : esc(p.titulo);
-  return `<article class="cartao video"><a ${url} class="cena" aria-label="${nome}">${j ? cena(j) : `<span class="so-nome l">${esc(p.titulo)}</span>`}</a><div class="video-pe"><div><h3 class="n">${nome}</h3><p class="mut s">${plural(p.quantos, "episódio", "episódios")}${p.ano ? ", " + p.ano : ""}</p>${pontosEpisodios(p.quantos)}<div class="botoes" style="margin-top: 16px"><a class="botao botao--peq" ${url}>Assista ao primeiro episódio</a><a class="botao botao--peq" href="${esc(urlUltimo(p))}" target="_blank" rel="noopener">Assista ao último episódio</a></div></div></div></article>`;
+  return `<article class="cartao video"><a ${url} class="cena" aria-label="${nome}">${j ? thumb(j) : `<span class="so-nome l">${esc(p.titulo)}</span>`}</a><div class="video-pe"><div><h3 class="n">${nome}</h3><p class="mut s">${plural(p.quantos, "episódio", "episódios")}${p.ano ? ", " + p.ano : ""}</p>${pontosEpisodios(p.quantos)}<div class="botoes" style="margin-top: 16px"><a class="botao botao--peq" ${url}>Assista ao primeiro episódio</a><a class="botao botao--peq" href="${esc(urlUltimo(p))}" target="_blank" rel="noopener">Assista ao último episódio</a></div></div></div></article>`;
 }
 /* jogo com um vídeo só: etiqueta com a foto do jogo */
-export const etiquetaJogo = (p, j) => `<a class="etiqueta" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">${j?.capa ? `<img src="${esc(j.capa)}" alt="">` : ""}<span>${j ? nomeDe(j) : esc(p.titulo)}</span></a>`;
+export const etiquetaJogo = (p, j) => `<a class="etiqueta" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">${j?.capa ? `<img src="${esc(j.thumb || j.capa)}" alt="">` : ""}<span>${j ? nomeDe(j) : esc(p.titulo)}</span></a>`;
 /* gravação de live: data, jogo (ou assunto), número da live e o botão de assistir */
 export function linhaLive(v, jogo = "") {
   const numero = v.titulo.match(/LIVE (\d+)\/\d+/i)?.[1], titulo = tituloVideo(v.titulo.replace(/\s*\|?\s*LIVE \d+\/\d+\s*$/i, "")), nome = jogo || titulo || (numero ? "Live " + numero : "Live completa");
@@ -88,7 +91,8 @@ export function aoMudar(fn) {
 export function etapaDe(j) {
   if (j.frequente) return -1; // jogos de toda semana não passam por etapas
   if (j.status === "Jogando") return 2;
-  if (j.status === "Feito") return 3;
+  if (j.status === "Zerado") return 3;
+  if (j.status === "Feito") return -1; // jogado, sem zerar
   if (j.ordemMeta != null) return 1;
   return j.opcao ? 0 : -1;
 }

@@ -9,7 +9,7 @@
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- revelar ao rolar ---------- */
-const ALVOS = ".sec-topo, .videos > *, .alterna > *, .grade > *, .lista > *, .opcoes > *, .etapas > *, .passos > *, .calendario, .tabela, .numeros > *, .ficha > *, .lado > *, .links-pilha > *";
+const ALVOS = ".sec-topo, .videos > *, .grade > *, .lista > *, .opcoes > *, .etapas > *, .passos > *, .calendario, .tabela, .numeros > *, .ficha > *, .lado > *, .links-pilha > *";
 const observador = "IntersectionObserver" in window && !calmo
   ? new IntersectionObserver(entradas => {
       entradas.forEach(e => {
