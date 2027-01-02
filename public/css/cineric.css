@@ -1,0 +1,72 @@
+/* CineRic: o que só a página /cinema usa. Amarelo do logo sempre como fundo, com letra preta; o recibo usa a letra das artes (Inconsolata). */
+@font-face { font-family: "Inconsolata"; font-weight: 400; font-display: swap; src: url("/fonts/inconsolata-regular.woff2") format("woff2"); }
+@font-face { font-family: "Inconsolata"; font-weight: 900; font-display: swap; src: url("/fonts/inconsolata-black.woff2") format("woff2"); }
+:root { --cine: #FFCD00; --papel: #F1ECDF; }
+
+/* o logo é um recorte: pega a cor da letra de onde estiver */
+.cine-logo { display: block; aspect-ratio: 1000 / 187; background: currentColor; -webkit-mask: url("/img/cineric/logo.webp") center / contain no-repeat; mask: url("/img/cineric/logo.webp") center / contain no-repeat; }
+
+/* ---------- topo: texto no amarelo, foto e ingresso ---------- */
+.cine-abre { padding-block: clamp(20px, 2.4vw, 36px) clamp(40px, 4.4vw, 68px); }
+.cartaz { position: relative; display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); min-height: 640px; border-radius: 28px; overflow: hidden; background: var(--cine); color: #111; }
+.cartaz-texto { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(28px, 3.6vw, 56px); padding-right: 96px; }
+.cartaz-texto .cine-logo { width: min(300px, 78%); margin-bottom: 26px; }
+.cartaz .lead { color: #2B2620; max-width: 27em; }
+.cartaz .botao:not(.botao--principal) { background: transparent; color: #111; box-shadow: inset 0 0 0 1.5px #111; } .cartaz .botao:not(.botao--principal):hover { background: #111; color: var(--cine); }
+.cartaz .botao--principal { background: #C4203C; color: #FFF; } .cartaz .botao--principal:hover { background: #111; }
+.cartaz-vivo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 7px 16px; border-radius: 99px; background: #111; color: #FFF; font-weight: 600; } .cartaz-vivo::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #FF4B68; animation: no-ar 1.6s ease-out infinite; }
+.cartaz-foto { position: relative; } .cartaz-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 50%; }
+.cartaz-ingresso { position: absolute; z-index: 1; left: 43%; top: 50%; width: 318px; transform: translate(-20%, -47%); }
+
+/* ---------- o ingresso ---------- */
+.ingresso { position: relative; container-type: inline-size; width: 100%; padding: 54px 40px 32px; background: url("/img/cineric/papel.webp") 0 0 / 100% 100%; color: #1E1A15; font: 400 16px/1.35 "Inconsolata", ui-monospace, Consolas, monospace; text-align: center; text-transform: uppercase; letter-spacing: 0; }
+.ingresso--espera { min-height: 448px; }
+.ingresso-rosto { position: absolute; left: 50%; top: -34px; width: 74px; height: auto; transform: translateX(-50%); }
+.ingresso .cine-logo { width: 78%; margin: 0 auto 12px; }
+.ingresso hr { border: 0; border-top: 2px dashed #1E1A15; margin: 13px 0; }
+.ingresso h2 { font-weight: 900; font-size: var(--letra, 15cqi); line-height: .98; overflow-wrap: break-word; margin-top: 2px; }
+.ingresso dl { display: grid; gap: 7px; } .ingresso dl > div { display: flex; white-space: nowrap; } .ingresso dd { flex: none; padding-left: 5px; }
+/* pontinhos entre o nome e o valor, como na arte */
+.ingresso dt { flex: 1; overflow: hidden; text-align: left; } .ingresso dt::after { content: ".................................................."; }
+.ingresso-conta { font-weight: 900; } .ingresso-barras { width: 100%; height: 44px; margin: 10px 0 9px; }
+.ingresso-pe { font-size: 14px; }
+
+/* ---------- noites, capas e filme da semana ---------- */
+.noites { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: var(--gap); }
+.noite { display: flex; flex-direction: column; gap: 14px; } .noite > .cena { border-radius: var(--r-2); } .noite .m { margin: 2px 0; } .noite .botao { margin-top: 12px; }
+.cena-vaga { position: absolute; inset: 0; display: grid; place-items: center; background: var(--papel); color: #1E1A15; } .cena-vaga .cine-logo { width: 52%; }
+.filme { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: center; } .filme > :first-child { grid-column: span 2; } .filme > :last-child { padding-left: clamp(0px, 1vw, 16px); } .filme .g { font-size: clamp(28px, 2.6vw, 40px); margin: 8px 0 6px; } .filme .sinopse { margin-top: 14px; } .filme .botoes { margin-top: 22px; }
+.capas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); } .capas .cena { border-radius: var(--r-2); margin-bottom: 12px; }
+.capas .visto .cena { opacity: .5; } .capas .da-semana .cena { outline: 4px solid var(--cine); outline-offset: 3px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; margin: 32px 0 14px; } .meta > :first-child:not(.botoes) { flex: 1 1 420px; } .meta p { margin-bottom: 9px; } .meta b { font-size: 24px; font-weight: 600; }
+
+/* ---------- blocos da página ---------- */
+.bloco--cine { background: var(--cine); color: #111; } .bloco--papel { background: var(--papel); color: #1E1A15; } .bloco--linha { background: none; box-shadow: inset 0 0 0 1px var(--line-2); } #como-funciona .bloco p { margin: 0; }
+.regra { margin-top: 12px; font-weight: 600; }
+.sugira { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 24px; padding: 20px 26px; border-radius: var(--r); background: var(--papel); color: #1E1A15; } .sugira .botao { background: #111; color: #FFF; }
+.aviso-calmo { margin-bottom: 22px; }
+.bloco--preto { background: #1E1A15; color: var(--papel); } [data-tema="escuro"] .bloco--preto { background: #39332A; }
+/* Cinefy: preto e laranja da plataforma, nos dois temas */
+.cinefy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(28px, 4vw, 64px); padding: clamp(24px, 3.4vw, 52px); border-radius: 28px; background: radial-gradient(120% 130% at 100% 0, #5A3300 0, #1C1206 42%, #0D0B09 72%); color: #FFF; }
+.cinefy-video .cena { border-radius: 18px; } .cinefy-video p { margin: 16px 0 4px; color: #C9BFB2; } .cinefy-video h3 a { position: relative; } .cinefy-video h3 a::after { content: ""; position: absolute; inset: -11px 0; } .cinefy-video h3 a:hover { color: #FFB320; } .cinefy .toca { background: #FFA514; } .cinefy .toca::after { border-left-color: #1C1206; }
+.cinefy-texto { display: flex; flex-direction: column; align-items: flex-start; } .cinefy-texto img { width: 168px; height: auto; margin-bottom: 22px; } .cinefy-texto p { margin: 14px 0 26px; color: #D9D0C4; font-size: 18px; max-width: 30em; }
+.cinefy .botao { background: #FFA514; color: #1C1206; box-shadow: none; } .cinefy .botao:hover { background: #FFF; }
+.confianca dt { color: var(--ink); } .confianca dd { font-weight: 400; }
+
+@media (max-width: 1080px) {
+  .cartaz { display: block; min-height: 0; } .cartaz-texto { padding: 32px 26px 28px; } .cartaz-foto { aspect-ratio: 4 / 3; max-height: 520px; width: 100%; } .cartaz-foto img { object-position: 50% 40%; }
+  /* celular: começa no amarelo, com texto e ingresso, e termina na foto */
+  .cartaz-ingresso { position: relative; z-index: 1; left: auto; top: auto; width: min(330px, 100% - 36px); margin: 26px auto -72px; transform: none; }
+  .filme { grid-template-columns: minmax(0, 1fr); } .filme > * { grid-column: auto !important; padding: 0 !important; }
+}
+/* tablet: o ingresso fica ao lado do texto e a foto embaixo dos dois */
+@media (min-width: 721px) and (max-width: 1080px) {
+  .cartaz { display: grid; grid-template-columns: minmax(0, 1fr) 372px; } .cartaz-texto { padding: 36px 8px 36px 32px; } .cartaz-ingresso { grid-area: 1 / 2; align-self: start; width: 316px; margin: 54px auto -150px; z-index: 1; } .cartaz-foto { grid-column: 1 / -1; aspect-ratio: 2.1; max-height: none; } .cartaz-foto img { object-position: 0 42%; }
+}
+@media (max-width: 720px) {
+  .cartaz { border-radius: 22px; } .cartaz-texto { padding: 26px 20px 20px; } .cartaz-foto { aspect-ratio: 1; } .cartaz .botao { flex: 1 1 auto; }
+  /* noites em lista: imagem ao lado do nome */
+  .noites { grid-template-columns: minmax(0, 1fr); gap: 0; } .noite { flex-direction: row; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); } .noite:last-child { border-bottom: 1px solid var(--line); } .noite > .cena { flex: none; width: 124px; }
+  .capas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--gap); } .meta .botao { flex: 1; } .meta .botoes { width: 100%; }
+  .cinefy { grid-template-columns: minmax(0, 1fr); border-radius: 22px; } .cinefy-texto { order: -1; } .cinefy .botao { align-self: stretch; }
+}

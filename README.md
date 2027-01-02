@@ -22,7 +22,8 @@ Site oficial do canal **Ric Gameplays** e sistema de votação da comunidade, em
 | Todos os jogos | `/biblioteca` | Lista completa, com busca e filtro por gênero |
 | Página do jogo | `/jogos/<nome>` | Situação no canal, próxima live, primeiro e último episódio e ficha |
 | Votação | `/votacao` | Jogos na disputa com votos ao vivo, como votar e etapas do jogo no canal |
-| Cinema | `/cinema` | Votação de filmes, próximas sessões e filmes já assistidos |
+| Cinema (CineRic) | `/cinema` | Ingresso da semana, próximas noites, mês temático e votação de filmes |
+| Parcerias | `/parcerias` | Página para estúdios de jogos |
 | Vídeos | `/videos` | Vídeos recentes, campanhas por jogo, lives completas e vlogs |
 | Links | `/links` | Todos os links do canal, para a bio das redes |
 | Sobre, Apoie, Anuncie | `/sobre` `/apoie` `/anuncie` | O canal, o setup, como apoiar e informações para marcas |

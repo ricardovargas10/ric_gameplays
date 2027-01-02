@@ -13,6 +13,29 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.3.0] - 2027-01-02
+
+### Adicionado
+- **CineRic**: a página Cinema virou a casa dos reacts de filme, com o ingresso da semana, contagem regressiva, próximas sextas, react da semana com trailer, mês temático e perguntas frequentes. Na sexta, com a live no ar, o topo avisa que o CineRic está ao vivo.
+- **Cinefy**: o último react publicado aparece sozinho na página do CineRic.
+- **Parcerias**: página para estúdios de jogos, com uma página para cada jogo recebido.
+- **Mapa na página Anuncie**: os países dos estúdios que já mandaram jogos. País novo no Notion aparece sozinho.
+- **Site em inglês**: um botão no topo traduz o site inteiro, com o mesmo desenho. O endereço `/en/parcerias` já abre em inglês.
+- **Link do CineRic com ingresso**: quem recebe o link no WhatsApp ou no Discord vê o ingresso da semana.
+
+### Alterado
+- **Textos**: CineRic, Parcerias e Anuncie reescritos. O site fala em react de filme.
+- **Agenda**: em noite de CineRic, mostra a live às 19h e o react às 21h. Um botão só, para o Google Agenda.
+- **Votação de filmes**: sem meta de votos. Os mais votados têm prioridade, e a lista final é do Ric. Filme que entra na Agenda sai da votação sozinho. As abas Jogos e Filmes saíram.
+- **Rodapé**: Cinefy foi para Vídeos, TikTok foi para Redes, LivePix saiu de Comunidade, Votação e Agenda saíram de No site e Threads saiu de Redes.
+- **Topo das páginas Jogos, Todos os jogos, Vídeos, Apoie, Anuncie e 404**: título, frase e botões na mesma margem.
+- **Metas do Incentive**: aparecem só em porcentagem.
+- **Celular**: botões e links maiores para o toque, e as páginas Jogos, Todos os jogos e a de cada jogo não pulam mais enquanto carregam.
+
+### Corrigido
+- Jogo que entra na Agenda já aparece com a imagem certa, mesmo com o programa de votação fechado.
+- Imagem de jogo enviada direto para o Notion não vence mais depois de 1 hora.
+
 ## [3.2.0] - 2027-01-02
 
 ### Adicionado

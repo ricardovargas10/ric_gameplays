@@ -1,6 +1,8 @@
 // Prévia do site novo no PC (http://localhost:3100), sem tocar no site no ar nem no servidor de votos.
 // Serve public/, repassa /api/* para o servidor de votos (porta 3000) e lê vídeos, agenda e placar do site no ar.
 // Uso: node previa.js
+// CineRic, parcerias e agenda: com DADOS=<pasta>, lê cineric.json, parcerias.json e agenda.ics dessa pasta; sem ela, lê do site no ar.
+// No endereço da página: ?aovivo simula a live, ?metas usa metas de exemplo, ?cine=<status> mostra o mês temático de exemplo e ?semnotion simula o Notion fora do ar.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -41,6 +43,14 @@ http.createServer(async (req, res) => {
     return;
   }
   if (["/api/live.php", "/api/numeros.php", "/api/videos.php"].includes(url.pathname)) { try { res.writeHead(200, { "Content-Type": "application/json" }); res.end(await (await fetch("https://ricgameplays.com.br" + url.pathname + url.search)).text()); } catch { res.writeHead(502); res.end("{}"); } return; }
+  if (url.pathname === "/api/cinefy.php") { // a mesma lista que api/cinefy.php lê
+    try {
+      const d = await (await fetch("https://api.cinefy.gg/v2/channels/ric_gameplays/videos?limit=6&order=recent")).json();
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(d.items.map(v => ({ id: v.id, titulo: v.title, imagem: `https://cdn.cinefy.gg/videos/${v.id}/thumbnail/${v.thumbnail}?width=960&format=webp&quality=70`, url: "https://cinefy.gg/watch/" + v.id, data: v.publishedAt }))));
+    } catch { res.writeHead(502); res.end("[]"); }
+    return;
+  }
   if (url.pathname === "/api/metas.php") { // com ?metas no endereço da página, usa metas de exemplo
     try {
       const d = /[?&]metas/.test(req.headers.referer || "") ? JSON.parse(fs.readFileSync(path.join(RAIZ, "../testes/metas-exemplo.json"), "utf8"))
@@ -51,10 +61,22 @@ http.createServer(async (req, res) => {
     } catch { res.writeHead(502); res.end("[]"); }
     return;
   }
+  const de = req.headers.referer || "", guardado = f => process.env.DADOS && fs.existsSync(path.join(process.env.DADOS, f)) && fs.readFileSync(path.join(process.env.DADOS, f), "utf8");
+  if (["/api/cineric.php", "/api/parcerias.php"].includes(url.pathname)) {
+    const nome = url.pathname.slice(5, -4) + ".json", status = decodeURIComponent(de.match(/[?&]cine=([^&]+)/)?.[1] || "");
+    if (/[?&]semnotion/.test(de)) { res.writeHead(502, { "Content-Type": "application/json" }); res.end('{"erro":"o Notion não respondeu"}'); return; }
+    try {
+      let d = nome === "cineric.json" && status ? fs.readFileSync(path.join(RAIZ, "../testes/cineric-exemplo.json"), "utf8") : guardado(nome) || await (await fetch("https://ricgameplays.com.br" + url.pathname)).text();
+      if (status && nome === "cineric.json") { const x = JSON.parse(d); x.sessoes.find(s => s.tipo === "Combo").status = status; if (status === "Exibindo") x.sessoes.find(s => s.tipo === "Combo").data = "2026-12-25"; d = JSON.stringify(x); }
+      res.writeHead(200, { "Content-Type": "application/json" }); res.end(d);
+    } catch { res.writeHead(502); res.end("{}"); }
+    return;
+  }
+  if (url.pathname === "/ingresso.jpg" && process.env.DADOS) { try { res.writeHead(200, { "Content-Type": "image/jpeg" }); res.end(fs.readFileSync(path.join(process.env.DADOS, "ingresso.jpg"))); } catch { res.end(); } return; }
   if (url.pathname === "/api/agenda.php") { // com ?exemplo no endereço da página, usa a agenda de teste
     try {
       const ics = /\?exemplo/.test(req.headers.referer || "") ? fs.readFileSync(path.join(RAIZ, "../testes/agenda-exemplo.ics"), "utf8")
-        : await (await fetch("https://ricgameplays.com.br/api/agenda.php")).text(); // a agenda publicada
+        : guardado("agenda.ics") || await (await fetch("https://ricgameplays.com.br/api/agenda.php")).text(); // a agenda publicada
       res.writeHead(200, { "Content-Type": "text/calendar; charset=utf-8" }); res.end(ics);
     } catch { res.writeHead(502); res.end(); }
     return;
@@ -94,7 +116,7 @@ http.createServer(async (req, res) => {
     req.pipe(p);
     return;
   }
-  let arq = path.join(RAIZ, /^\/jogos\/[a-z0-9-]+\/?$/.test(url.pathname) ? "jogo.html" : decodeURIComponent(url.pathname));
+  let arq = path.join(RAIZ, /^\/jogos\/[a-z0-9-]+\/?$/.test(url.pathname) ? "jogo.html" : /^\/parcerias\/[a-z0-9-]+\/?$/.test(url.pathname) ? "parceria.html" : decodeURIComponent(url.pathname));
   if (!arq.startsWith(RAIZ)) { res.writeHead(403); res.end(); return; }
   if (fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, "index.html");
   if (!fs.existsSync(arq) && fs.existsSync(arq + ".html")) arq += ".html";

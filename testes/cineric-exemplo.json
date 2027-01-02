@@ -1,0 +1,16 @@
+{
+  "sessoes": [
+    { "id": "s1", "nome": "Pecadores", "tipo": "Grátis", "status": "Agendado", "data": "2027-01-08", "pedidoPor": null, "filmes": ["f1"] },
+    { "id": "s2", "nome": "Mês do Terror", "tipo": "Combo", "status": "Meta aberta", "data": "2027-02-05", "pedidoPor": null, "filmes": ["f2", "f3", "f4", "f5"] },
+    { "id": "s3", "nome": "Pedido do Max", "tipo": "Avulso", "status": "Agendado", "data": "2027-01-12", "pedidoPor": "Max", "filmes": ["f6"] }
+  ],
+  "agenda": [{ "data": "2027-01-08", "filme": "f1" }, { "data": "2027-01-12", "filme": "f6" }],
+  "filmes": {
+    "f1": { "id": "f1", "nome": "Pecadores", "original": "Sinners", "generos": ["Terror", "Drama", "Ação"], "duracao": "2h17min", "ano": 2025, "imdb": "https://www.imdb.com/title/tt31193180/", "trailer": "https://youtu.be/V3spHR5x5QY", "capa": "/capas-filmes/1e518ed4dd2a8047b081ef5537fa8471-f3191d9b78.jpg", "sinopse": "Mississippi, 1932. Os irmãos gêmeos Smoke e Stack voltam para a cidade natal depois de anos em Chicago.", "votacao": true, "noCinefy": false },
+    "f2": { "id": "f2", "nome": "Filme de teste A", "original": null, "generos": ["Terror"], "duracao": "1h51min", "ano": 1996, "imdb": null, "trailer": null, "capa": "/capas-filmes/064738fb42b544c78c4c1e5ba24dc0bb-286cc78da4.png", "sinopse": null, "votacao": false, "noCinefy": false },
+    "f3": { "id": "f3", "nome": "Filme de teste B", "original": null, "generos": ["Terror"], "duracao": "1h40min", "ano": 2001, "imdb": null, "trailer": null, "capa": "/capas-filmes/957e691c50a44f329b91f225bc043a01-f37a796987.webp", "sinopse": null, "votacao": false, "noCinefy": false },
+    "f4": { "id": "f4", "nome": "Filme de teste C", "original": null, "generos": ["Suspense"], "duracao": "2h02min", "ano": 2014, "imdb": null, "trailer": null, "capa": null, "sinopse": null, "votacao": false, "noCinefy": false },
+    "f5": { "id": "f5", "nome": "Filme de teste D com um nome bem comprido", "original": null, "generos": ["Terror"], "duracao": "1h33min", "ano": 2018, "imdb": null, "trailer": null, "capa": "/capas-filmes/1e518ed4dd2a8047b081ef5537fa8471-f3191d9b78.jpg", "sinopse": null, "votacao": false, "noCinefy": false },
+    "f6": { "id": "f6", "nome": "Sociedade da neve", "original": null, "generos": ["Aventura", "Drama"], "duracao": "2h24min", "ano": 2024, "imdb": "https://www.imdb.com/title/tt16277242/", "trailer": "https://youtu.be/9cjSePIf1l0", "capa": "/capas-filmes/957e691c50a44f329b91f225bc043a01-f37a796987.webp", "sinopse": "Em 1972, um avião sofre um acidente nos Andes.", "votacao": true, "noCinefy": true }
+  }
+}

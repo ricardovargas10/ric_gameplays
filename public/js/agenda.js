@@ -19,10 +19,11 @@ export async function buscarAgenda() {
 
 /* o que aparece de uma live: nome, imagem e a página do jogo, quando ele está na lista do canal */
 function dadosDaLive(l, jogos) {
+  if (l.filme) return { nome: esc("CineRic: react de " + l.filme), link: "/cinema", onde: ", na Twitch", foto: tam => foto({ capa: l.capa || "/img/cineric/foto.webp" }, tam) };
   const conversa = /^(just chatting|só na conversa)$/i.test(l.jogo), j = !conversa && l.jogo && jogos.find(x => mesmoJogo(x.nome, l.jogo));
   let nome = (!conversa && l.jogo) || l.titulo || "Live";
   if (nome === nome.toUpperCase() && !l.jogo) nome = nome[0] + nome.slice(1).toLowerCase(); // "LIVE DE VIRADA DE ANO"
-  return { nome: j ? nomeDe(j) : esc(nome), link: j ? linkDe(j) : "", foto: tam => foto(l.capa ? { capa: l.capa } : j || { capa: "/img/ric-live.webp" }, tam) };
+  return { nome: j ? nomeDe(j) : esc(nome), link: j ? linkDe(j) : "", onde: "", foto: tam => foto(j ? (l.capa ? { ...j, capaNotion: l.capa } : j) : { nome: conversa ? "" : l.jogo, capaNotion: l.capa, capa: "/img/ric-live.webp" }, tam) }; // fora da lista de jogos, vale a imagem do site pelo nome; sem ela, a foto do Ric
 }
 const mini = l => `<span class="mini">${l.foto("mini")}</span>`;
 const maiuscula = t => t[0].toUpperCase() + t.slice(1);
@@ -38,10 +39,11 @@ export function proximaDoJogo(eventos, nome) {
   const v = proximas(eventos, 60).find(l => mesmoJogo(l.jogo, nome)), d = v && dia(v.inicio);
   return v ? `${/^(Hoje|Amanhã)$/.test(d) ? d.toLowerCase() : d[0].toLowerCase() + d.slice(1)}, às ${hora(v.inicio)}` : "";
 }
-/* cartão grande da próxima live */
-export function cartaoProxima(v, jogos, twitch) {
-  const l = dadosDaLive(v, jogos);
-  return `<div class="cena">${l.foto("cartao")}</div><div class="video-pe" style="align-items: flex-end"><div><p class="rotulo">Próxima live</p><h2 class="n" style="margin-top: 4px">${l.nome}</h2><p class="mut">${dia(v.inicio)}, às ${hora(v.inicio)}</p></div><a class="botao botao--escuro" href="${twitch}" target="_blank" rel="noopener">Assista na Twitch</a></div>`;
+/* cartão grande da próxima live; em noite de filme, mostra o filme e os dois horários */
+export function cartaoProxima(v, jogos, twitch, eventos = []) {
+  const cine = v.filme ? v : livesDoDia(eventos, v.inicio).find(x => x.filme), l = dadosDaLive(cine && !v.jogo ? cine : v, jogos);
+  const horas = cine && cine !== v ? `Live às ${hora(v.inicio)} e CineRic às ${hora(cine.inicio)}, na Twitch` : `${dia(v.inicio)}, às ${hora(v.inicio)}${l.onde}`;
+  return `<div class="cena">${l.foto("cartao").replace('loading="lazy"', 'fetchpriority="high"')}</div><div class="video-pe" style="align-items: flex-end"><div><p class="rotulo">Próxima live</p><h2 class="n" style="margin-top: 4px">${l.nome}</h2><p class="mut">${cine && cine !== v ? dia(v.inicio) + ". " : ""}${horas}</p></div><a class="botao botao--escuro" href="${twitch}" target="_blank" rel="noopener">Assista na Twitch</a></div>`;
 }
 
 /* "27 de dezembro a 2 de janeiro" */
@@ -59,11 +61,11 @@ export function semana(eventos, pular = 0) {
 const classe = x => `${x.lives.length ? "tem" : ""}${x.hoje ? " hoje" : ""}`;
 /* a semana em sete colunas pequenas, com o nome e o horário só nos dias de live (Início) */
 export const semanaCurta = (dias, jogos) => dias.map(x => {
-  const v = x.lives[0], l = v && dadosDaLive(v, jogos), tag = l?.link ? "a" : "div";
-  return `<li class="${classe(x)}"><${tag}${l?.link ? ` href="${l.link}"` : ""}><span>${x.hoje ? "Hoje" : x.nome}</span><strong class="num">${x.numero}</strong>${l ? `<b>${l.nome}</b><span>${hora(v.inicio)}</span>` : ""}</${tag}></li>`;
+  const v = x.lives[0], l = v && dadosDaLive(v, jogos), cine = x.lives.find(y => y.filme && y !== v), tag = l?.link || cine ? "a" : "div";
+  return `<li class="${classe(x)}"><${tag}${tag === "a" ? ` href="${cine ? "/cinema" : l.link}"` : ""}><span>${x.hoje ? "Hoje" : x.nome}</span><strong class="num">${x.numero}</strong>${l ? `<b>${v.filme ? "CineRic" : l.nome}</b><span>${hora(v.inicio)}</span>` : ""}${cine ? `<b class="cine">CineRic</b><span>${hora(cine.inicio)}</span>` : ""}</${tag}></li>`;
 }).join("");
 /* calendário em sete colunas, com imagem, nome e horário de cada live (Agenda) */
-export const calendario = (dias, jogos) => dias.map(x => `<li class="${classe(x)}"><p class="dia">${x.hoje ? "Hoje" : x.nome} <b>${x.numero}</b></p>${x.lives.map(v => {
+export const calendario = (dias, jogos) => dias.map(x => `<li class="${classe(x)}"><p class="dia">${x.hoje ? "Hoje" : x.nome} <b>${x.numero}</b></p><div class="eventos">${x.lives.map(v => {
   const l = dadosDaLive(v, jogos), tag = l.link ? "a" : "div";
-  return `<${tag} class="evento"${l.link ? ` href="${l.link}"` : ""}>${mini(l)}<b>${l.nome}</b><span class="mut s">${hora(v.inicio)}</span></${tag}>`;
-}).join("")}</li>`).join("");
+  return `<${tag} class="evento"${l.link ? ` href="${l.link}"` : ""}>${mini(l)}<b>${l.nome}</b><span class="mut s">${hora(v.inicio)}${l.onde}</span></${tag}>`;
+}).join("")}</div></li>`).join("");

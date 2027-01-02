@@ -28,14 +28,10 @@ function escaparIcs($t) {
   return str_replace(["\\", ';', ',', "\r", "\n"], ["\\\\", '\;', '\,', '', ' '], $t);
 }
 
-// Capa de um filme, lida na ficha dele (coluna Capa; sem ela, a capa da página): pelo campo automático da agenda a imagem não chega.
+// Imagem de um filme ou jogo: a coluna Capa da página dele; sem ela, a capa da página. Devolve '' quando não há imagem.
 // O link do Notion vale 1 hora, então fica uma cópia em /capas-filmes/, com o mesmo nome que o PC usa (nomeDaCapa, em server.js).
-function capaDoFilme($token, $id) {
-  $ch = curl_init('https://api.notion.com/v1/pages/' . $id);
-  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
-    CURLOPT_HTTPHEADER => ["Authorization: Bearer $token", 'Notion-Version: 2025-09-03']]);
-  $p = json_decode((string) curl_exec($ch), true);
-  curl_close($ch);
+function capaDaPagina($p) {
+  $id = $p['id'] ?? '';
   $arquivo = $p['properties']['Capa']['files'][0] ?? $p['cover'] ?? [];
   $url = $arquivo['file']['url'] ?? $arquivo['external']['url'] ?? '';
   if (!is_string($url) || !preg_match('#^https://[^\s"<>]+$#', $url)) return '';
@@ -60,9 +56,26 @@ function capaDoFilme($token, $id) {
   return "/capas-filmes/$nome";
 }
 
+// A mesma imagem, pelo número da página. Cada página é lida no máximo uma vez a cada 10 minutos.
+function capaPeloId($token, $id) {
+  static $capas = null;
+  $arquivo = __DIR__ . '/dados/capas.json';
+  if ($capas === null) $capas = is_file($arquivo) ? (json_decode(file_get_contents($arquivo), true) ?: []) : [];
+  if (isset($capas[$id]) && time() - $capas[$id]['t'] < 600) return $capas[$id]['capa'];
+  $ch = curl_init('https://api.notion.com/v1/pages/' . $id);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+    CURLOPT_HTTPHEADER => ["Authorization: Bearer $token", 'Notion-Version: 2025-09-03']]);
+  $p = json_decode((string) curl_exec($ch), true);
+  $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  if ($status !== 200) return $capas[$id]['capa'] ?? '';
+  $capas[$id] = ['t' => time(), 'capa' => capaDaPagina($p)];
+  file_put_contents($arquivo, json_encode($capas, JSON_UNESCAPED_SLASHES), LOCK_EX);
+  return $capas[$id]['capa'];
+}
+
 // Transforma as linhas do Notion em calendário (.ics): o site lê daqui e quem assina no celular também.
 function montarCalendario($linhas, $token = '') {
-  $capas = []; // id do filme -> capa, para não buscar o mesmo filme duas vezes
   $agora = gmdate('Ymd\THis\Z');
   $s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ric Gameplays//Lives//PT-BR', 'CALSCALE:GREGORIAN',
     'X-WR-CALNAME:Lives do Ric Gameplays', 'X-WR-TIMEZONE:America/Sao_Paulo', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
@@ -72,11 +85,13 @@ function montarCalendario($linhas, $token = '') {
     if (empty($data['start'])) continue;
     $jogo = textoNotion($pr['Nome do jogo']['rollup']['array'][0]['title'] ?? []);
     $filme = textoNotion($pr['Nome do filme']['rollup']['array'][0]['title'] ?? []);
-    $capa = '';
+    $idJogo = $pr['Jogo']['relation'][0]['id'] ?? '';
     $idFilme = $pr['Filme']['relation'][0]['id'] ?? '';
-    if ($jogo === '' && $idFilme !== '' && $token !== '') $capa = $capas[$idFilme] ??= capaDoFilme($token, $idFilme);
+    $capaJogo = $idJogo !== '' && $token !== '' ? capaPeloId($token, $idJogo) : '';
+    $capaFilme = $idFilme !== '' && $token !== '' ? capaPeloId($token, $idFilme) : '';
     $nome = textoNotion($pr['Nome']['title'] ?? []);
-    if ($jogo === '' && $filme !== '') $nome = $filme; // sessão de cinema: vale o nome do filme
+    if (preg_match('/^\s*exemplo\b/iu', $nome)) continue; // linha de teste
+    if ($jogo === '' && $filme !== '') $nome = 'Live'; // noite de filme: a live começa antes do CineRic
     if ($nome === '') $nome = $jogo !== '' ? $jogo : 'Live';
 
     $inicios = [];
@@ -92,11 +107,22 @@ function montarCalendario($linhas, $token = '') {
     foreach ($inicios as $i) {
       if (!$i) continue;
       $f = $fim && $fim > $i ? $fim : $i + 4 * 3600;
-      array_push($s, 'BEGIN:VEVENT', 'UID:' . ($l['id'] ?? md5($nome)) . '-' . gmdate('Ymd', $i) . '@ric-gameplays', "DTSTAMP:$agora",
-        'DTSTART:' . gmdate('Ymd\THis\Z', $i), 'DTEND:' . gmdate('Ymd\THis\Z', $f), 'SUMMARY:' . escaparIcs($nome));
-      if ($jogo !== '') $s[] = 'CATEGORIES:' . escaparIcs($jogo);
-      elseif ($filme !== '' && $capa !== '') $s[] = 'X-CAPA:' . $capa;
-      array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
+      $uid = ($l['id'] ?? md5($nome)) . '-' . gmdate('Ymd', $i);
+      // noite de filme: a live abre no horário marcado e o CineRic começa às 21h (ou junto com a live, se ela começar mais tarde)
+      $cine = $filme !== '' ? max($i, strtotime(gmdate('Y-m-d', $i - 3 * 3600) . 'T21:00:00-03:00')) : null;
+      if ($cine !== $i) {
+        array_push($s, 'BEGIN:VEVENT', "UID:$uid@ric-gameplays", "DTSTAMP:$agora",
+          'DTSTART:' . gmdate('Ymd\THis\Z', $i), 'DTEND:' . gmdate('Ymd\THis\Z', $cine ?? $f), 'SUMMARY:' . escaparIcs($nome));
+        if ($jogo !== '') $s[] = 'CATEGORIES:' . escaparIcs($jogo);
+        if ($capaJogo !== '') $s[] = 'X-CAPA:' . $capaJogo;
+        array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
+      }
+      if ($cine !== null) {
+        array_push($s, 'BEGIN:VEVENT', "UID:$uid-cineric@ric-gameplays", "DTSTAMP:$agora",
+          'DTSTART:' . gmdate('Ymd\THis\Z', $cine), 'DTEND:' . gmdate('Ymd\THis\Z', max($f, $cine + 3 * 3600)), 'SUMMARY:' . escaparIcs("CineRic: react de $filme"), 'X-FILME:' . escaparIcs($filme));
+        if ($capaFilme !== '') $s[] = 'X-CAPA:' . $capaFilme;
+        array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
+      }
     }
   }
   $s[] = 'END:VCALENDAR';

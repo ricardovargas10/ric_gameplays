@@ -33,12 +33,14 @@ Uma chave do [TMDB](https://www.themoviedb.org/settings/api) completa capa, sino
 | Marcar uma live | Na agenda do Notion, clique no dia e escolha o jogo ou o filme |
 | Mudar o horário | No campo Data, ligue **Incluir horário** |
 | Cancelar uma live | Apague a marcação no Notion |
-| Mostrar uma meta no site | Crie a meta em [incentive.gg/panel](https://incentive.gg/panel). Para ela entrar também no Cinema, comece o nome com `Filme:` |
+| Mostrar uma meta no site | Crie a meta em [incentive.gg/panel](https://incentive.gg/panel). Para o mês temático, use o mesmo nome da linha na base CineRic. O site mostra só a porcentagem |
 | Colocar um jogo na votação | Marque **Na votação?** no Notion |
 | Zerar um jogo | Mude o **Status** para `Zerado`. Vale mesmo se a Categoria for `Frequente` |
 | Encerrar um jogo sem zerar | Mude o **Status** para `Feito` |
 | Colocar um filme na disputa | Marque **Votação?** na biblioteca de filmes |
-| Registrar uma sessão de cinema | No painel, clique em **Assistido** |
+| Marcar um filme | Na Agenda de Lives, preencha a coluna Filme no dia. Ele aparece às 21h e sai da votação |
+| Mudar a fase do mês temático | Na base CineRic, troque o Status da linha com Tipo "Combo" |
+| Incluir um jogo de estúdio | Na Lista de jogos, marque "Parceria?" e preencha Estúdio, País e Situação da parceria. Links e textos ficam em `public/dados/parcerias.json` até existirem os campos no Notion |
 | Corrigir ou zerar votos | No painel, em **Votos dos jogos** |
 | Atualizar os números do Instagram | No painel, em **Números do Instagram** |
 | Ativar um patrocinador | Preencha `CANAL.patrocinio` em `public/js/componentes.js` e publique uma versão |

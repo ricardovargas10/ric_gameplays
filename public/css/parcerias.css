@@ -1,0 +1,9 @@
+/* Páginas de parcerias com estúdios (português e inglês) */
+.entregas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); } .entregas > li { border-top: 2px solid var(--ink); padding-top: 16px; } .entregas b { display: block; font-size: clamp(23px, 1.9vw, 28px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 8px; } .entregas p { color: var(--mut); }
+.bandeira { flex: none; border-radius: 50%; } .de-onde { display: inline-flex; align-items: center; gap: 9px; color: var(--mut); }
+.parceiros { --cols: 2; } .parceiro-cartao .rotulo:empty { display: none; } .parceiro-cartao .botao { pointer-events: none; } .parceiro-cartao:hover .botao { background: var(--ink); color: var(--bg); } .parceiro-cartao .dentro > .botao { margin-top: 10px; }
+.avisos { display: grid; gap: 6px; margin-top: 20px; padding: 14px 0; border-block: 1px solid var(--line); color: var(--mut); font-size: var(--s); }
+.parceria-video { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: center; } .parceria-video > :first-child { grid-column: span 2; } .parceria-video .botoes { margin-top: 20px; } .parceria-video .n + p { margin-top: 8px; }
+@media (max-width: 1080px) { .entregas { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } .parceria-video { grid-template-columns: minmax(0, 1fr); } .parceria-video > * { grid-column: auto !important; } }
+@media (max-width: 720px) { .parceiros { grid-template-columns: minmax(0, 1fr); } .parceiros { gap: 36px; } }
+@media (max-width: 480px) { .entregas { grid-template-columns: minmax(0, 1fr); row-gap: 24px; } }

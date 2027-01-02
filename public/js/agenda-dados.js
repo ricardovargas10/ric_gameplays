@@ -41,7 +41,8 @@ export function lerCalendario(ics) {
     else if (campo === "DTEND") e.fim = data(valor);
     else if (campo === "SUMMARY") e.titulo = texto(valor);
     else if (campo === "CATEGORIES") e.jogo = texto(valor);
-    else if (campo === "X-CAPA") e.capa = valor; // filme: a imagem vem junto
+    else if (campo === "X-CAPA") e.capa = valor; // imagem do filme, ou a Capa do jogo no Notion
+    else if (campo === "X-FILME") e.filme = texto(valor); // CineRic: o filme da noite
     else if (campo === "STATUS") e.cancelado = valor === "CANCELLED";
     else if (campo === "RECURRENCE-ID") e.troca = data(valor);
     else if (campo === "EXDATE") e.fora.push(...valor.split(",").map(v => +data(v)));
@@ -60,7 +61,7 @@ export function livesEntre(eventos, de, ate) {
     const por = inicio => {
       const fim = new Date(+inicio + duracao);
       if (fim <= de || inicio >= ate || e.fora.includes(+inicio) || (!e.troca && trocas.has(e.uid + +inicio))) return;
-      r.push({ inicio, fim, titulo: e.titulo || "", jogo: e.jogo || "", capa: e.capa || "" });
+      r.push({ inicio, fim, titulo: e.titulo || "", jogo: e.jogo || "", capa: e.capa || "", filme: e.filme || "" });
     };
     if (e.regra?.FREQ !== "WEEKLY") { por(e.inicio); continue; }
     const cada = Number(e.regra.INTERVAL || 1);
@@ -103,7 +104,7 @@ function distancia(a, b) {
    nas 16 horas antes da publicação. Sem live marcada na agenda, vazio. */
 export function jogoDaGravacao(v, eventos) {
   const fim = new Date(v.data), numero = t => t?.match(/(\d{1,4})\s*\/\s*(?:20)?(\d\d)\b/)?.slice(1).map(Number).join("/");
-  const lives = livesEntre(eventos || [], new Date(+fim - 3 * DIA), new Date(+fim + DIA)), n = numero(v.titulo);
+  const lives = livesEntre(eventos || [], new Date(+fim - 3 * DIA), new Date(+fim + DIA)).filter(l => !l.filme), n = numero(v.titulo);
   const live = (n && lives.find(l => numero(l.titulo) === n)) || lives.filter(l => l.inicio <= fim && fim - l.inicio < 16 * 3600000).at(-1);
   return live && !/^(just chatting|só na conversa)$/i.test(live.jogo) ? live.jogo : "";
 }

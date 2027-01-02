@@ -5,7 +5,7 @@ import { CANAL, esc } from "./componentes.js";
 import { antesDeReordenar } from "./animacoes.js";
 import { Roleta } from "./roleta.js";
 import { historia } from "./textos-jogos.js";
-import { cena, nomeDe, linkDe, pontosVotos, textoVoto } from "./pecas.js";
+import { cena, nomeDe, linkDe, pontosVotos, metaDePontos, textoVoto } from "./pecas.js";
 
 /* as primeiras frases, sem cortar no meio */
 function resumo(texto, limite = 190) {
@@ -27,7 +27,7 @@ export function criarOpcoes(box, tipo) {
       <div class="opcao-texto">
         <div class="opcao-nome"><h3 class="n">${nomeDe(j)}</h3><p class="mut s">${esc((jogo ? (j.generos || []).slice(0, 2) : [j.ano, j.duracaoTexto, j.generos?.[0]]).filter(Boolean).join(", "))}</p></div>
         <p>${esc(jogo ? historia(j) : resumo(j.sinopse))}</p>
-        <div class="placar"><p><span class="quantos"><span class="num"></span> <span class="txt"></span></span><span class="mut s">${j.metaVotos} para vencer</span></p><div class="area-pontos"></div></div>
+        <div class="placar"><p><span class="quantos"><span class="num"></span> <span class="txt"></span></span>${j.semMeta ? "" : `<span class="mut s">${j.metaVotos} para vencer</span>`}</p><div class="area-pontos"></div></div>
         <div class="botoes"><a class="botao botao--escuro" href="${CANAL.twitch}" target="_blank" rel="noopener">Vote na Twitch</a>${jogo ? `<a class="botao" href="${linkDe(j)}">Conheça o jogo</a>` : j.imdbUrl ? `<a class="botao" href="${esc(j.imdbUrl)}" target="_blank" rel="noopener">Veja no IMDb</a>` : ""}</div>
       </div>`;
     if (trailer) el.querySelector("button.cena").addEventListener("click", e => {
@@ -53,11 +53,12 @@ export function criarOpcoes(box, tipo) {
         l.el.querySelector(".txt").textContent = comNumero ? texto.replace(/^\d+ /, "") : texto;
         l.el.querySelector(".quantos").classList.toggle("mut", !j.votos);
         l.roleta.definir(j.votos);
-        if (l.votos !== j.votos || l.meta !== j.metaVotos) {
+        const meta = metaDePontos(j);
+        if (l.votos !== j.votos || l.meta !== meta) {
           const area = l.el.querySelector(".area-pontos");
-          area.innerHTML = pontosVotos(j.votos, j.metaVotos, "pontos--resumo");
+          area.innerHTML = pontosVotos(j.votos, meta, "pontos--resumo");
           if (l.votos != null) for (let k = l.votos; k < j.votos; k++) area.firstChild.children[k]?.classList.add("novo");
-          Object.assign(l, { votos: j.votos, meta: j.metaVotos });
+          Object.assign(l, { votos: j.votos, meta });
         }
         if (box.children[i] !== l.el) box.insertBefore(l.el, box.children[i] || null);
       });

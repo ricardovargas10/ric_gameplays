@@ -72,6 +72,10 @@ Páginas estáticas em `public/`, hospedadas na Hostinger. Cada página carrega 
 | `videos.php?canal=` | GET | Vídeos recentes de `gameplays`, `lives` ou `vlogs` | 15 min |
 | `playlists.php` | GET | Playlists do canal, com ano e primeiro episódio | 3 h |
 | `metas.php` | GET | Metas da conta ric_gameplays no incentive.gg (lista pública, sem chave) | 60 s |
+| `cineric.php` | GET | Sessões, datas e filmes do CineRic, com os campos públicos escolhidos um a um em `cineric-notion.php` | 2 min |
+| `parcerias.php` | GET | Jogos com "Parceria?" marcado no Notion | 2 min |
+| `cinefy.php` | GET | Últimos reacts publicados no canal do Cinefy (lista pública, sem chave) | 15 min |
+| `ingresso.php` | GET | Imagem de compartilhamento do CineRic (`/ingresso.jpg`), com o filme da próxima noite | 10 min |
 | `numeros.php` | GET | Números do canal para a página Anuncie | 6 h |
 | `capa.php` | POST | Recebe a imagem de um filme. Exige chave | |
 | `ligar-notion.php` | POST | Guarda o acesso de leitura da agenda. Exige chave | |
@@ -190,3 +194,10 @@ Instagram, WhatsApp, Spotify, LivePix, Cinefy, X e Threads aparecem como links. 
 ## Arquivos de versões anteriores
 
 Continuam no projeto e não fazem parte do site atual: `public/css/site.css`, `public/js/home.js`, `public/js/inicio.js` e `public/js/rodape.js`.
+
+## CineRic e Parcerias
+
+- As duas leituras acontecem no servidor da Hostinger, com a mesma chave da agenda, então funcionam com o PC desligado. Se o Notion não responder, vale a última resposta boa.
+- As bases **CineRic**, **Agenda de Lives**, **Lista de jogos** e a **Biblioteca de filmes** precisam estar ligadas à conexão "Votação" do Notion. Sem a CineRic, as noites aparecem sem o tipo ("Indicação do Ric", mês temático ou pedido).
+- Só os campos da lista em `testes/cineric.mjs` podem ser lidos para essas páginas. Campo novo precisa entrar na lista.
+- O mapa (`public/img/mapa.svg`) foi feito uma vez, com dados do Natural Earth (domínio público). As bandeiras são do projeto circle-flags (licença MIT).

@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import { criarIgdb } from "./lib/igdb.js";
 import { ler, gravar, gravarAgora, gravarPendentes } from "./lib/store.js";
-import { buscarJogos, buscarFilmes } from "./lib/notion.js";
+import { buscarJogos, buscarFilmes, buscarFilmesMarcados } from "./lib/notion.js";
 import { infoFilme, idImdb } from "./lib/filmes.js";
 import { acharAppId, detalhes, limparCache, normalizar } from "./lib/steam.js";
 import { criarTwitch, PREFIXO, PREFIXO_ENTRE, tituloRecompensa } from "./lib/twitch.js";
@@ -40,7 +40,7 @@ votacao.votosEntre = votacao.votosEntre || {};
 votacao.ultimosEntre = votacao.ultimosEntre || [];
 votacao.votosCinema = votacao.votosCinema || {};
 votacao.ultimosCinema = votacao.ultimosCinema || [];
-// cinema é disputa: o primeiro filme a bater a meta vence a rodada e entra na fila de sessões; os outros zeram
+// filmes que venceram na regra antiga (até a versão 3.2.0, o primeiro a bater a meta vencia); hoje a votação só mostra a preferência
 votacao.cinema = votacao.cinema || { fila: [], assistidos: [], rodada: 1 };
 const jaVenceu = id => votacao.cinema.fila.some(x => x.id === id) || votacao.cinema.assistidos.some(x => x.id === id);
 
@@ -50,8 +50,9 @@ const LISTAS = {
   // cada lista tem uma meta só em votos, igual para todos os jogos dela (ajustável no admin)
   principal: { campo: "opcao", votos: "votos", ultimos: "ultimos", zerado: "zeradoEm", prefixo: PREFIXO, prefixosAntigos: ["Série: ", "Voto: "], chave: id => id, itens: () => jogos, custo: () => conta.twitch.custo || 250, metaFixaVotos: () => conta.twitch.metaSeries || 40, prompt: "Seu voto soma pontos para o próximo jogo." },
   entre: { campo: "entreLives", votos: "votosEntre", ultimos: "ultimosEntre", zerado: "zeradoEmEntre", prefixo: PREFIXO_ENTRE, prefixosAntigos: ["Entre lives: "], chave: id => "entre:" + id, itens: () => jogos, custo: () => conta.twitch.custoEntre || 100, semVotacao: true, metaFixaVotos: () => conta.twitch.metaCurtos || 20, prompt: "Seu voto soma pontos para o próximo jogo entre lives." },
-  // Cinema (na live da Twitch, com VOD no Cinefy): filmes da base "Filmes" do Notion, recompensa "Filme: nome do filme"
-  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, disputa: true, itens: () => filmes.filter(f => !jaVenceu(f.id)), custo: () => conta.twitch.custoCinema || 250, metaFixaVotos: () => conta.twitch.metaCinema || 40, prompt: "Seu voto ajuda a escolher o próximo filme da live." }
+  // CineRic: filmes com "Votação?" marcado no Notion, recompensa "Filme: nome do filme". Sem meta: os mais votados têm prioridade e a lista final é do Ric.
+  // Filme que já entrou na Agenda de Lives sai da votação sozinho.
+  cinema: { campo: "opcao", votos: "votosCinema", ultimos: "ultimosCinema", zerado: "zeradoEmCinema", prefixo: "Filme: ", prefixosAntigos: [], chave: id => "filme:" + id, semMeta: true, itens: () => filmes.filter(f => !jaVenceu(f.id) && !filmesMarcados.has(f.id)), custo: () => conta.twitch.custoCinema || 250, metaFixaVotos: () => conta.twitch.metaCinema || 40, prompt: "Seu voto ajuda a escolher o próximo filme da live." }
 };
 const nomeLista = l => (LISTAS[l] ? l : "principal");
 
@@ -65,7 +66,7 @@ function metaDoJogo(j, lista) {
 // Se a meta for aumentada no admin, o que estava guardado acima dela volta a aparecer.
 function votosDe(j, lista) {
   const L = LISTAS[lista];
-  return Math.min(votacao[L.votos][j.id] || 0, L.metaFixaVotos());
+  return L.semMeta ? votacao[L.votos][j.id] || 0 : Math.min(votacao[L.votos][j.id] || 0, L.metaFixaVotos());
 }
 
 // Fila de quem bateu a meta, por votação: a ordem de chegada não muda mais, mesmo que outro jogo
@@ -73,14 +74,14 @@ function votosDe(j, lista) {
 votacao.batidas = votacao.batidas || {};
 const filaDe = lista => (votacao.batidas[lista] = votacao.batidas[lista] || []);
 function posicaoNaFila(id, lista) {
-  const i = LISTAS[lista]?.disputa ? votacao.cinema.fila.findIndex(x => x.id === id) : filaDe(lista).indexOf(id);
+  const i = LISTAS[lista]?.semMeta ? votacao.cinema.fila.findIndex(x => x.id === id) : filaDe(lista).indexOf(id);
   return i < 0 ? null : i;
 }
 // devolve true se a fila mudou (aí as recompensas precisam ser revistas)
 function atualizarFilas() {
   let mudou = false;
   for (const [lista, L] of Object.entries(LISTAS)) {
-    if (L.disputa) continue; // o cinema tem a fila própria de vencedores
+    if (L.semMeta) continue; // filme não tem meta nem fila
     const meta = L.metaFixaVotos(), votos = votacao[L.votos];
     const fila = filaDe(lista).filter(id => (votos[id] || 0) >= meta);
     const novos = Object.keys(votos).filter(id => votos[id] >= meta && !fila.includes(id)).sort((a, b) => votos[b] - votos[a]);
@@ -95,6 +96,7 @@ const salvarVotos = () => gravarAgora("votos.json", votacao);
 
 let jogos = ler("jogos.json", null) || ler("../exemplo/jogos-exemplo.json", []);
 let filmes = ler("filmes.json", []);
+let filmesMarcados = new Set(ler("filmes-marcados.json", [])); // filmes que já têm data na Agenda de Lives
 const filmeInfo = ler("filmes-info.json", {}); // id da página -> capa, sinopse... (TMDB ou Wikipédia)
 const fonteFilmes = { ultimaSync: null, erro: null };
 const fonte = { origem: conta.notion.token ? "notion" : "exemplo", ultimaSync: null, erro: null };
@@ -114,8 +116,8 @@ function jogoPublico(j, lista = "principal") {
     ...metaDoJogo(j, lista),
     ordemMeta: posicaoNaFila(j.id, lista),
     precoSteam: steamInfo[j.id]?.precoCheio ?? null,
-    capa: j.capaNotion || s.capa || null,
-    capaNotion: j.capaNotion || null, // vale mais que a cena escolhida no site
+    capa: capaNoSite(j) || s.capa || null,
+    capaNotion: capaNoSite(j), // vale mais que a cena escolhida no site
     capaVertical: s.capaVertical || null,
     fundo: s.fundo || null,
     sinopse: j.sinopseNotion || s.sinopse || null,
@@ -127,7 +129,7 @@ function jogoPublico(j, lista = "principal") {
     afiliado: !!j.afiliado
   };
 }
-/* capa do filme: o arquivo da coluna Capa no Notion tem link que expira em 1 hora.
+/* capa do filme ou do jogo: a imagem enviada para o Notion tem link que expira em 1 hora.
    O PC baixa uma cópia (data/capas-filmes), entrega em /capas-filmes/... e manda a mesma cópia pra Hostinger. */
 const PASTA_CAPAS = path.join(import.meta.dirname, "data", "capas-filmes");
 fs.mkdirSync(PASTA_CAPAS, { recursive: true });
@@ -143,7 +145,7 @@ async function guardarCapasFilmes() {
   if (guardandoCapas) return;
   guardandoCapas = true;
   let mudou = false;
-  for (const f of filmes) {
+  for (const f of [...filmes, ...jogos]) {
     if (!linkExpira(f.capaNotion)) continue;
     const nome = nomeDaCapa(f);
     const atual = capasFilmes[f.id];
@@ -163,21 +165,25 @@ async function guardarCapasFilmes() {
         });
         if (r.ok) { capasFilmes[f.id].naHostinger = true; mudou = true; }
       }
-    } catch (e) { console.error("Capa do filme " + f.nome + ":", e.message); }
+    } catch (e) { console.error("Capa de " + f.nome + ":", e.message); }
   }
   if (mudou) { gravarAgora("capas-filmes.json", capasFilmes); avisarEstado(); }
   guardandoCapas = false;
 }
-function capaDoFilme(f, i) {
+function capaNoSite(f) {
   const c = capasFilmes[f.id];
   if (c && linkExpira(f.capaNotion) && c.nome === nomeDaCapa(f)) return "/capas-filmes/" + c.nome;
-  if (f.capaNotion && !linkExpira(f.capaNotion)) return f.capaNotion;
+  return f.capaNotion && !linkExpira(f.capaNotion) ? f.capaNotion : null;
+}
+function capaDoFilme(f, i) {
+  const c = capaNoSite(f);
+  if (c) return c;
   return i.capa || f.capaNotion || null; // pôster não entra: é vertical e tem texto
 }
 function filmePublico(f) {
   const i = filmeInfo[f.id] || {};
   return {
-    id: f.id, nome: f.nome, opcao: f.opcao, status: f.status, assistidoEm: f.assistidoEm,
+    id: f.id, nome: f.nome, opcao: f.opcao, assistidoEm: f.assistidoEm,
     ano: f.ano || i.ano || null, duracao: i.duracao || null, generos: f.generos?.length ? f.generos : (i.generos || []), nota: i.nota || null,
     capa: capaDoFilme(f, i), poster: i.poster || null,
     sinopse: f.sinopseNotion || i.sinopse || null,
@@ -247,24 +253,14 @@ function registrarVoto(jogoId, quem, lista = "principal") {
   const j = L.itens().find(x => x.id === jogoId && x[L.campo]);
   if (!j) return false;
   const votos = votacao[L.votos];
-  if (votosDe(j, lista) >= L.metaFixaVotos()) return false; // já bateu a meta: não soma mais
+  if (!L.semMeta && votosDe(j, lista) >= L.metaFixaVotos()) return false; // já bateu a meta: não soma mais
   votos[j.id] = (votos[j.id] || 0) + 1;
   // quantos votos essa pessoa já deu nesse jogo (aparece em "Últimos votos")
   const pessoas = (votacao.porPessoa = votacao.porPessoa || {});
   const doJogo = ((pessoas[lista] = pessoas[lista] || {})[j.id] = pessoas[lista][j.id] || {});
   doJogo[quem] = (doJogo[quem] || 0) + 1;
   votacao[L.ultimos] = [{ quem, jogoId: j.id, jogo: j.nome, n: doJogo[quem], t: Date.now() }, ...votacao[L.ultimos]].slice(0, 30);
-  let bateuMeta = atualizarFilas();
-  if (L.disputa && votos[j.id] >= L.metaFixaVotos()) {
-    // venceu a rodada: vai para a fila de sessões e a próxima rodada começa do zero
-    const r = votacao.cinema.rodada || 1;
-    votacao.cinema.fila.push({ id: j.id, nome: j.nome, ganhouEm: Date.now(), votos: votos[j.id], rodada: r });
-    votacao.cinema.rodada = r + 1;
-    votacao[L.votos] = {};
-    if (votacao.porPessoa) votacao.porPessoa[lista] = {};
-    enviar("vencedor", { lista, jogoId: j.id, jogo: j.nome, rodada: r });
-    bateuMeta = true;
-  }
+  const bateuMeta = atualizarFilas();
   salvarVotos();
   if (bateuMeta) atualizarRecompensasSozinho(); // desliga a recompensa de quem bateu a meta
   const total = L.itens().filter(x => x[L.campo]).reduce((a, x) => a + votosDe(x, lista), 0);
@@ -358,15 +354,18 @@ async function sincronizarNotion() {
 // filmes do cinema (base "Filmes" no Notion); a página precisa estar ligada à integração, como a de jogos
 async function sincronizarFilmes() {
   try {
-    const antes = filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|");
+    const naVotacao = () => LISTAS.cinema.itens().filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|"), antes = naVotacao();
+    const marcados = await buscarFilmesMarcados({ token: conta.notion.token });
     // a base tem séries e animes também; o cinema usa só os filmes
     filmes = (await buscarFilmes({ token: conta.notion.token, databaseId: conta.notion.filmesId || FILMES_PADRAO })).filter(f => (!f.categoria || f.categoria === "Filme") && (f.opcao || jaVenceu(f.id)));
+    filmesMarcados = new Set(marcados);
     gravar("filmes.json", filmes);
+    gravar("filmes-marcados.json", marcados);
     Object.assign(fonteFilmes, { ultimaSync: Date.now(), erro: null });
     avisarEstado();
     completarFilmes();
     guardarCapasFilmes();
-    if (filmes.filter(f => f.opcao).map(f => f.id + f.nome).sort().join("|") !== antes) atualizarRecompensasSozinho();
+    if (naVotacao() !== antes) atualizarRecompensasSozinho(); // filme que entrou na Agenda perde a recompensa na Twitch
   } catch (e) {
     Object.assign(fonteFilmes, { erro: e.message });
   }
@@ -447,7 +446,7 @@ async function completarIgdb() {
 
 /* ---------- servidor ---------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
-const PAGINAS = { "/": "index.html", "/agenda": "agenda.html", "/votacao": "votacao.html", "/series": "votacao.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/cinema": "cinema.html", "/privacidade": "privacidade.html", "/termos": "termos.html" };
+const PAGINAS = { "/": "index.html", "/agenda": "agenda.html", "/votacao": "votacao.html", "/series": "votacao.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/parcerias": "parcerias.html", "/cinema": "cinema.html", "/privacidade": "privacidade.html", "/termos": "termos.html" };
 
 function json(res, codigo, dados) {
   res.writeHead(codigo, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -591,7 +590,7 @@ async function rotaAdmin(req, res, url) {
       if (i < 0) return json(res, 404, { erro: "Filme não está na fila" });
       const [x] = votacao.cinema.fila.splice(i, 1);
       if (r === "cinema/assistido") votacao.cinema.assistidos.push({ ...x, assistidoEm: Date.now() }); // sessão feita
-      salvarVotos(); atualizarRecompensasSozinho(); avisarEstado();          // tirar da fila: volta para a disputa
+      salvarVotos(); atualizarRecompensasSozinho(); avisarEstado();          // tirar da fila: volta para a votação
       return json(res, 200, estadoAdmin());
     }
     if (r === "cinema") {
@@ -744,7 +743,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   // vídeos e números: quem busca é o site na Hostinger; aqui no PC só repassa
-  if (["/api/videos.php", "/api/numeros.php", "/api/live.php", "/api/agenda.php", "/api/playlists.php", "/api/metas.php"].includes(url.pathname)) {
+  if (["/api/videos.php", "/api/numeros.php", "/api/live.php", "/api/agenda.php", "/api/playlists.php", "/api/metas.php", "/api/cineric.php", "/api/parcerias.php", "/api/cinefy.php"].includes(url.pathname)) {
     try {
       const r = await fetch(hostinger.url.replace(/placar\.php$/, url.pathname.split("/").pop()) + url.search);
       res.writeHead(r.status, { "Content-Type": "application/json; charset=utf-8" });
@@ -763,7 +762,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   // arquivos do site (/jogos/nome-do-jogo abre a página do jogo)
-  const arquivo = PAGINAS[url.pathname] || (/^\/jogos\/[a-z0-9-]+\/?$/.test(url.pathname) ? "jogo.html" : url.pathname.slice(1));
+  const arquivo = PAGINAS[url.pathname] || (/^\/jogos\/[a-z0-9-]+\/?$/.test(url.pathname) ? "jogo.html" : /^\/parcerias\/[a-z0-9-]+\/?$/.test(url.pathname) ? "parceria.html" : url.pathname.slice(1));
   const caminho = url.pathname === "/admin" ? ADMIN_HTML : path.resolve(PUBLICO, arquivo);
   if (caminho !== ADMIN_HTML && !caminho.startsWith(PUBLICO + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(caminho, (err, dados) => {

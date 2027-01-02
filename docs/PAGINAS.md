@@ -20,18 +20,20 @@ Os links do canal, o menu e o patrocinador ativo ficam nas constantes `CANAL` e 
 
 | Página | Seções, em ordem | Origem dos dados |
 |---|---|---|
-| **Início** `/` | Abertura · Agenda da semana · Jogo em andamento ou, sem nenhum, a última campanha publicada · Votação de jogos · Cinema, com a próxima sessão e os filmes na frente · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
+| **Início** `/` | Abertura · Agenda da semana · Jogo em andamento ou, sem nenhum, a última campanha publicada · Votação de jogos · CineRic, com o filme da próxima noite e os que estão na frente da votação · 3 vídeos recentes, com a playlist e o ano · Convites | Situação da live, agenda, placar, vídeos e playlists |
 | **Agenda** `/agenda` | Botões para salvar no iPhone, Mac ou Google Agenda e próxima live · Calendário de domingo a sábado, com botões para mudar de semana · Gravações das lives anteriores | Agenda, lista de jogos e vídeos do canal de lives |
 | **Jogos** `/jogos` | Etapas com a quantidade de jogos · Jogos em andamento · Lista por situação: na votação, na fila, toda semana (com os servidores de Hytale), de vez em quando, zerados e em pausa. Situação vazia fica oculta | Placar, lista de jogos e playlists |
 | **Todos os jogos** `/biblioteca` | Busca por nome, filtro por gênero e tabela com gênero, ano e situação nas lives | Lista de jogos |
 | **Página do jogo** `/jogos/<nome>` | Imagem, situação no canal, próxima live do jogo, primeiro e último episódio, etapa atual, resumo, ficha, loja oficial, episódios recentes e outros jogos | Lista de jogos, agenda, playlists e vídeos |
 | **Votação** `/votacao` | Como votar · Jogos na disputa, todos do mesmo tamanho, com um ponto por voto · Etapas do jogo no canal · Últimos votos | Placar |
-| **Cinema** `/cinema` | Como votar · Próximas sessões · Filmes na disputa, com trailer e resumo · Metas de filme do incentive.gg · Últimos votos · Filmes já assistidos. As sessões são transmitidas na live da Twitch, e o VOD fica no Cinefy | Placar e metas |
+| **Cinema (CineRic)** `/cinema` | Topo com o ingresso do próximo react · Próximos reacts (5 sextas e os pedidos em outros dias) · React da semana · Três caminhos até o react · Mês temático, conforme o Status no Notion · Votação · Cinefy, com o último react publicado · Incentive · Reacts que já passaram · Perguntas · Comunidade | `api/cineric.php`, `api/cinefy.php`, `api/metas.php` e placar |
 | **Vídeos** `/videos` | Os três canais · Vídeos mais recentes · Campanhas por jogo, com o primeiro e o último episódio · Lives completas · Vlogs | Vídeos dos três canais, playlists e agenda |
 | **Links** `/links` | Último vídeo ou "Ao vivo agora", lives, canais, redes, comunidade, e-mail com cópia em um clique e "Sobre o Ric" | Situação da live e vídeos |
 | **Sobre** `/sobre` | Apresentação, formas de participar, equipamentos e a Temeron | Texto fixo |
 | **Apoie** `/apoie` | Inscrição nos três canais, Twitch e compartilhamento · LivePix, sub e Cinefy · Metas do incentive.gg · Como ganhar RicPoints | Texto fixo e metas |
-| **Anuncie** `/anuncie` | Formatos e pedido do mídia kit por e-mail | Texto fixo |
+| **Anuncie** `/anuncie` | Formatos · Mapa com os países dos estúdios parceiros · Pedido do mídia kit por e-mail | Texto fixo e `api/parcerias.php` |
+| **Parcerias** `/parcerias` | O que o estúdio recebe · Jogos · Perguntas (ocultas até o Ric responder) · Contato | `api/parcerias.php` e `dados/parcerias.json` |
+| **Parceria** `/parcerias/<jogo>` | Capa, estúdio, país, vídeo, cortes, Steam e ficha | Os mesmos da página Parcerias |
 | **Privacidade** e **Termos** | Política de privacidade (LGPD) e regras de uso | Texto fixo |
 | **404** | Aviso com links para a Início e para Jogos, com status 404 | Texto fixo |
 
@@ -58,7 +60,7 @@ O telão usa sempre o tema claro, reserva o canto superior direito para a câmer
 - O calendário mostra só as lives marcadas no Notion. Dia sem marcação fica vazio.
 - A semana vai de domingo a sábado, no horário de Brasília.
 - Live sem horário definido aparece às 19h.
-- A capa vem da lista de jogos ou, nas sessões de cinema, da ficha do filme.
+- A capa vem da lista de jogos ou, no CineRic, da ficha do filme.
 - Um dia pode ter mais de uma live, em ordem de horário.
 
 ## Redirecionamentos
@@ -68,3 +70,11 @@ O telão usa sempre o tema claro, reserva o canto superior direito para a câmer
 | `/series` | `/votacao` |
 | `/frequentes` | `/jogos#frequentes` |
 | `/admin` | `/` (o painel existe só no computador do canal) |
+
+## Site em inglês
+
+- O botão EN/PT do topo troca o idioma do site inteiro e guarda a escolha no navegador (`js/idioma.js`). O desenho é o mesmo.
+- Os textos em inglês ficam em `public/js/textos-en.js`: à esquerda a frase em português, à direita a tradução. Datas, votos e nomes de jogos seguem as regras do fim do arquivo.
+- Mudou um texto em português? Mude a tradução junto. `testes/traducao.mjs` acusa o que ficou sem tradução nas páginas.
+- Para mandar um link já em inglês, use `/en/` antes da página: `ricgameplays.com.br/en/parcerias`.
+- Títulos de vídeos continuam em português, como estão no YouTube.

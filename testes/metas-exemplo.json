@@ -34,5 +34,14 @@
     "url": "https://incentive.gg/ric_gameplays",
     "atual": 106850,
     "alvo": 1200000
+  },
+  {
+    "id": "mes",
+    "nome": "Mês do Terror",
+    "texto": null,
+    "imagem": null,
+    "url": "https://incentive.gg/ric_gameplays",
+    "atual": 6200,
+    "alvo": 20000
   }
 ]

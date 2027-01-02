@@ -65,7 +65,7 @@ erDiagram
 |---|---|---|
 | Data | Data | Dia da live. Com horário, vale o horário marcado. Sem horário, 19h. Um intervalo de dias cria uma live por dia |
 | Jogo | Relação com Ideias de jogos | Nome e capa da live |
-| Filme | Relação com a biblioteca de filmes | Nome e capa da sessão de cinema |
+| Filme | Relação com a biblioteca de filmes | O filme do CineRic, às 21h |
 | Nome | Título | Usado em live sem jogo nem filme |
 | Nome do jogo, Nome do filme e Capa do filme | Automáticas | Preenchidas pelas relações |
 
@@ -89,7 +89,7 @@ Cada gravação usa um arquivo temporário, trocado só no final, para não perd
 ```jsonc
 {
   "votos": { "<id do jogo>": 12 },          // votação de jogos
-  "votosCinema": { "<id do filme>": 5 },    // rodada atual do cinema
+  "votosCinema": { "<id do filme>": 5 },    // votos dos filmes, sem meta
   "ultimos": [{ "quem": "nome", "jogoId": "…", "jogo": "…", "n": 2, "t": 1798560000000 }],
   "porPessoa": { "principal": { "<id do jogo>": { "nome": 2 } } },
   "batidas": { "principal": ["<id do jogo>"] },   // fila, na ordem em que cada jogo atingiu a meta

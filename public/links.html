@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
 <link rel="stylesheet" href="/css/ponto.css">
 <link rel="modulepreload" href="/js/animacoes.js">
 <link rel="modulepreload" href="/js/medicao.js">
@@ -43,7 +44,7 @@
   <div class="links-pilha">
     <a class="link" style="--cor: #FF0000; --letra: #FFF" href="https://youtube.com/@ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>YouTube Gameplays</b><span>@ric_gameplays</span></span></a>
     <a class="link" style="--cor: #FF0000; --letra: #FFF" href="https://youtube.com/@o_ricardocarvalho" target="_blank" rel="noopener"><span class="link-icone" data-icone="youtube"></span><span class="link-textos"><b>YouTube Vlogs</b><span>@o_ricardocarvalho</span></span></a>
-    <a class="link" style="--cor: #111; --letra: #FFF" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="cinefy"></span><span class="link-textos"><b>Cinefy</b><span>Reassista aos filmes e séries</span></span></a>
+    <a class="link" style="--cor: #111; --letra: #FFF" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener"><span class="link-icone" data-icone="cinefy"></span><span class="link-textos"><b>Cinefy</b><span>Reassista aos reacts</span></span></a>
   </div>
 
   <p class="links-grupo">Siga nas redes</p>
@@ -111,7 +112,7 @@ async function atualizar() {
   const [v] = await videos("gameplays");
   if (!v) return;
   a.href = v.url;
-  caixa.innerHTML = `<img src="${esc(v.thumb.replace("hqdefault", "maxresdefault"))}" data-reserva="${esc(v.thumb)}" alt=""><span class="toca"></span>`;
+  caixa.innerHTML = `<img src="https://i.ytimg.com/vi_webp/${esc(v.id)}/sddefault.webp" data-reserva="${esc(v.thumb)}" alt="" fetchpriority="high"><span class="toca"></span>`;
   $("destaqueTitulo").textContent = tituloVideo(v.titulo);
 }
 atualizar();
