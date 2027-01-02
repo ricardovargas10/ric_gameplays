@@ -28,6 +28,7 @@ if ($status !== 200 || !isset($d['results'])) {
   if (is_file($cache)) { mostrar(file_get_contents($cache)); exit; }
   http_response_code(502); exit;
 }
-$ics = montarCalendario($d['results'], $token, is_file($lives) ? (json_decode(file_get_contents($lives), true) ?: []) : []);
+$visto = is_file("$dados/estado.json") ? filemtime("$dados/estado.json") : null; // com o programa aberto, o placar chega pelo menos a cada 5 minutos
+$ics = montarCalendario($d['results'], $token, is_file($lives) ? (json_decode(file_get_contents($lives), true) ?: []) : [], $visto);
 file_put_contents($cache, $ics);
 mostrar($ics);
