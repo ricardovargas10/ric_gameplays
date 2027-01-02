@@ -280,6 +280,9 @@ a:hover > .cena .toca, .cena:hover .toca { transform: scale(1.1); }
 .links .lead { margin: 10px auto 0; max-width: 24em; } .links .video-pe { justify-content: center; }
 .links-grupo { display: flex; align-items: center; gap: 16px; margin: 36px 0 14px; font-weight: 600; } .links-grupo::before, .links-grupo::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .links-pilha { display: grid; gap: 10px; }
+.links-horario { justify-content: center; margin: 40px 0 16px; color: var(--ink); }
+.links-sobre { padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); } .links-sobre p { margin-top: 8px; color: var(--mut); }
+.links-rodape { margin-top: 24px; }
 .link { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 68px; padding: 10px 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--line-2); transition: background-color .25s, color .25s, border-color .25s, transform .3s var(--anda); }
 .link-icone { width: 44px; height: 44px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; transition: background-color .25s; } .link-textos { grid-column: 2; }
 .link-textos b { display: block; font-weight: 600; line-height: 1.3; } .link-textos span { display: block; font-size: var(--s); color: var(--mut); transition: color .25s; }
@@ -327,5 +330,6 @@ img.carregando { opacity: 0; }
   .videos:not(.videos--fixos) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding: 0 20px; scrollbar-width: none; } .videos::-webkit-scrollbar { display: none; }
   .videos--fixos { grid-template-columns: minmax(0, 1fr); } .videos--um > :first-child { grid-column: auto; } .videos--um > :first-child .cena { min-height: 0; flex: none; } .videos .video { scroll-snap-align: start; } .videos--um > :first-child h3 { font-size: var(--m); letter-spacing: 0; } .videos--um > :first-child .botao { display: none; }
 }
-@media (max-width: 380px) { .menu-baixo a { padding: 10px 11px; font-size: 15px; } }
+@media (max-width: 480px) { .menu-baixo a { padding: 10px 11px; font-size: 15px; } }
+@media (max-width: 380px) { .menu-baixo a { padding: 10px 8px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }

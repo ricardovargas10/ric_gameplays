@@ -35,7 +35,8 @@ const CANAL = {
 const MENU = [
   { id: 'agenda', rotulo: 'Agenda',  href: '/agenda' },
   { id: 'jogos',  rotulo: 'Jogos',   href: '/jogos' },    /* abas: Jogos do canal e Todos os jogos (/biblioteca) */
-  { id: 'votacao', rotulo: 'Votação', href: '/votacao' }, /* abas: Jogos e Cinema (/cinema) */
+  { id: 'votacao', rotulo: 'Votação', href: '/votacao' }, /* abas: Jogos e Filmes (/cinema) */
+  { id: 'cinema', rotulo: 'Cinema',  href: '/cinema' },
   { id: 'videos', rotulo: 'Vídeos',  href: '/videos' },
   { id: 'sobre',  rotulo: 'Sobre',   href: '/sobre' },
   { id: 'anuncie', rotulo: 'Anuncie', href: '/anuncie' }
