@@ -2,46 +2,114 @@
 <html lang="pt-BR" data-tema="claro" data-lista="cinema">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vote no próximo filme · Ric Gameplays</title>
-<meta name="description" content="Escolha o próximo filme das lives com os seus RicPoints. O vencedor é transmitido na Twitch, e o VOD vai para o Cinefy.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CineRic: react de filme ao vivo, toda sexta · Ric Gameplays</title>
+<meta name="description" content="Toda sexta, às 21h, o Ric reage a um filme ao vivo na Twitch e conversa com o chat do começo ao fim. Veja o react da semana e vote nos próximos.">
+<link rel="canonical" href="https://ricgameplays.com.br/cinema">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ric Gameplays">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://ricgameplays.com.br/cinema">
+<meta property="og:title" content="CineRic: react de filme ao vivo, toda sexta">
+<meta property="og:description" content="Às 21h, na Twitch, com o chat comentando do começo ao fim. Veja o react da semana.">
+<meta property="og:image" content="https://ricgameplays.com.br/ingresso.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ingresso do próximo react do CineRic">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inconsolata-regular.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
 <link rel="stylesheet" href="/css/ponto.css">
+<link rel="stylesheet" href="/css/cineric.css">
 <link rel="modulepreload" href="/js/animacoes.js">
 <link rel="modulepreload" href="/js/medicao.js">
+<link rel="modulepreload" href="/js/pagina-cinema.js">
+<link rel="modulepreload" href="/js/cineric-dados.js">
+<link rel="modulepreload" href="/js/ingresso.js">
+<link rel="modulepreload" href="/js/opcoes.js">
+<link rel="modulepreload" href="/js/pecas.js">
+<link rel="modulepreload" href="/js/ao-vivo.js">
+<link rel="modulepreload" href="/js/util.js">
+<link rel="modulepreload" href="/js/agenda-dados.js">
+<link rel="preload" href="/img/cineric/papel.webp" as="image">
 <script type="module" blocking="render" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="cinema"></ric-topo>
 
 <main>
-<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Vote no próximo filme que vamos assistir juntos</h1><p class="lead">O filme vencedor será transmitido na Twitch, mas você poderá reassistir o VOD no Cinefy!</p><div class="botoes"><a class="botao botao--principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Vote na Twitch</a><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div><div class="aviso-topo" id="vencedor" hidden></div></div>
-    <div class="quadro" id="como-votar"><h2 class="n">Como votar</h2><ol class="passos">
-        <li><h3 class="m">Assista às lives na Twitch</h3><p>Você recebe RicPoints, os pontos do canal, enquanto assiste.</p></li>
-        <li><h3 class="m">Escolha o seu filme no chat</h3><p>Abra as recompensas do chat durante a live e clique em "Filme: nome do filme". Cada voto custa <span class="custo-voto">250</span> RicPoints.</p></li>
-        <li><h3 class="m">Assista à sessão com a gente</h3><p>O primeiro filme com <span class="meta-votos">80</span> votos vence, e uma nova votação começa.</p></li></ol></div></div></div></section>
+<section class="abre cine-abre"><div class="w"><div class="cartaz">
+  <div class="cartaz-texto">
+    <span class="cine-logo" role="img" aria-label="CineRic"></span>
+    <p class="cartaz-vivo" id="vivo" hidden>CineRic ao vivo agora</p>
+    <h1 class="g">Toda sexta tem react de filme ao vivo</h1>
+    <p class="lead">A partir das 21h, o Ric reage a um filme escolhido com a comunidade e conversa com o chat do começo ao fim. A live abre às 19h, na Twitch, e é aberta para todo mundo.</p>
+    <div class="botoes"><a class="botao botao--principal" id="live" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Vem pra live</a><a class="botao" id="salvar" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fricgameplays.com.br%2Fapi%2Fagenda.php%3Fcineric%3D1" target="_blank" rel="noopener">Salve na agenda</a></div>
+  </div>
+  <div class="cartaz-ingresso" id="ingresso"><div class="ingresso ingresso--espera"><img class="ingresso-rosto" src="/img/cineric/mascote.webp" alt="" width="76" height="85"><span class="cine-logo" aria-hidden="true"></span></div></div>
+  <div class="cartaz-foto"><img src="/img/cineric/foto.webp" srcset="/img/cineric/foto-p.webp 640w, /img/cineric/foto.webp 1280w" sizes="(max-width: 1080px) 100vw, 1100px" width="1280" height="720" alt="Ric de óculos 3D, no meio de uma chuva de pipoca" fetchpriority="high"></div>
+</div></div></section>
 
-  <section class="sec" id="secFila" hidden><div class="w">
-    <div class="sec-topo"><div><h2 class="l">Próximas sessões</h2></div></div><ul class="lista" id="fila"></ul></div></section>
+  <section class="sec cinza" id="proximas"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Próximos reacts</h2><p class="lead">A live abre às 19h com jogo e conversa. Às 21h, começa o CineRic.</p></div></div>
+    <p class="aviso-calmo" id="semNotion" hidden>A lista não carregou agora. Acompanhe no <a class="liga" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener">Discord</a> ou volte em alguns minutos.</p>
+    <ul class="noites" id="noites"></ul></div></section>
 
-  <section class="sec cinza"><div class="w"><div class="sec-topo"><div><h2 class="l">Escolha entre estes filmes</h2><p class="mut" style="margin-top: 6px">Cada ponto vermelho é um voto. <span id="atualizado"></span>.</p></div><nav class="abas" aria-label="Votações"><a href="/votacao">Jogos</a><a href="/cinema" aria-current="page">Filmes</a></nav></div>
-    <div class="opcoes" id="opcoes"></div></div></section>
+  <section class="sec" id="secFilme" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">React da semana</h2></div></div><div class="filme" id="filme"></div></div></section>
 
-  <!-- metas de filme criadas no incentive.gg; some quando não há nenhuma -->
-  <section class="sec" id="secMetas" hidden><div class="w">
-    <div class="sec-topo"><div><h2 class="l">Complete uma meta e garanta a sessão do filme</h2><p class="lead">Contribua com um Pix pelo Incentive. O filme que alcançar a meta é transmitido na live.</p></div><a class="botao" href="https://incentive.gg/ric_gameplays" target="_blank" rel="noopener">Veja todas as metas</a></div>
-    <div class="opcoes" id="metas"></div></div></section>
+  <section class="sec cinza" id="como-funciona"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Três caminhos até o próximo react</h2></div></div>
+    <div class="grade">
+      <article class="bloco bloco--cine"><h3 class="n">Indicação do Ric</h3><p>O Ric escolhe o filme da semana e descobre ao vivo se acertou. Siga o canal na Twitch para dar a sua opinião no chat.</p></article>
+      <article class="bloco bloco--papel"><h3 class="n">Mês temático</h3><p>Um tema, quatro filmes e quatro sextas seguidas de react. A comunidade ajuda a montar a lista, e a meta de apoio tira o mês do papel.</p></article>
+      <article class="bloco bloco--preto"><h3 class="n">Pedido da comunidade</h3><p>Aquele filme que você sempre quis ver o Ric reagindo também pode entrar. Mande o título no Discord e combine o dia.</p></article>
+    </div></div></section>
 
-  <section class="sec" id="secVotos" hidden><div class="w">
-    <div class="sec-topo"><div><h2 class="l">Veja quem já votou</h2></div></div><ul class="lista" id="votos"></ul></div></section>
+  <section class="sec" id="mes-tematico"><div class="w" id="mes"></div></section>
+
+  <section class="sec cinza" id="votacao"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Escolha o filme que merece react</h2><p class="lead">Você ganha RicPoints enquanto assiste às lives na Twitch. Abra as recompensas do chat, encontre o seu filme e troque <span class="custo-voto">250</span> pontos por um voto.</p><p class="regra">Os mais votados têm prioridade, e a lista final é do Ric.</p></div></div>
+    <div class="opcoes" id="opcoes"></div>
+    <p class="mut s" style="margin-top: 18px" id="atualizado"></p>
+    <div class="sugira" id="sugira" hidden><p class="n">Qual filme está faltando nesta lista?</p><a class="botao botao--escuro" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener">Sugira no Discord</a></div>
+    <div id="secVotos" hidden style="margin-top: 40px"><h3 class="n" style="margin-bottom: 12px">Veja quem já votou</h3><ul class="lista" id="votos"></ul></div></div></section>
+
+  <!-- o último react publicado vem sozinho do Cinefy (api/cinefy.php) -->
+  <section class="sec" id="cinefy"><div class="w"><div class="cinefy">
+      <div class="cinefy-video" id="reacts"></div>
+      <div class="cinefy-texto"><img src="/img/cinefy.webp" alt="Cinefy" width="360" height="213" loading="lazy"><h2 class="l">Perdeu a live? O react está no Cinefy</h2><p>No dia seguinte ao CineRic, o react completo entra no canal do Ric no Cinefy. Assine, escolha a melhor hora e assista com calma.</p><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div>
+    </div></div></section>
+
+  <section class="sec cinza" id="incentive"><div class="w"><div class="lado">
+      <div><h2 class="l">Já mandou um Pix pelo LivePix? O&nbsp;Incentive é&nbsp;parecido</h2><p class="lead">A diferença é a meta: o seu Pix entra em uma barra de progresso, e todo mundo vê quanto falta para o próximo mês temático sair.</p><div class="botoes"><a class="botao botao--principal" href="https://incentive.gg/ric_gameplays" target="_blank" rel="noopener">Apoie pelo Incentive</a></div></div>
+      <dl class="ficha confianca">
+          <div><dt class="m">O que é</dt><dd>Uma plataforma de apoio para quem faz live, dos mesmos criadores do Cinefy.</dd></div>
+          <div><dt class="m">Como você paga</dt><dd>Por Pix, no aplicativo do seu banco. Ninguém pede os dados do seu cartão.</dd></div>
+          <div><dt class="m">Quem recebe</dt><dd>O Ric. A página aparece com o nome Ricardo Carvalho, e o Incentive pede a verificação de identidade de quem recebe.</dd></div>
+          <div><dt class="m">Onde conferir</dt><dd>O único endereço do Ric é <a class="liga" href="https://incentive.gg/ric_gameplays" target="_blank" rel="noopener">incentive.gg/ric_gameplays</a>. Para dúvidas com pagamento, escreva para <a class="liga" href="mailto:suporte@incentive.gg">suporte@incentive.gg</a>.</dd></div></dl>
+    </div></div></section>
 
   <section class="sec" id="secVistos" hidden><div class="w">
-    <div class="sec-topo"><div><h2 class="l">Filmes que já assistimos</h2><p class="lead">Reassista às sessões no Cinefy.</p></div><a class="botao" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Assista no Cinefy</a></div><ul class="lista" id="vistos"></ul></div></section>
+    <div class="sec-topo"><div><h2 class="l">Reacts que já passaram por aqui</h2></div></div><ul class="noites" id="vistos"></ul></div></section>
 
-  <section class="sec"><div class="w"><ric-convites discord="Sugira filmes e séries, combine votos e converse sobre as sessões."></ric-convites></div></section>
+  <section class="sec" id="perguntas"><div class="w"><div class="lado">
+      <div><h2 class="l">Perguntas frequentes</h2></div>
+      <div class="perguntas">
+        <details><summary>Preciso pagar para assistir à live?</summary><p>Não. A live é aberta para todo mundo, e o apoio é opcional.</p></details>
+        <details><summary>Para onde vai o apoio?</summary><p>Para o canal. Ele ajuda a manter as lives no ar.</p></details>
+        <details><summary>E se a meta não bater?</summary><p>A meta não tem prazo e continua aberta até bater. Enquanto isso, o Ric escolhe o filme de cada sexta. Os apoios não são devolvidos.</p></details>
+        <details><summary>Posso sugerir um filme?</summary><p>Pode. Mande o título no <a class="liga" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener">Discord</a>.</p></details>
+        <details><summary>Perdi a live. Onde encontro o react?</summary><p>No <a class="liga" href="https://cinefy.gg/ric_gameplays" target="_blank" rel="noopener">Cinefy</a>, a partir do dia seguinte. O react é liberado para assinantes.</p></details>
+        <details><summary>O Incentive é confiável?</summary><p>O pagamento é por Pix, sem dados de cartão, e a plataforma é dos mesmos criadores do Cinefy. Antes de pagar, confira o endereço: a única página do Ric é incentive.gg/ric_gameplays.</p></details>
+        <details><summary>Como cancelo a assinatura do Cinefy?</summary><p>Pela sua conta, no ícone da coroa. Quem paga por Pix não tem renovação automática.</p></details>
+      </div></div></div></section>
+
+  <section class="sec cinza"><div class="w"><ric-convites so="discord whatsapp" discord="Sugira filmes, combine votos e continue a conversa depois que a live acaba." whatsapp="Receba o aviso do CineRic e das outras lives. Seu número não aparece para outras pessoas."></ric-convites></div></section>
 </main>
 
 <ric-rodape></ric-rodape>

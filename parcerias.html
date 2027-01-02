@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parcerias com estúdios de jogos · Ric Gameplays</title>
+<meta name="description" content="Um vídeo completo, cortes para três redes, uma live e uma página própria para o seu jogo. Conheça a parceria com o Ric Gameplays.">
+<link rel="canonical" href="https://ricgameplays.com.br/parcerias">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ric Gameplays">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Seu jogo no Ric Gameplays">
+<meta property="og:description" content="Um vídeo completo, cortes para três redes, uma live e uma página própria para o seu jogo. Conheça a parceria com o Ric Gameplays.">
+<meta property="og:image" content="https://ricgameplays.com.br/img/og/parcerias.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Seu jogo no Ric Gameplays">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
+<link rel="stylesheet" href="/css/ponto.css">
+<link rel="stylesheet" href="/css/parcerias.css">
+<link rel="modulepreload" href="/js/animacoes.js">
+<link rel="modulepreload" href="/js/medicao.js">
+<link rel="preload" href="/api/parcerias.php" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/dados/parcerias.json" as="fetch" crossorigin="anonymous">
+<script type="module" blocking="render" src="/js/componentes.js"></script>
+</head>
+<body>
+<ric-topo pagina="parcerias"></ric-topo>
+
+<main>
+<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Seu jogo apresentado para o público brasileiro</h1><p class="lead">O Ric reúne os amigos, joga o que você criou e transforma a partida em vídeo, cortes e live. O estúdio recebe os links de tudo o que foi ao ar.</p><div class="botoes"><a class="botao botao--principal" href="mailto:contato.ricgameplays@gmail.com">Apresente o seu jogo</a><a class="botao" href="#jogos">Veja as parcerias</a></div></div>
+    <div class="cena cena--solta"><img src="/img/ric-live.webp" alt="Ric durante uma live" fetchpriority="high"></div></div></div></section>
+
+  <section class="sec cinza" id="recebe"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Uma partida, quatro formas de ser descoberto</h2></div></div>
+    <ul class="entregas"><li><b>Vídeo completo</b><p>Cerca de 40 minutos de gameplay editado no YouTube, para quem quer conhecer o jogo antes de comprar.</p></li><li><b>Cortes</b><p>Os melhores momentos viram vídeos curtos no YouTube, no TikTok e no Instagram. Christmasing Around rendeu 14.</p></li><li><b>Live</b><p>Cerca de 1 hora de jogo ao vivo, com o chat reagindo e perguntando em tempo real.</p></li><li><b>Página própria</b><p>O jogo ganha um espaço neste site, com o vídeo, os cortes e o link direto para a Steam.</p></li></ul></div></section>
+
+  <!-- um cartão por jogo com "Parceria?" marcado no Notion -->
+  <section class="sec" id="jogos"><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Estúdios que já levaram o jogo para o canal</h2><p class="lead" id="total" hidden></p></div></div>
+    <div class="grade parceiros" id="jogos-parceiros" aria-live="polite"></div></div></section>
+
+  <!-- as respostas ainda não foram escritas pelo Ric: a seção fica escondida até lá (tire o "hidden") -->
+  <section class="sec cinza" id="perguntas" hidden><div class="w"><div class="lado">
+      <div><h2 class="l">Perguntas frequentes</h2></div>
+      <div class="perguntas">
+        <details><summary>O Ric cobra?</summary><p></p></details>
+        <details><summary>Quantas chaves são necessárias?</summary><p></p></details>
+        <details><summary>Em quanto tempo o conteúdo é publicado?</summary><p></p></details>
+        <details><summary>O estúdio aprova o vídeo antes?</summary><p></p></details>
+        <details><summary>Posso usar os vídeos nas redes do estúdio?</summary><p></p></details>
+      </div></div></div></section>
+
+  <section class="sec cinza" id="contato"><div class="w"><div class="bloco bloco--rosa bloco--faixa"><div><h2 class="l">O próximo jogo desta lista pode ser o seu</h2><p>Jogos cooperativos e de grupo rendem muito por aqui, e playtests também são bem-vindos. Escreva em português ou inglês para <a class="liga" href="mailto:contato.ricgameplays@gmail.com">contato.ricgameplays@gmail.com</a>.</p></div><a class="botao botao--escuro" href="mailto:contato.ricgameplays@gmail.com">Escreva para o Ric</a></div>
+    <p class="mut" style="margin-top: 22px">Sua marca é de outra área? <a class="liga" href="/anuncie">Veja como anunciar no canal</a>.</p></div></section>
+</main>
+
+<ric-rodape></ric-rodape>
+<script type="module" src="/js/pagina-parcerias.js"></script>
+</body>
+</html>

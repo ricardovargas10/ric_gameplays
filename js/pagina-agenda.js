@@ -13,7 +13,7 @@ function desenhar() {
   $("semana").innerHTML = calendario(dias, jogos);
   $("periodo").textContent = periodo(inicio);
   $("vazia").hidden = eventos === undefined || quantas > 0;
-  if (v) $("proxima").innerHTML = cartaoProxima(v, jogos, CANAL.twitch);
+  if (v) $("proxima").innerHTML = cartaoProxima(v, jogos, CANAL.twitch, eventos);
 }
 $("anterior").addEventListener("click", () => { pular--; desenhar(); });
 $("seguinte").addEventListener("click", () => { pular++; desenhar(); });

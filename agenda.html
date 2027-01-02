@@ -9,16 +9,24 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
 <link rel="stylesheet" href="/css/ponto.css">
 <link rel="modulepreload" href="/js/animacoes.js">
 <link rel="modulepreload" href="/js/medicao.js">
+<link rel="modulepreload" href="/js/pagina-agenda.js">
+<link rel="modulepreload" href="/js/agenda.js">
+<link rel="modulepreload" href="/js/agenda-dados.js">
+<link rel="modulepreload" href="/js/pecas.js">
+<link rel="modulepreload" href="/js/ao-vivo.js">
+<link rel="modulepreload" href="/js/util.js">
+<link rel="preload" href="/api/agenda.php" as="fetch" crossorigin="anonymous">
 <script type="module" blocking="render" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="agenda"></ric-topo>
 
 <main>
-<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Confira os jogos e os horários das próximas lives</h1><p class="lead">Salve a agenda no celular e receba cada live marcada direto no seu calendário. Os horários são de Brasília.</p><div class="botoes" id="adicionar"><a class="botao botao--principal" href="webcal://ricgameplays.com.br/api/agenda.php">Salve no iPhone ou Mac</a><a class="botao" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fricgameplays.com.br%2Fapi%2Fagenda.php" target="_blank" rel="noopener">Salve no Google Agenda</a></div></div>
+<section class="abre"><div class="w"><div class="abre-grade"><div><h1 class="g">Confira os jogos e os horários das próximas lives</h1><p class="lead">Salve no Google Agenda e receba cada live marcada direto no seu calendário. Os horários são de Brasília.</p><div class="botoes" id="adicionar"><a class="botao botao--principal" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fricgameplays.com.br%2Fapi%2Fagenda.php" target="_blank" rel="noopener">Salve na agenda</a></div></div>
     <article class="cartao" id="proxima"><div class="cena"><img src="/img/ric-live.webp" alt=""></div><div class="video-pe" style="align-items: flex-end"><div><p class="rotulo">Próxima live</p><h2 class="n" style="margin-top: 4px">Em breve</h2><p class="mut">Me siga na Twitch para receber o aviso.</p></div><a class="botao botao--escuro" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Me siga na Twitch</a></div></article></div></div></section>
 
   <section class="sec cinza"><div class="w">

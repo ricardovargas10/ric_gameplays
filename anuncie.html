@@ -9,7 +9,9 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
 <link rel="stylesheet" href="/css/ponto.css">
+<link rel="stylesheet" href="/css/mapa.css">
 <link rel="modulepreload" href="/js/animacoes.js">
 <link rel="modulepreload" href="/js/medicao.js">
 <script type="module" blocking="render" src="/js/componentes.js"></script>
@@ -18,18 +20,28 @@
 <ric-topo pagina="anuncie"></ric-topo>
 
 <main>
-<section class="abre"><div class="w"><div class="abre-grade abre-grade--texto"><h1 class="g">Anuncie sua marca nas lives, nos vídeos e no site do Ric</h1><div><p class="lead">Apresente seu produto para quem acompanha o canal e participa das votações. Toda ação é identificada como patrocínio.</p><div class="botoes"><a class="botao botao--principal" href="mailto:contato.ricgameplays@gmail.com?subject=Quero%20anunciar%20no%20Ric%20Gameplays">Peça o mídia kit</a></div></div></div></div></section>
+<section class="abre"><div class="w"><div class="abre-grade abre-grade--texto"><h1 class="g">Sua marca nas lives, nos vídeos e no site do Ric</h1><div><p class="lead">Apresente seu produto para uma comunidade que assiste, comenta e decide o que vem nas próximas lives. Todo anúncio é identificado como patrocínio.</p><div class="botoes"><a class="botao botao--principal" href="mailto:contato.ricgameplays@gmail.com">Peça o mídia kit</a></div></div></div></div></section>
 
   <section class="sec cinza"><div class="w">
     <div class="lado"><div><h2 class="l">Escolha onde a sua marca vai aparecer</h2><p class="lead">Os valores são definidos de acordo com o formato e o período.</p></div><dl class="ficha">
-      <div><dt class="m" style="color: var(--ink)">Nas lives</dt><dd style="font-weight: 400">O Ric apresenta sua marca durante a transmissão e compartilha o link no chat.</dd></div>
-      <div><dt class="m" style="color: var(--ink)">Nos vídeos</dt><dd style="font-weight: 400">Sua marca é apresentada em um episódio do canal Ric Gameplays.</dd></div>
-      <div><dt class="m" style="color: var(--ink)">No site</dt><dd style="font-weight: 400">Seu anúncio aparece na página inicial e nas páginas de jogos.</dd></div>
-      <div><dt class="m" style="color: var(--ink)">Na comunidade</dt><dd style="font-weight: 400">Sorteios, chaves de jogos e desafios com quem participa do Discord.</dd></div></dl></div></div></section>
+      <div><dt class="m" style="color: var(--ink)">Nas lives</dt><dd style="font-weight: 400">O Ric apresenta sua marca ao vivo e compartilha o link no chat. Se preferir, o logo fica fixo na tela durante toda a live.</dd></div>
+      <div><dt class="m" style="color: var(--ink)">Nos vídeos</dt><dd style="font-weight: 400">O Ric apresenta sua marca em um episódio do canal Ric Gameplays, e o vídeo continua no ar.</dd></div>
+      <div><dt class="m" style="color: var(--ink)">No site</dt><dd style="font-weight: 400">Seu anúncio aparece na página inicial e nas páginas dos jogos, com link direto para o seu produto.</dd></div>
+      <div><dt class="m" style="color: var(--ink)">Na comunidade</dt><dd style="font-weight: 400">Sorteios, chaves de jogos e desafios que colocam sua marca na conversa do Discord.</dd></div></dl></div></div></section>
 
-  <section class="sec"><div class="w"><div class="bloco bloco--rosa bloco--faixa"><div><h2 class="l">Receba o mídia kit do canal</h2><p>Escreva para <a class="liga" href="mailto:contato.ricgameplays@gmail.com?subject=Quero%20anunciar%20no%20Ric%20Gameplays">contato.ricgameplays@gmail.com</a> com o nome da marca e o que você quer divulgar. Você recebe os números do canal, os formatos e os valores.</p></div><a class="botao botao--escuro" href="mailto:contato.ricgameplays@gmail.com?subject=Quero%20anunciar%20no%20Ric%20Gameplays">Peça o mídia kit</a></div></div></section>
+  <!-- países com jogos recebidos de estúdios: vem do Notion (Lista de jogos, "Parceria?") -->
+  <section class="sec" id="mapa" hidden><div class="w">
+    <div class="sec-topo"><div><h2 class="l">Estúdios de outros países já mandaram jogos para o canal</h2><p class="lead">Clique em um país e veja o jogo, o vídeo e os cortes que saíram da parceria.</p></div></div>
+    <div class="mapa-caixa"><div class="mapa"><div class="mapa-palco"></div><div class="mapa-marcas"></div></div><div class="mapa-paises"></div><div class="mapa-cartao" tabindex="-1" aria-live="polite" hidden></div></div>
+    <div class="mapa-pe"><p class="mut">Tem um jogo pronto ou em desenvolvimento? Conheça a parceria com estúdios.</p><a class="botao botao--principal" href="/parcerias">Leve seu jogo para o canal</a></div></div></section>
+
+  <section class="sec cinza"><div class="w"><div class="bloco bloco--rosa bloco--faixa"><div><h2 class="l">Receba o mídia kit do canal</h2><p>Escreva para <a class="liga" href="mailto:contato.ricgameplays@gmail.com">contato.ricgameplays@gmail.com</a> e conte o que a sua marca quer divulgar. O mídia kit traz os números do canal, os formatos e os valores.</p></div><a class="botao botao--escuro" href="mailto:contato.ricgameplays@gmail.com">Peça o mídia kit</a></div></div></section>
 </main>
 
 <ric-rodape></ric-rodape>
+<script type="module">
+import { mapa } from "/js/mapa.js";
+mapa(document.getElementById("mapa")).catch(() => {});
+</script>
 </body>
 </html>

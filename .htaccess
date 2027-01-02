@@ -6,6 +6,12 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 # página de cada jogo: /jogos/hytale abre jogo.html (o script lê o nome no endereço)
 RewriteRule ^jogos/[a-z0-9-]+/?$ jogo.html [L]
+# página de cada jogo de estúdio
+RewriteRule ^parcerias/[a-z0-9-]+/?$ parceria.html [L]
+# link que já abre em inglês: /en/parcerias leva para /parcerias?lang=en
+RewriteRule ^en/?(.*)$ /$1?lang=en [R=302,L]
+# imagem de compartilhamento do CineRic, com o ingresso da semana
+RewriteRule ^ingresso\.jpg$ api/ingresso.php [L]
 # a antiga página Frequentes agora é uma seção da página Jogos
 RewriteRule ^frequentes/?$ /jogos#frequentes [R=301,NE,L]
 # a votação dos jogos morava em /series

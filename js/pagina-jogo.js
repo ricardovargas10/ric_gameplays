@@ -27,6 +27,7 @@ function desenhar() {
   $("nome").innerHTML = $("caminho").innerHTML = nomeDe(j);
   $("rotulo").textContent = rotulo;
   $("situacao").textContent = texto;
+  $("situacao").classList.remove("vazia");
   if (!$("cena").dataset.pronta) { pintarCena($("cena"), j); $("cena").dataset.pronta = 1; }
   const disputa = ordenar(todos.filter(x => x.opcao && x.ordemMeta == null));
   $("contagem").innerHTML = naVotacao ? pontosVotos(j.votos, j.metaVotos, "pontos--resumo") + `<p class="mut">${textoVoto(j, disputa[0]?.id === j.id)}. O jogo que alcançar ${j.metaVotos} votos garante lugar nas próximas lives.</p>`

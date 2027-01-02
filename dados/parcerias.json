@@ -1,0 +1,41 @@
+{
+  "christmasing-around": {
+    "capa": "/img/jogos/christmasing-around.webp",
+    "steam": "https://store.steampowered.com/app/5433450/Christmasing_Around/",
+    "video": "https://youtu.be/z9l8TFQ8c5A",
+    "videoEm": "2026-12-28",
+    "curtos": 14,
+    "linkCurtos": "https://www.youtube.com/@ric_gameplays/shorts",
+    "corte": "https://www.instagram.com/ric_gameplays/reels/",
+    "pt": {
+      "texto": "De 2 a 8 elfos correm para entregar os presentes do Papai Noel pelo mundo. No caminho, o trenó enfrenta piratas e a equipe ainda monta uma banda.",
+      "jogadores": "2 a 8, cooperativo online",
+      "lancamento": "15 de dezembro de 2026",
+      "extra": "O Ric está nos agradecimentos do jogo."
+    },
+    "en": {
+      "texto": "Two to eight elves race to deliver Santa's presents around the world. Along the way, the sleigh runs into pirates and the crew still finds time to start a band.",
+      "jogadores": "2 to 8, online co-op",
+      "lancamento": "December 15, 2026",
+      "extra": "Ric is thanked in the game credits."
+    }
+  },
+  "lost-in-your-eyes": {
+    "capa": "/img/jogos/lost-in-your-eyes.webp",
+    "steam": "https://store.steampowered.com/app/4038300/Lost_In_Your_Eyes/",
+    "kit": "https://www.rankestudios.com/lostinyoureyes",
+    "live": "2027-01-06T19:00:00-03:00",
+    "cidade": "Istambul",
+    "cidadeEn": "Istanbul",
+    "pt": {
+      "texto": "Dois jogadores presos em fases cheias de enigmas. A saída só aparece quando um conta ao outro o que está vendo.",
+      "jogadores": "2, cooperativo online",
+      "lancamento": "Previsto para o primeiro trimestre de 2027"
+    },
+    "en": {
+      "texto": "Two players, trapped in levels full of puzzles. The way out only appears when they tell each other what they see.",
+      "jogadores": "2, online co-op",
+      "lancamento": "Planned for Q1 2027"
+    }
+  }
+}

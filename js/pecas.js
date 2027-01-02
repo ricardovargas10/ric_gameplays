@@ -18,7 +18,7 @@ const CENAS = {
   "green-hell": 815370, "gta-v": 3240220, "horizon-forbidden-west": 2420110, "horizon-zero-dawn": 1151640, "level-devil": 3242750, "little-nightmares-ii": 860510, "peak": 3527290,
   "pigeon-agents": 5538620, "portal-2": 620, "pragmata": 3357650, "recur": 2595260, "red-dead-redemption-2": 1174180, "repo": 3241660, "resident-evil-3": 952060, "resident-evil-4": 2050650,
   "resident-evil-resistance": 952070, "stray": 1332010, "the-last-of-us-part-i": 1888930, "the-last-of-us-part-ii": 2531310, "the-witcher-1": 20900, "the-witcher-2": 20920, "the-witcher-3": 292030,
-  "tick-tock-a-tale-for-two": 790740, "yap-yap": 3834090, "hytale": 0, "roblox": 0, "valorant": 0
+  "tick-tock-a-tale-for-two": 790740, "yap-yap": 3834090, "christmasing-around": 5433450, "lost-in-your-eyes": 4038300, "hytale": 0, "roblox": 0, "valorant": 0
 };
 /* cena de filme usada só enquanto a coluna Capa do Notion estiver vazia */
 const CENAS_FILMES = { "pecadores": "https://assets.www.warnerbros.co.uk/drupal-root/public/sin11.jpg" };
@@ -29,7 +29,7 @@ export function cenaDaCasa(j) {
 }
 /* a capa de filme tem uma versão leve, feita pelo site (api/capa-leve.php); a original fica de reserva */
 const comLeve = url => (/^\/capas-filmes\//.test(url || "") ? [url + "-p.webp", url] : [url]);
-const fotos = j => [...new Set([j.capaNotion, cenaDaCasa(j), j.fundo, ...comLeve(j.capa), CENAS_FILMES[slug(j.nome || "")]].filter(Boolean))];
+const fotos = j => [...new Set([...comLeve(j.capaNotion), cenaDaCasa(j), j.fundo, ...comLeve(j.capa), CENAS_FILMES[slug(j.nome || "")]].filter(Boolean))];
 const pequena = url => url.replace(/\.webp$/, "-p.webp");
 const daCasa = url => /^\/img\/jogos\//.test(url || "");
 const TAMANHOS = { mini: "104px", cartao: "(max-width: 720px) 80vw, 440px", grande: "(max-width: 1280px) 100vw, 1280px" };
@@ -54,8 +54,11 @@ export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 export const pontosEpisodios = n => `<span class="pontos" aria-hidden="true">${Array.from({ length: Math.min(n, 120) }, (_, i) => `<i class="${i === Math.min(n, 120) - 1 ? "v" : "c"}"></i>`).join("")}</span>`;
 /* um ponto por voto, até a meta; o próximo vazio pulsa */
 export const pontosVotos = (votos, meta, cls = "") => `<span class="pontos pontos--votos ${cls}" style="--col:${Math.min(meta, 80)}" aria-hidden="true">${Array.from({ length: meta }, (_, i) => `<i class="${i < votos ? "v" : i === votos ? "p" : ""}"></i>`).join("")}</span>`;
+/* filme não tem meta de votos (semMeta): os pontos vão de 40 em 40, conforme os votos chegam */
+export const metaDePontos = j => (j.semMeta ? Math.max(40, Math.ceil((j.votos + 1) / 40) * 40) : j.metaVotos);
 /* no começo vale o que já foi conquistado; perto da meta, o que falta */
 export function textoVoto(j, lider) {
+  if (j.semMeta) return j.votos ? plural(j.votos, "voto", "votos") + (lider ? ", na frente" : "") : "Seja o primeiro voto";
   if (j.ordemMeta != null) return "Lugar garantido na fila";
   if (!j.votos) return "Seja o primeiro voto";
   if (j.votos >= j.metaVotos / 2) return `Faltam ${j.metaVotos - j.votos} votos`;

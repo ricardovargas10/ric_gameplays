@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parceria · Ric Gameplays</title>
+<meta name="description" content="Um jogo de estúdio no canal Ric Gameplays.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ric Gameplays">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Parceria · Ric Gameplays">
+<meta property="og:description" content="Um jogo de estúdio no canal Ric Gameplays.">
+<meta property="og:image" content="https://ricgameplays.com.br/img/og/parcerias.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Seu jogo no Ric Gameplays">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/ric.webp">
+<link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
+<link rel="stylesheet" href="/css/ponto.css">
+<link rel="stylesheet" href="/css/parcerias.css">
+<link rel="modulepreload" href="/js/animacoes.js">
+<link rel="modulepreload" href="/js/medicao.js">
+<link rel="preload" href="/api/parcerias.php" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/dados/parcerias.json" as="fetch" crossorigin="anonymous">
+<script type="module" blocking="render" src="/js/componentes.js"></script>
+</head>
+<body>
+<ric-topo pagina="parcerias"></ric-topo>
+
+<main id="conteudo">
+<section class="abre"><div class="w"><nav class="volta" aria-label="Caminho"><a href="/parcerias">Parcerias</a><span aria-hidden="true">/</span><span id="caminho"></span></nav>
+    <div class="jogo-topo"><div class="cena cena--solta" id="cena"></div><div><p class="rotulo" id="rotulo"></p><h1 class="g" id="nome">&nbsp;</h1><p class="de-onde" id="estudio" style="margin-top: 8px"></p><p class="lead" id="texto"></p><div class="botoes" id="acoes"></div><div class="avisos" id="aviso"></div></div></div></div></section>
+
+  <section class="sec cinza" id="secVideo" hidden><div class="w"><div class="sec-topo"><div><h2 class="l">O vídeo completo</h2></div></div><div class="parceria-video"><div id="video"></div><div id="curtos"></div></div></div></section>
+
+  <section class="sec"><div class="w"><div class="lado"><div><h2 class="l">Sobre o jogo</h2></div><dl class="ficha" id="ficha"></dl></div></div></section>
+
+  <section class="sec cinza"><div class="w"><div class="bloco bloco--rosa bloco--faixa"><div><h2 class="l">O próximo jogo desta lista pode ser o seu</h2><p>Veja o que o estúdio recebe e fale direto com o Ric.</p></div><a class="botao botao--escuro" href="/parcerias">Conheça a parceria</a></div></div></section>
+</main>
+
+<ric-rodape></ric-rodape>
+<script type="module" src="/js/pagina-parceria.js"></script>
+</body>
+</html>

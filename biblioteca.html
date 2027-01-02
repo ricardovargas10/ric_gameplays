@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/img/ric.webp">
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
+<script src="/js/idioma.js"></script>
 <link rel="stylesheet" href="/css/ponto.css">
 <link rel="modulepreload" href="/js/animacoes.js">
 <link rel="modulepreload" href="/js/medicao.js">
@@ -22,7 +23,7 @@
 
   <section class="sec cinza"><div class="w"><label class="procura"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4z"/></svg><input class="busca" id="busca" type="search" placeholder="Digite o nome do jogo" aria-label="Procure um jogo pelo nome" autocomplete="off"></label>
     <div class="filtros" id="generos" role="group" aria-label="Filtre por gênero"></div>
-    <div class="tabela" id="tabela"><div class="tabela-topo"><span>Jogo</span><span>Gênero</span><span class="fim"><span>Ano</span><span>Nas lives</span></span></div><ul id="lista"></ul></div>
+    <div class="tabela" id="tabela"><div class="tabela-topo"><span>Jogo</span><span>Gênero</span><span class="fim"><span>Ano</span><span>Nas lives</span></span></div><ul class="espera" id="lista"></ul></div>
     <p class="lead" id="vazio" hidden>Este jogo ainda não está na lista. <a class="liga" href="https://discord.gg/4jtUT4HGaC" target="_blank" rel="noopener">Peça no Discord</a></p></div></section>
 
   <section class="sec"><div class="w"><ric-convites discord="Não encontrou o seu jogo? Peça para o Ric e participe da próxima votação."></ric-convites></div></section>
