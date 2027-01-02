@@ -13,6 +13,11 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.4.1] - 2027-01-02
+
+### Corrigido
+- **Agenda**: com o programa de votação fechado, o dia que passou continua como está no Notion, em vez de ficar vazio. Quando o programa abre, a Twitch atualiza.
+
 ## [3.4.0] - 2027-01-02
 
 ### Adicionado

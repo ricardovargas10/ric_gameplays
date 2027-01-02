@@ -121,6 +121,7 @@ Com a live no ar, o servidor anota a cada 2 minutos o jogo que está na tela. A 
 - O jogo é o que ficou mais tempo no ar. Conversa não conta.
 - Sem jogo anotado, vale o que estiver no Notion naquele dia.
 - Dia sem live fica vazio, mesmo que estivesse marcado no Notion.
+- Com o programa fechado, o dia continua como está no Notion. Quando ele abre, a Twitch atualiza.
 
 ### Regras da votação
 

@@ -118,7 +118,9 @@ function livesDoNotion($linhas, $token) {
 // Dia que já passou mostra o que foi ao ar na Twitch; hoje e os próximos dias mostram o que está no Notion.
 // O Notion só completa o passado: o jogo ou o nome da live ("Live de virada de ano") quando a Twitch não informou o jogo, e o react do CineRic,
 // se teve live no dia. Antes da primeira live conhecida da Twitch, fica tudo como está no Notion.
-function comPassado($notion, $twitch, $agora) {
+// $visto = última vez que o programa do PC falou com o site. Live marcada que terminaria depois disso continua como está no Notion,
+// até o programa abrir de novo e contar o que foi ao ar.
+function comPassado($notion, $twitch, $agora, $visto = null) {
   if (!$twitch) return $notion;
   $dia = fn($t) => gmdate('Y-m-d', $t - 3 * 3600); // o Brasil não tem horário de verão: sempre -03:00
   $hoje = $dia($agora);
@@ -131,7 +133,8 @@ function comPassado($notion, $twitch, $agora) {
   $marcadas = []; // dia -> lives do Notion naquele dia, para completar as da Twitch
   foreach ($notion as $e) {
     $d = $dia($e['inicio']);
-    if ($d > $hoje || $d < $primeiro || ($d === $hoje && (!isset($comLive[$d]) || $e['inicio'] > $agora)) || ($e['filme'] !== '' && isset($comLive[$d]))) $lista[] = $e;
+    $semNoticia = $visto !== null && $e['fim'] > $visto && !isset($comLive[$d]);
+    if ($semNoticia || $d > $hoje || $d < $primeiro || ($d === $hoje && (!isset($comLive[$d]) || $e['inicio'] > $agora)) || ($e['filme'] !== '' && isset($comLive[$d]))) $lista[] = $e;
     elseif ($e['filme'] === '') $marcadas[$d][] = $e;
   }
   foreach ($lives as $l) {
@@ -151,11 +154,11 @@ function comPassado($notion, $twitch, $agora) {
 }
 
 // Monta o calendário (.ics): o site lê daqui e quem assina no celular também.
-function montarCalendario($linhas, $token = '', $twitch = [], $agora = null) {
+function montarCalendario($linhas, $token = '', $twitch = [], $visto = null) {
   $carimbo = gmdate('Ymd\THis\Z');
   $s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ric Gameplays//Lives//PT-BR', 'CALSCALE:GREGORIAN',
     'X-WR-CALNAME:Lives do Ric Gameplays', 'X-WR-TIMEZONE:America/Sao_Paulo', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
-  foreach (comPassado(livesDoNotion($linhas, $token), $twitch, $agora ?? time()) as $e) {
+  foreach (comPassado(livesDoNotion($linhas, $token), $twitch, time(), $visto) as $e) {
     array_push($s, 'BEGIN:VEVENT', "UID:{$e['uid']}@ric-gameplays", "DTSTAMP:$carimbo",
       'DTSTART:' . gmdate('Ymd\THis\Z', $e['inicio']), 'DTEND:' . gmdate('Ymd\THis\Z', $e['fim']), 'SUMMARY:' . escaparIcs($e['nome']));
     if ($e['jogo'] !== '') $s[] = 'CATEGORIES:' . escaparIcs($e['jogo']);
