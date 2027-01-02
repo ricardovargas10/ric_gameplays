@@ -4,13 +4,13 @@ import { CANAL, esc } from "./componentes.js";
 import { mesmoJogo } from "./agenda-dados.js";
 import { videos, playlists, playlistsDoJogo, urlPlaylist, ehJogo } from "./util.js";
 import { buscarAgenda, semana, semanaCurta, periodo } from "./agenda.js";
-import { cartaoVideo, semVideos, cena, thumb, mini, nomeDe, linkDe, pontosEpisodios, pontosVotos, textoVoto, aoMudar } from "./pecas.js";
+import { cartaoVideo, semVideos, cena, pintarCena, mini, nomeDe, linkDe, pontosEpisodios, pontosVotos, textoVoto, aoMudar } from "./pecas.js";
 
 const $ = id => document.getElementById(id);
 let jogos = [], listas = [], publicados = [], recentes, eventos, jogando = [], escolhido = 0;
 
 /* com a live no ar, o botão muda de "Me siga" para "Assista" */
-fetch("/api/live.php").then(r => r.json()).then(l => { if (l.aoVivo) $("principal").textContent = "Assista à live agora"; }).catch(() => {});
+fetch("/api/live.php").then(r => r.json()).then(l => { if (l.aoVivo) { $("principal").textContent = "Assista à live agora"; $("principal").classList.add("no-ar"); } }).catch(() => {});
 
 function desenharAgenda() {
   const { inicio, dias, quantas } = semana(eventos);
@@ -37,7 +37,7 @@ function desenharJogando() {
   $("frase").innerHTML = lista.length ? "Jogando agora: " + lista.map((x, i) => (lista.length > 1 ? `<button type="button" data-i="${i}" aria-pressed="${x === j}">${nomeDe(x)}</button>` : nomeDe(x))).join(", ").replace(/, (?!.*, )/, " e ") : "Reveja a última campanha: " + nomeDe(j);
   $("cena").href = linkDe(j);
   $("cena").setAttribute("aria-label", "Conheça o jogo " + j.nome);
-  $("cena").innerHTML = cena(j);
+  if ($("cena").dataset.jogo !== j.id) { $("cena").dataset.jogo = j.id; pintarCena($("cena"), j); }
   const quantos = p && (p.quantos === 1 ? "ao primeiro episódio" : `aos ${p.quantos} episódios`);
   $("pe").innerHTML = `<div>${p ? pontosEpisodios(p.quantos) : ""}<p class="mut">${!p ? "Acompanhe a campanha ao vivo na Twitch, às 19h." : lista.length ? `Assista ${quantos} no YouTube e acompanhe os próximos ao vivo.` : `Assista ${quantos} no YouTube.`}</p></div>
     <div class="botoes">${p ? `<a class="botao botao--escuro" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">Assista aos episódios</a>` : `<a class="botao botao--escuro" href="${CANAL.twitch}" target="_blank" rel="noopener">Assista na Twitch</a>`}<a class="botao" href="${linkDe(j)}">Conheça o jogo</a></div>`;
@@ -54,7 +54,7 @@ const desenharCinema = aoMudar(({ fila = [], opcoes = [] }) => {
   const ordem = ordenar(opcoes), pos = posicoes(ordem);
   const cartoes = [...fila.slice(0, 1).map(f => [f, '<p class="rotulo">Próxima sessão</p>']), ...ordem.map((f, i) => [f, `<p class="mut s">${textoVoto(f, pos[i].lider)}</p>${pontosVotos(f.votos, f.metaVotos, "pontos--resumo")}`])].slice(0, 3);
   $("cinema").hidden = !cartoes.length;
-  $("filmes").innerHTML = cartoes.map(([f, pe]) => `<a class="cartao video" href="/cinema"><span class="cena">${thumb(f)}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(f)}</span>${pe}</span></a>`).join("");
+  $("filmes").innerHTML = cartoes.map(([f, pe]) => `<a class="cartao video" href="/cinema"><span class="cena">${cena(f)}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(f)}</span>${pe}</span></a>`).join("");
 });
 const jogosNovos = aoMudar(s => { jogos = s.biblioteca || []; jogando = s.jogandoAgora || []; desenharAgenda(); desenharVideos(); desenharJogando(); });
 conectar({ aoEstado: s => {

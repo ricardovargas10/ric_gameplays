@@ -4,6 +4,9 @@
    - Topo ganha sombra quando a página rola.
    - Imagens aparecem com fade quando terminam de carregar.
    - Listas que mudam de ordem deslizam para a posição nova (votação).
+   - Votos, episódios e dias de live acendem um por um quando aparecem na tela.
+   - A imagem do jogo clicado cresce até a página dele, e a marca do menu desliza de uma página para a outra (css: @view-transition).
+   - As páginas começam a abrir quando o mouse ou o dedo chega no link (só nos navegadores que aceitam).
    Quem pediu menos movimento no sistema (prefers-reduced-motion) vê tudo parado. */
 
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,6 +68,48 @@ export function antesDeReordenar(container) {
   };
 }
 
+/* ---------- elemento novo surge por cima do antigo ---------- */
+export function surgir(el, depois) {
+  if (calmo) return depois();
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease" }).finished.then(depois, depois);
+}
+
+/* ---------- pontos acendendo um por um: votos, episódios e dias de live ---------- */
+const ACENDEM = ".pontos, .semana";
+const acendedor = observador && new IntersectionObserver(entradas => entradas.forEach(e => {
+  if (!e.isIntersecting) return;
+  acendedor.unobserve(e.target);
+  const pontos = e.target.querySelectorAll(".v, .c, .tem .num"), passo = Math.min(45, 800 / pontos.length);
+  pontos.forEach((p, i) => p.animate([{ transform: "scale(0)" }, { transform: "scale(1.25)", offset: .7 }, { transform: "none" }], { duration: 380, delay: 220 + i * passo, easing: "ease-out", fill: "backwards" }));
+}), { threshold: .4 });
+function acender(raiz) {
+  if (!acendedor) return;
+  const alvos = [...raiz.querySelectorAll(ACENDEM), ...(raiz.matches?.(ACENDEM) ? [raiz] : [])];
+  alvos.forEach(el => {
+    if (el.parentElement.dataset.acendeu || !el.querySelector(".v, .c, .tem")) return; // voto novo redesenha os pontos: só o novo se mexe
+    el.parentElement.dataset.acendeu = "1";
+    acendedor.observe(el);
+  });
+}
+
+/* ---------- de uma página para outra ---------- */
+/* a imagem do jogo clicado leva o nome "jogo"; na página do jogo, a imagem grande tem o mesmo nome, e o navegador liga as duas */
+addEventListener("click", e => {
+  const a = e.target.closest?.('a[href^="/jogos/"]');
+  const imagem = a && (a.matches(".cena") ? a : a.querySelector(".cena, .mini") || a.closest(".cartao, .opcao, .jogando")?.querySelector(".cena"));
+  if (!imagem) return;
+  document.querySelectorAll("[data-jogo-clicado], .jogo-topo .cena").forEach(x => { x.style.viewTransitionName = "none"; delete x.dataset.jogoClicado; });
+  imagem.style.viewTransitionName = "jogo";
+  imagem.dataset.jogoClicado = "1";
+}, true);
+/* adianta a página do link em que a pessoa vai clicar */
+if (HTMLScriptElement.supports?.("speculationrules")) {
+  const regras = document.createElement("script");
+  regras.type = "speculationrules";
+  regras.textContent = JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/api/*" } }, { not: { href_matches: "/admin*" } }, { not: { href_matches: "/telao*" } }] }, eagerness: "moderate" }] });
+  document.head.append(regras);
+}
+
 /* ---------- imagens com fade ao carregar ---------- */
 function fadeImagem(img) {
   if (img.dataset.fade) return;
@@ -85,6 +130,7 @@ addEventListener("scroll", sombraTopo, { passive: true });
 /* conteúdo que chega depois (placar, vídeos, capas) também anima */
 function varrer(raiz = document) {
   preparar(raiz);
+  acender(raiz);
   raiz.querySelectorAll?.("img").forEach(fadeImagem);
 }
 new MutationObserver(lista => {

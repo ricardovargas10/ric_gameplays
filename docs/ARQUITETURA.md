@@ -55,7 +55,7 @@ Páginas estáticas em `public/`, hospedadas na Hostinger. Cada página carrega 
 | `opcoes.js`, `roleta.js` | Opções das votações e nome de quem votou |
 | `textos-jogos.js` | Frase e resumo de cada jogo |
 | `util.js` | Vídeos, playlists, capas, situação do jogo e últimos votos |
-| `animacoes.js` | Movimento ao rolar, contagem dos números e troca de posição |
+| `animacoes.js` | Movimento ao rolar, pontos que acendem, contagem dos números, troca de posição e passagem de uma página para outra |
 | `medicao.js` | Aviso de cookies e medição de visitas |
 | `tema.js` | Tema claro e escuro |
 | `pagina-*.js` | Código próprio de cada página |
@@ -67,6 +67,7 @@ Páginas estáticas em `public/`, hospedadas na Hostinger. Cada página carrega 
 | `placar.php` | GET | Placar, lista de jogos e números enviados pelo servidor de votação | Sempre atual |
 | `placar.php` | POST | Recebe o placar. Exige chave | |
 | `agenda.php` | GET | Agenda do Notion em formato iCalendar, usada pelo site e por quem assina no celular | 2 min |
+| `capa-leve.php` | GET | Versão leve da capa de um filme, criada na primeira visita a `/capas-filmes/<capa>-p.webp` | Fica salva |
 | `live.php` | GET | Informa se a live está no ar, com título, jogo e imagem | 60 s |
 | `videos.php?canal=` | GET | Vídeos recentes de `gameplays`, `lives` ou `vlogs` | 15 min |
 | `playlists.php` | GET | Playlists do canal, com ano e primeiro episódio | 3 h |

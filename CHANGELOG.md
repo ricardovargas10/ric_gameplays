@@ -13,6 +13,19 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.2.0] - 2027-01-02
+
+### Adicionado
+- **Animações**: a imagem do jogo cresce do cartão até a página dele, a marca do menu desliza entre as páginas, os votos e episódios acendem um por um e a troca de jogo na Início passa de uma imagem para a outra. Quem pediu menos movimento no aparelho vê tudo parado.
+
+### Alterado
+- **Imagens dos jogos**: uma arte oficial por jogo, igual em todas as páginas.
+- **Início**: a palavra Twitch do título fica roxa ao passar o mouse.
+- **Páginas mais leves**: imagens em dois tamanhos, capas de filme e miniaturas do YouTube menores. Em alguns navegadores, a página começa a abrir antes do clique.
+
+### Removido
+- Imagens repetidas e três arquivos antigos que nenhuma página usava.
+
 ## [3.1.1] - 2027-01-02
 
 ### Alterado

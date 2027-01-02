@@ -131,7 +131,7 @@ A pasta é fechada para a internet e não é alterada pelas publicações. As im
 }
 ```
 
-Campos principais de cada jogo: `id`, `nome`, `status`, `tipo` (modo), `plataforma`, `frequente`, `opcao` (na votação), `votos`, `metaVotos`, `ordemMeta` (posição na fila, a partir de 0), `capa`, `thumb` (arte com o logo, usada nos cartões), `capaVertical`, `fundo`, `sinopse`, `generos`, `lancamento`, `desenvolvedora`, `lojaUrl` e `lojaNome`.
+Campos principais de cada jogo: `id`, `nome`, `status`, `tipo` (modo), `plataforma`, `frequente`, `opcao` (na votação), `votos`, `metaVotos`, `ordemMeta` (posição na fila, a partir de 0), `capa`, `capaNotion` (a coluna Capa, que vale mais que a cena do site), `capaVertical`, `fundo`, `sinopse`, `generos`, `lancamento`, `desenvolvedora`, `lojaUrl` e `lojaNome`.
 
 ## Formato da agenda (`GET /api/agenda.php`)
 

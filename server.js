@@ -115,7 +115,7 @@ function jogoPublico(j, lista = "principal") {
     ordemMeta: posicaoNaFila(j.id, lista),
     precoSteam: steamInfo[j.id]?.precoCheio ?? null,
     capa: j.capaNotion || s.capa || null,
-    thumb: j.capaNotion || s.thumb || s.capa || null, // arte com o logo, para os cartões
+    capaNotion: j.capaNotion || null, // vale mais que a cena escolhida no site
     capaVertical: s.capaVertical || null,
     fundo: s.fundo || null,
     sinopse: j.sinopseNotion || s.sinopse || null,

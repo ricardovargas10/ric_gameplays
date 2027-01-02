@@ -65,7 +65,8 @@ Uma fonte, **Inter Tight**, nos pesos 400, 500 e 600, servida pelo próprio site
 ## Imagens
 
 - Jogos e filmes usam imagem 16:9 do jogo ou de uma cena do filme, sem pôster vertical.
-- Jogos em destaque têm uma cena escolhida em `public/img/jogos/`.
+- Cada jogo tem uma imagem só, usada no site inteiro: a arte oficial de divulgação, que faz reconhecer o jogo na hora. Captura de tela genérica não serve. Ela mora em `public/img/jogos/` em dois tamanhos: `nome.webp` (até 1600 px) e `nome-p.webp` (640 px), em 16:9. A lista fica em `public/js/pecas.js`.
+- Jogo novo entra sozinho com a primeira cena da Steam. Para escolher outra, preencha a coluna **Capa** no Notion.
 - Imagens fora da tela carregam sob demanda. Quando uma não carrega, o nome aparece no lugar.
 
 ## Movimento

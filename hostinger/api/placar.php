@@ -7,7 +7,7 @@ $arquivo = __DIR__ . '/dados/estado.json';
 
 // Só estes campos de cada jogo ficam públicos. O que vier a mais do PC é descartado aqui.
 const CAMPOS_JOGO = ['id', 'nome', 'opcao', 'entreLives', 'frequente', 'status', 'tipo', 'plataforma', 'frequencia',
-  'preco', 'promo', 'precoSteam', 'votos', 'metaPontos', 'metaVotos', 'ordemMeta', 'capa', 'thumb', 'capaVertical', 'fundo', 'sinopse',
+  'preco', 'promo', 'precoSteam', 'votos', 'metaPontos', 'metaVotos', 'ordemMeta', 'capa', 'capaNotion', 'capaVertical', 'fundo', 'sinopse',
   'generos', 'lancamento', 'desenvolvedora', 'lojaUrl', 'lojaNome', 'afiliado'];
 function soPublicos($jogos) {
   if (!is_array($jogos)) return [];

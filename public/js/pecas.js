@@ -2,30 +2,51 @@
 import { esc, slug } from "./componentes.js";
 import { mesmoJogo } from "./agenda-dados.js";
 import { ehJogo, urlPlaylist, urlUltimo } from "./util.js";
+import { surgir } from "./animacoes.js";
 
 /* ---------- nomes ---------- */
 /* "Horizon: Forbidden West" aparece como "Horizon Forbidden West"; a última palavra curta não cai sozinha na outra linha */
 export const nomeDe = j => esc(String(j.nome || "").replace(/:\s+/g, " ").replace(/\s+-\s+/g, " ")).replace(/ (\S{1,3})$/, "&nbsp;$1");
 export const linkDe = j => "/jogos/" + slug(j.nome);
 
-/* ---------- imagens ----------
-   Imagem grande da Início e da página do jogo: cena escolhida à mão para os jogos em destaque; nos outros, a arte da Steam sem letreiro e, se faltar, uma cena ou a capa. */
-const CENAS = { "horizon-forbidden-west": "horizon", "little-nightmares-ii": "nightmares", "red-dead-redemption-2": "rdr2", "death-stranding-2": "ds2", "pragmata": "pragmata" };
-/* cena de filme usada só enquanto a coluna Capa do Notion estiver vazia (a do Notion sempre vale por cima) */
-const CENAS_FILMES = { "pecadores": "https://assets.www.warnerbros.co.uk/drupal-root/public/sin11.jpg" };
-const img = (urls, cls = "") => {
-  const [a, ...r] = [...new Set(urls.filter(Boolean))];
-  return a ? `<img src="${esc(a)}"${r.length ? ` data-reserva="${esc(r.join("|"))}"` : ""}${cls ? ` class="${cls}"` : ""} alt="" loading="lazy">` : "";
+/* ---------- imagens: uma por jogo, a mesma no site inteiro ----------
+   A cena de cada jogo mora em img/jogos, em dois tamanhos: nome.webp (grande) e nome-p.webp (cartões e listas). O navegador baixa só o que precisa.
+   Ordem: a Capa do Notion, a cena escolhida, a primeira cena da loja e a capa da loja. Jogo novo já entra com a cena da loja.
+   O número é o do jogo na Steam, para a cena continuar certa se o nome mudar no Notion; fora da Steam vale o nome. */
+const CENAS = {
+  "assassin-s-creed-black-flag": 242050, "boat-together": 3543890, "cyberpunk": 1091500, "death-stranding-2": 3280350, "eafc-26": 3405690, "euro-truck-simulator-2": 227300,
+  "green-hell": 815370, "gta-v": 3240220, "horizon-forbidden-west": 2420110, "horizon-zero-dawn": 1151640, "level-devil": 3242750, "little-nightmares-ii": 860510, "peak": 3527290,
+  "pigeon-agents": 5538620, "portal-2": 620, "pragmata": 3357650, "recur": 2595260, "red-dead-redemption-2": 1174180, "repo": 3241660, "resident-evil-3": 952060, "resident-evil-4": 2050650,
+  "resident-evil-resistance": 952070, "stray": 1332010, "the-last-of-us-part-i": 1888930, "the-last-of-us-part-ii": 2531310, "the-witcher-1": 20900, "the-witcher-2": 20920, "the-witcher-3": 292030,
+  "tick-tock-a-tale-for-two": 790740, "yap-yap": 3834090, "hytale": 0, "roblox": 0, "valorant": 0
 };
-export function cena(j) {
-  const steam = String(j.lojaUrl || "").match(/app\/(\d+)/)?.[1], feita = CENAS[slug(j.nome)];
-  return `<span class="so-nome l">${nomeDe(j)}</span>` + img([feita && `/img/jogos/${feita}.jpg`, steam && `https://shared.steamstatic.com/store_item_assets/steam/apps/${steam}/library_hero.jpg`, j.fundo, j.capa || CENAS_FILMES[slug(j.nome)]]);
+/* cena de filme usada só enquanto a coluna Capa do Notion estiver vazia */
+const CENAS_FILMES = { "pecadores": "https://assets.www.warnerbros.co.uk/drupal-root/public/sin11.jpg" };
+export function cenaDaCasa(j) {
+  const nome = slug(j.nome || ""), app = Number(String(j.lojaUrl || "").match(/app\/(\d+)/)?.[1]);
+  const achada = Object.keys(CENAS).find(n => n === nome || (app && CENAS[n] === app));
+  return achada ? `/img/jogos/${achada}.webp` : null;
 }
-/* imagem dos cartões: a arte promocional com o logo do jogo (nos filmes, a capa do Notion) */
-const artes = j => [j.thumb, j.capa, CENAS_FILMES[slug(j.nome || "")], j.fundo];
-export const thumb = j => `<span class="so-nome l">${nomeDe(j)}</span>` + img(artes(j));
-/* imagem pequena, para listas e votação */
-export const mini = (j, cls = "") => `<span class="mini ${cls}">${img(artes(j))}</span>`;
+/* a capa de filme tem uma versão leve, feita pelo site (api/capa-leve.php); a original fica de reserva */
+const comLeve = url => (/^\/capas-filmes\//.test(url || "") ? [url + "-p.webp", url] : [url]);
+const fotos = j => [...new Set([j.capaNotion, cenaDaCasa(j), j.fundo, ...comLeve(j.capa), CENAS_FILMES[slug(j.nome || "")]].filter(Boolean))];
+const pequena = url => url.replace(/\.webp$/, "-p.webp");
+const daCasa = url => /^\/img\/jogos\//.test(url || "");
+const TAMANHOS = { mini: "104px", cartao: "(max-width: 720px) 80vw, 440px", grande: "(max-width: 1280px) 100vw, 1280px" };
+const img = ([a, ...reservas], tam = "cartao") => (a ? `<img src="${esc(daCasa(a) ? pequena(a) : a)}"${daCasa(a) ? ` srcset="${pequena(a)} 640w, ${a} 1600w" sizes="${TAMANHOS[tam]}"` : ""}${reservas.length ? ` data-reserva="${esc(reservas.join("|"))}"` : ""} alt="" loading="lazy" decoding="async">` : "");
+/* só a imagem; imagem de cartão (com o nome por baixo, se ela faltar); imagem pequena de listas */
+export const foto = (j, tam) => img(fotos(j), tam);
+export const cena = (j, tam) => `<span class="so-nome l">${nomeDe(j)}</span>` + foto(j, tam);
+export const mini = (j, cls = "") => `<span class="mini ${cls}">${foto(j, "mini")}</span>`;
+/* imagem grande (Início e página do jogo): a pequena aparece enquanto a grande chega, e na troca de jogo uma passa para a outra */
+export function pintarCena(caixa, j) {
+  const antigas = [...caixa.children], nova = document.createElement("span"), [a] = fotos(j);
+  nova.className = "camada";
+  if (daCasa(a)) nova.style.backgroundImage = `url("${pequena(a)}")`;
+  nova.innerHTML = cena(j, "grande");
+  caixa.append(nova);
+  if (antigas.length) surgir(nova, () => antigas.forEach(x => x.remove()));
+}
 
 /* ---------- pontos ---------- */
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -42,7 +63,7 @@ export function textoVoto(j, lider) {
 }
 
 /* ---------- cartão de jogo: imagem, nome e um dado ---------- */
-export const cartaoJogo = (j, info = "") => `<a class="cartao" href="${linkDe(j)}"><span class="cena">${img(artes(j))}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(j)}</span><span class="mut s">${info}</span></span></a>`;
+export const cartaoJogo = (j, info = "") => `<a class="cartao" href="${linkDe(j)}"><span class="cena">${foto(j)}</span><span class="dentro" style="gap: 2px"><span class="n">${nomeDe(j)}</span><span class="mut s">${info}</span></span></a>`;
 
 /* ---------- vídeos ---------- */
 /* Os títulos do YouTube são escritos em maiúsculas. No site saem em minúsculas, menos os nomes próprios desta lista
@@ -55,23 +76,24 @@ export function tituloVideo(titulo, jogos = []) {
   for (const n of [...jogos.map(j => j.nome), ...NOMES]) r = r.replace(new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "giu"), n);
   return r;
 }
-const capaVideo = v => img([String(v.thumb).replace("hqdefault", "maxresdefault"), v.thumb]);
+/* miniatura do YouTube em webp: a de 1280 só no cartão grande, a de 640 nos outros */
+const capaVideo = (v, grande) => img([`https://i.ytimg.com/vi_webp/${v.id}/${grande ? "maxres" : "sd"}default.webp`, String(v.thumb).replace("hqdefault", "maxresdefault"), v.thumb]);
 /* vídeo em cartão: imagem, título, playlist com o ano e o botão de assistir */
 export function cartaoVideo(v, listas = [], jogos = [], grande = false) {
   const p = listas.find(x => ehJogo(x) && x.videos?.includes(v.id)), j = p && jogos.find(x => mesmoJogo(x.nome, p.titulo)), titulo = esc(tituloVideo(v.titulo, jogos)), url = `href="${esc(v.url)}" target="_blank" rel="noopener"`;
   return `
     <article class="cartao video">
-      <a ${url} class="cena" aria-label="${titulo}">${capaVideo(v)}<span class="toca${grande ? "" : " toca--menor"}"></span></a>
+      <a ${url} class="cena" aria-label="${titulo}">${capaVideo(v, grande)}<span class="toca${grande ? "" : " toca--menor"}"></span></a>
       <div class="video-pe"><div><h3><a ${url}>${titulo}</a></h3>${grande ? `<p class="mut">Publicado em ${new Date(v.data).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "numeric", month: "long" })} no canal Ric Gameplays</p>` : ""}${p ? `<a class="serie" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">Playlist ${j ? nomeDe(j) : esc(p.titulo)}${p.ano ? `, ${p.ano}` : ""}</a>` : ""}</div>${grande ? `<a class="botao botao--escuro" ${url}>Assista ao vídeo</a>` : ""}</div>
     </article>`;
 }
 /* campanha no YouTube: a cena do jogo, o nome, os episódios e o botão que abre a playlist no primeiro */
 export function cartaoCampanha(p, j) {
   const url = `href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener"`, nome = j ? nomeDe(j) : esc(p.titulo);
-  return `<article class="cartao video"><a ${url} class="cena" aria-label="${nome}">${j ? thumb(j) : `<span class="so-nome l">${esc(p.titulo)}</span>`}</a><div class="video-pe"><div><h3 class="n">${nome}</h3><p class="mut s">${plural(p.quantos, "episódio", "episódios")}${p.ano ? ", " + p.ano : ""}</p>${pontosEpisodios(p.quantos)}<div class="botoes" style="margin-top: 16px"><a class="botao botao--peq" ${url}>Assista ao primeiro episódio</a><a class="botao botao--peq" href="${esc(urlUltimo(p))}" target="_blank" rel="noopener">Assista ao último episódio</a></div></div></div></article>`;
+  return `<article class="cartao video"><a ${url} class="cena" aria-label="${nome}">${j ? cena(j) : `<span class="so-nome l">${esc(p.titulo)}</span>`}</a><div class="video-pe"><div><h3 class="n">${nome}</h3><p class="mut s">${plural(p.quantos, "episódio", "episódios")}${p.ano ? ", " + p.ano : ""}</p>${pontosEpisodios(p.quantos)}<div class="botoes" style="margin-top: 16px"><a class="botao botao--peq" ${url}>Assista ao primeiro episódio</a><a class="botao botao--peq" href="${esc(urlUltimo(p))}" target="_blank" rel="noopener">Assista ao último episódio</a></div></div></div></article>`;
 }
 /* jogo com um vídeo só: etiqueta com a foto do jogo */
-export const etiquetaJogo = (p, j) => `<a class="etiqueta" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">${j?.capa ? `<img src="${esc(j.thumb || j.capa)}" alt="">` : ""}<span>${j ? nomeDe(j) : esc(p.titulo)}</span></a>`;
+export const etiquetaJogo = (p, j) => `<a class="etiqueta" href="${esc(urlPlaylist(p))}" target="_blank" rel="noopener">${j ? foto(j, "mini") : ""}<span>${j ? nomeDe(j) : esc(p.titulo)}</span></a>`;
 /* gravação de live: data, jogo (ou assunto), número da live e o botão de assistir */
 export function linhaLive(v, jogo = "") {
   const numero = v.titulo.match(/LIVE (\d+)\/\d+/i)?.[1], titulo = tituloVideo(v.titulo.replace(/\s*\|?\s*LIVE \d+\/\d+\s*$/i, "")), nome = jogo || titulo || (numero ? "Live " + numero : "Live completa");
