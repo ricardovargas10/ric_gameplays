@@ -1,5 +1,5 @@
 <?php
-// Agenda de lives do Ric, lida do Notion, em formato de calendário (.ics). Quem lê as datas no site é public/js/agenda-dados.js.
+// Agenda de lives do Ric em formato de calendário (.ics): os próximos dias vêm do Notion e os que já passaram, da Twitch (dados/lives.json, enviado pelo PC). Quem lê as datas no site é public/js/agenda-dados.js.
 // A chave do Notion é guardada por ligar-notion.php. Guarda a resposta por 2 minutos em dados/.
 // Com ?cineric, sai só o CineRic: é o que o botão "Salve na agenda" da página do cinema usa.
 header('Content-Type: text/calendar; charset=utf-8');
@@ -16,7 +16,8 @@ function mostrar($ics) {
 
 $dados = __DIR__ . '/dados';
 $cache = "$dados/agenda.ics";
-if (is_file($cache) && time() - filemtime($cache) < 120) { mostrar(file_get_contents($cache)); exit; }
+$lives = "$dados/lives.json";
+if (is_file($cache) && time() - filemtime($cache) < 120 && (!is_file($lives) || filemtime($lives) < filemtime($cache))) { mostrar(file_get_contents($cache)); exit; }
 
 $token = is_file("$dados/notion.php") ? (require "$dados/notion.php") : null;
 if (!is_string($token) || $token === '') { mostrar(montarCalendario([])); exit; } // ainda não ligada: calendário vazio
@@ -27,6 +28,6 @@ if ($status !== 200 || !isset($d['results'])) {
   if (is_file($cache)) { mostrar(file_get_contents($cache)); exit; }
   http_response_code(502); exit;
 }
-$ics = montarCalendario($d['results'], $token);
+$ics = montarCalendario($d['results'], $token, is_file($lives) ? (json_decode(file_get_contents($lives), true) ?: []) : []);
 file_put_contents($cache, $ics);
 mostrar($ics);

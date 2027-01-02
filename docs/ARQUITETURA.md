@@ -65,8 +65,8 @@ Páginas estáticas em `public/`, hospedadas na Hostinger. Cada página carrega 
 | Endereço | Método | Função | Tempo guardado |
 |---|---|---|---|
 | `placar.php` | GET | Placar, lista de jogos e números enviados pelo servidor de votação | Sempre atual |
-| `placar.php` | POST | Recebe o placar. Exige chave | |
-| `agenda.php` | GET | Agenda do Notion em formato iCalendar, usada pelo site e por quem assina no celular | 2 min |
+| `placar.php` | POST | Recebe o placar e as lives que foram ao ar. Exige chave | |
+| `agenda.php` | GET | Agenda em formato iCalendar: hoje e os próximos dias vêm do Notion, e os que já passaram, da Twitch, usada pelo site e por quem assina no celular | 2 min |
 | `capa-leve.php` | GET | Versão leve da capa de um filme, criada na primeira visita a `/capas-filmes/<capa>-p.webp` | Fica salva |
 | `live.php` | GET | Informa se a live está no ar, com título, jogo e imagem | 60 s |
 | `videos.php?canal=` | GET | Vídeos recentes de `gameplays`, `lives` ou `vlogs` | 15 min |
@@ -96,7 +96,8 @@ Endereços sem `.html`, página única para `/jogos/<nome>`, redirecionamentos d
 | `twitch.js` | Login, recompensas de RicPoints, recebimento dos resgates e números da Twitch |
 | `notion.js` | Leitura das bases de jogos e de filmes |
 | `steam.js` | Capa, sinopse, lançamento, desenvolvedora e link da loja |
-| `igdb.js` | Gêneros dos jogos, traduzidos para o português |
+| `igdb.js` | Gêneros dos jogos, traduzidos para o português, e a arte dos jogos que não estão na lista |
+| `lives.js` | O que foi ao ar na Twitch: começo, fim e o jogo que ficou mais tempo |
 | `filmes.js` | Dados dos filmes pelo TMDB ou pela Wikipédia |
 | `extras.js` | Fichas de jogos que não estão na Steam, como Hytale, Valorant e Roblox |
 | `publico.js` | Envio do placar para o site, no máximo uma vez a cada 0,7 s |
@@ -111,6 +112,15 @@ Endereços sem `.html`, página única para `/jogos/<nome>`, redirecionamentos d
 5. O placar é enviado para `placar.php`, e o site atualiza em até 3 segundos.
 
 Votos feitos com o programa fechado são recuperados na próxima abertura, pela lista de resgates que a Twitch mantém.
+
+### O que foi ao ar
+
+Com a live no ar, o servidor anota a cada 2 minutos o jogo que está na tela. A cada 15 minutos, lê as gravações da Twitch, que trazem o começo e a duração certos, mesmo de uma live feita com o programa fechado. O resumo das últimas 5 semanas vai para o site, e `agenda.php` monta os dias que já passaram assim:
+
+- Uma linha por live. Partes com menos de 90 minutos de intervalo contam como uma só, e transmissões com menos de 20 minutos ficam de fora.
+- O jogo é o que ficou mais tempo no ar. Conversa não conta.
+- Sem jogo anotado, vale o que estiver no Notion naquele dia.
+- Dia sem live fica vazio, mesmo que estivesse marcado no Notion.
 
 ### Regras da votação
 

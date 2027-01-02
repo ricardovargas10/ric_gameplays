@@ -78,6 +78,7 @@ Quando jogo e filme estão marcados na mesma live, o site mostra o jogo.
 | `votos.json` | Votos, últimos votos, filas, rodadas do cinema e resgates já contados |
 | `jogos.json` e `filmes.json` | Última leitura do Notion |
 | `steam-cache.json`, `igdb.json` e `filmes-info.json` | Fichas de jogos e filmes já consultadas |
+| `lives.json` e `lives-artes.json` | O que foi ao ar na Twitch e a arte dos jogos que não estão na lista |
 | `capas-filmes/` e `capas-filmes.json` | Cópia das imagens dos filmes, porque os links do Notion valem 1 hora |
 | `numeros.json` | Audiência por mês, picos das lives e números do Instagram |
 | `conta.json` e `hostinger.json` | Chaves de acesso |
@@ -103,7 +104,8 @@ Cada gravação usa um arquivo temporário, trocado só no final, para não perd
 | Arquivo | Origem |
 |---|---|
 | `estado.json` | Placar, lista de jogos e números enviados pelo servidor de votação |
-| `agenda.ics` | Agenda lida do Notion |
+| `agenda.ics` | Agenda pronta: o Notion e o que foi ao ar na Twitch |
+| `lives.json` | Lives que já foram ao ar, enviadas pelo servidor de votação |
 | `videos-*.json` e `playlists.json` | YouTube |
 | `live.json` e `numeros-publicos.json` | Situação da live e números do canal |
 | `notion.php` | Acesso de leitura da agenda |
@@ -142,5 +144,5 @@ Calendário no padrão iCalendar, compatível com Google Agenda, iPhone, Mac e O
 | `DTSTART` e `DTEND` | Início e fim, em UTC. Sem fim definido, a live dura 4 horas |
 | `SUMMARY` | Nome da live ou do filme |
 | `CATEGORIES` | Nome do jogo |
-| `X-CAPA` | Imagem do filme, lida só pelo site |
+| `X-CAPA` | Imagem do filme ou do jogo, lida só pelo site |
 | `URL` | Endereço da live na Twitch |

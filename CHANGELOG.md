@@ -13,6 +13,12 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.4.0] - 2027-01-02
+
+### Adicionado
+- **Agenda com o que foi ao ar**: os dias que já passaram mostram as lives da Twitch, com o dia, a hora e o jogo que ficou mais tempo no ar. Hoje e os próximos dias continuam vindo do Notion.
+- **Imagens na agenda da Início**: cada live da semana aparece com a imagem do jogo, no computador e no celular.
+
 ## [3.3.0] - 2027-01-02
 
 ### Adicionado

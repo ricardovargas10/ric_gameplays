@@ -13,6 +13,7 @@ import { acharAppId, detalhes, limparCache, normalizar } from "./lib/steam.js";
 import { criarTwitch, PREFIXO, PREFIXO_ENTRE, tituloRecompensa } from "./lib/twitch.js";
 import { criarPublicador } from "./lib/publico.js";
 import { EXTRAS } from "./lib/extras.js";
+import { anotar, juntarGravacoes, resumo as resumoLives } from "./lib/lives.js";
 
 const PORTA = Number(process.env.PORTA || 3000);
 const BASE = `http://localhost:${PORTA}`;
@@ -444,6 +445,40 @@ async function completarIgdb() {
   completandoIgdb = false;
 }
 
+/* ---------- o que foi ao ar na Twitch (calendário dos dias que já passaram) ---------- */
+const registroLives = ler("lives.json", {}); // id da transmissão -> começo, fim, título e minutos de cada jogo
+const artesLives = ler("lives-artes.json", {}); // jogo que não está na lista do Notion -> arte oficial
+let assinaturaLives = "";
+async function arteDoJogo(nome) {
+  if (!nome || jogos.some(j => normalizar(j.nome) === normalizar(nome))) return null; // jogo da lista já tem a imagem dele
+  const a = artesLives[nome];
+  if (a && Date.now() - a.quando < (a.url ? 90 : 7) * 86400000) return a.url;
+  let url = null;
+  try { const d = await detalhes(await acharAppId(nome)); if (d && normalizar(d.nomeSteam) === normalizar(nome)) url = d.capa; } catch {}
+  try { url ||= await igdb.arte(nome); } catch (e) { if (!url) return null; } // sem internet: tenta na próxima
+  artesLives[nome] = { url, quando: Date.now() };
+  gravar("lives-artes.json", artesLives);
+  return url;
+}
+async function publicarLives() {
+  const lista = [];
+  for (const l of resumoLives(registroLives)) lista.push({ ...l, capa: await arteDoJogo(l.jogo) });
+  const assinatura = JSON.stringify(lista);
+  if (!lista.length || assinatura === assinaturaLives) return;
+  assinaturaLives = assinatura;
+  publicadorHostinger.publicar("lives", lista);
+}
+let proximaLeitura = 0;
+async function acompanharLives() {
+  try {
+    const s = await twitch.liveAgora();
+    if (s) anotar(registroLives, s);
+    if (Date.now() > proximaLeitura) { juntarGravacoes(registroLives, await twitch.gravacoes()); proximaLeitura = Date.now() + 15 * 60000; }
+    gravar("lives.json", registroLives);
+    await publicarLives();
+  } catch (e) { console.error("Lives da Twitch:", e.message); }
+}
+
 /* ---------- servidor ---------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
 const PAGINAS = { "/": "index.html", "/agenda": "agenda.html", "/votacao": "votacao.html", "/series": "votacao.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/parcerias": "parcerias.html", "/cinema": "cinema.html", "/privacidade": "privacidade.html", "/termos": "termos.html" };
@@ -795,6 +830,8 @@ servidor.listen(PORTA, "127.0.0.1", async () => {
   setInterval(sincronizarNotion, 2 * 60 * 1000); // mudanças no Notion aparecem em até 2 minutos
   setTimeout(medirTwitch, 20000); // dá tempo da Twitch conectar
   setInterval(medirTwitch, AMOSTRA_MIN * 60 * 1000);
+  setTimeout(acompanharLives, 15000);
+  setInterval(acompanharLives, 2 * 60 * 1000);
 });
 
 // Ctrl+C, fechar a janela no X (SIGHUP) e desligar o PC: grava tudo antes de sair

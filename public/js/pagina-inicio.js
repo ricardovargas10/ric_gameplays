@@ -16,6 +16,7 @@ fetch("/api/live.php").then(r => r.json()).then(l => { if (l.aoVivo) { $("princi
 function desenharAgenda() {
   const { inicio, dias, quantas } = semana(eventos);
   $("semana").innerHTML = semanaCurta(dias, jogos);
+  $("semana").classList.toggle("espera", eventos === undefined); // guarda o espaço das imagens enquanto a agenda carrega
   $("periodo").textContent = "De " + periodo(inicio);
   $("vazia").hidden = eventos === undefined || quantas > 0;
 }

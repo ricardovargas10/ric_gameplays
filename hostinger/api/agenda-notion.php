@@ -74,11 +74,9 @@ function capaPeloId($token, $id) {
   return $capas[$id]['capa'];
 }
 
-// Transforma as linhas do Notion em calendário (.ics): o site lê daqui e quem assina no celular também.
-function montarCalendario($linhas, $token = '') {
-  $agora = gmdate('Ymd\THis\Z');
-  $s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ric Gameplays//Lives//PT-BR', 'CALSCALE:GREGORIAN',
-    'X-WR-CALNAME:Lives do Ric Gameplays', 'X-WR-TIMEZONE:America/Sao_Paulo', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+// As lives marcadas no Notion, uma a uma: ['inicio', 'fim', 'nome', 'jogo', 'filme', 'capa', 'uid']
+function livesDoNotion($linhas, $token) {
+  $lista = [];
   foreach ($linhas as $l) {
     $pr = $l['properties'] ?? [];
     $data = $pr['Data']['date'] ?? null;
@@ -110,20 +108,60 @@ function montarCalendario($linhas, $token = '') {
       $uid = ($l['id'] ?? md5($nome)) . '-' . gmdate('Ymd', $i);
       // noite de filme: a live abre no horário marcado e o CineRic começa às 21h (ou junto com a live, se ela começar mais tarde)
       $cine = $filme !== '' ? max($i, strtotime(gmdate('Y-m-d', $i - 3 * 3600) . 'T21:00:00-03:00')) : null;
-      if ($cine !== $i) {
-        array_push($s, 'BEGIN:VEVENT', "UID:$uid@ric-gameplays", "DTSTAMP:$agora",
-          'DTSTART:' . gmdate('Ymd\THis\Z', $i), 'DTEND:' . gmdate('Ymd\THis\Z', $cine ?? $f), 'SUMMARY:' . escaparIcs($nome));
-        if ($jogo !== '') $s[] = 'CATEGORIES:' . escaparIcs($jogo);
-        if ($capaJogo !== '') $s[] = 'X-CAPA:' . $capaJogo;
-        array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
-      }
-      if ($cine !== null) {
-        array_push($s, 'BEGIN:VEVENT', "UID:$uid-cineric@ric-gameplays", "DTSTAMP:$agora",
-          'DTSTART:' . gmdate('Ymd\THis\Z', $cine), 'DTEND:' . gmdate('Ymd\THis\Z', max($f, $cine + 3 * 3600)), 'SUMMARY:' . escaparIcs("CineRic: react de $filme"), 'X-FILME:' . escaparIcs($filme));
-        if ($capaFilme !== '') $s[] = 'X-CAPA:' . $capaFilme;
-        array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
-      }
+      if ($cine !== $i) $lista[] = ['inicio' => $i, 'fim' => $cine ?? $f, 'nome' => $nome, 'jogo' => $jogo, 'filme' => '', 'capa' => $capaJogo, 'uid' => $uid];
+      if ($cine !== null) $lista[] = ['inicio' => $cine, 'fim' => max($f, $cine + 3 * 3600), 'nome' => "CineRic: react de $filme", 'jogo' => '', 'filme' => $filme, 'capa' => $capaFilme, 'uid' => "$uid-cineric"];
     }
+  }
+  return $lista;
+}
+
+// Dia que já passou mostra o que foi ao ar na Twitch; hoje e os próximos dias mostram o que está no Notion.
+// O Notion só completa o passado: o jogo ou o nome da live ("Live de virada de ano") quando a Twitch não informou o jogo, e o react do CineRic,
+// se teve live no dia. Antes da primeira live conhecida da Twitch, fica tudo como está no Notion.
+function comPassado($notion, $twitch, $agora) {
+  if (!$twitch) return $notion;
+  $dia = fn($t) => gmdate('Y-m-d', $t - 3 * 3600); // o Brasil não tem horário de verão: sempre -03:00
+  $hoje = $dia($agora);
+  $lives = [];
+  foreach ($twitch as $l) if (($i = strtotime($l['inicio'] ?? '')) && $i <= $agora) $lives[] = ['inicio' => $i, 'fim' => strtotime($l['fim'] ?? '') ?: $i + 3600] + $l;
+  if (!$lives) return $notion;
+  $primeiro = $dia(min(array_column($lives, 'inicio')));
+  $comLive = array_flip(array_map(fn($l) => $dia($l['inicio']), $lives));
+  $lista = [];
+  $marcadas = []; // dia -> lives do Notion naquele dia, para completar as da Twitch
+  foreach ($notion as $e) {
+    $d = $dia($e['inicio']);
+    if ($d > $hoje || $d < $primeiro || ($d === $hoje && (!isset($comLive[$d]) || $e['inicio'] > $agora)) || ($e['filme'] !== '' && isset($comLive[$d]))) $lista[] = $e;
+    elseif ($e['filme'] === '') $marcadas[$d][] = $e;
+  }
+  foreach ($lives as $l) {
+    $jogo = (string) ($l['jogo'] ?? '');
+    $nome = $jogo !== '' ? $jogo : 'Live';
+    $capa = preg_match('#^https://[^\s"<>]+$#', (string) ($l['capa'] ?? '')) ? $l['capa'] : '';
+    $d = $dia($l['inicio']);
+    $m = empty($marcadas[$d]) ? null : array_shift($marcadas[$d]); // dia que não estava marcado no Notion: vale só a Twitch
+    if ($jogo === '' && $m && $m['jogo'] !== '') { $nome = $jogo = $m['jogo']; $capa = $m['capa']; }
+    elseif ($jogo === '' && $m && !preg_match('/^(live|react)?( \d+\/\d+)?$/iu', $m['nome'])) $nome = $m['nome'];
+    // começo arredondado de 15 em 15 minutos, como na agenda
+    $inicio = (int) (round($l['inicio'] / 900) * 900);
+    $lista[] = ['inicio' => $inicio, 'fim' => max($l['fim'], $inicio + 900), 'nome' => $nome, 'jogo' => $jogo, 'filme' => '', 'capa' => $capa, 'uid' => 'twitch-' . $l['inicio']];
+  }
+  usort($lista, fn($a, $b) => $a['inicio'] <=> $b['inicio']);
+  return $lista;
+}
+
+// Monta o calendário (.ics): o site lê daqui e quem assina no celular também.
+function montarCalendario($linhas, $token = '', $twitch = [], $agora = null) {
+  $carimbo = gmdate('Ymd\THis\Z');
+  $s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ric Gameplays//Lives//PT-BR', 'CALSCALE:GREGORIAN',
+    'X-WR-CALNAME:Lives do Ric Gameplays', 'X-WR-TIMEZONE:America/Sao_Paulo', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+  foreach (comPassado(livesDoNotion($linhas, $token), $twitch, $agora ?? time()) as $e) {
+    array_push($s, 'BEGIN:VEVENT', "UID:{$e['uid']}@ric-gameplays", "DTSTAMP:$carimbo",
+      'DTSTART:' . gmdate('Ymd\THis\Z', $e['inicio']), 'DTEND:' . gmdate('Ymd\THis\Z', $e['fim']), 'SUMMARY:' . escaparIcs($e['nome']));
+    if ($e['jogo'] !== '') $s[] = 'CATEGORIES:' . escaparIcs($e['jogo']);
+    if ($e['filme'] !== '') $s[] = 'X-FILME:' . escaparIcs($e['filme']);
+    if ($e['capa'] !== '') $s[] = 'X-CAPA:' . $e['capa'];
+    array_push($s, 'URL:https://twitch.tv/ric_gameplays', 'END:VEVENT');
   }
   $s[] = 'END:VCALENDAR';
   return implode("\r\n", $s) . "\r\n";
