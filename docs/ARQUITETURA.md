@@ -115,7 +115,7 @@ Votos feitos com o programa fechado são recuperados na próxima abertura, pela 
 
 ### O que foi ao ar
 
-Com a live no ar, o servidor anota a cada 2 minutos o jogo que está na tela. A cada 15 minutos, lê as gravações da Twitch, que trazem o começo e a duração certos, mesmo de uma live feita com o programa fechado. O resumo das últimas 5 semanas vai para o site, e `agenda.php` monta os dias que já passaram assim:
+Com a live no ar, o servidor anota a cada 2 minutos o jogo que está na tela. A cada 15 minutos, lê as gravações da Twitch, que trazem o começo e a duração certos, mesmo de uma live feita com o programa fechado. O resumo vai para o site, e `agenda.php` monta os últimos 7 dias assim:
 
 - Uma linha por live. Partes com menos de 90 minutos de intervalo contam como uma só, e transmissões com menos de 20 minutos ficam de fora.
 - O jogo é o que ficou mais tempo no ar. Conversa não conta.

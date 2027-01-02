@@ -13,6 +13,11 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.4.2] - 2027-01-02
+
+### Alterado
+- **Agenda**: a Twitch atualiza só os últimos 7 dias. Os dias mais antigos ficam como estão no Notion.
+
 ## [3.4.1] - 2027-01-02
 
 ### Corrigido
