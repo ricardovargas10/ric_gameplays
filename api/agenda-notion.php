@@ -115,7 +115,7 @@ function livesDoNotion($linhas, $token) {
   return $lista;
 }
 
-// Dia que já passou mostra o que foi ao ar na Twitch; hoje e os próximos dias mostram o que está no Notion.
+// Os últimos 7 dias mostram o que foi ao ar na Twitch; os mais antigos, hoje e os próximos dias mostram o que está no Notion.
 // O Notion só completa o passado: o jogo ou o nome da live ("Live de virada de ano") quando a Twitch não informou o jogo, e o react do CineRic,
 // se teve live no dia. Antes da primeira live conhecida da Twitch, fica tudo como está no Notion.
 // $visto = última vez que o programa do PC falou com o site. Live marcada que terminaria depois disso continua como está no Notion,
@@ -127,7 +127,8 @@ function comPassado($notion, $twitch, $agora, $visto = null) {
   $lives = [];
   foreach ($twitch as $l) if (($i = strtotime($l['inicio'] ?? '')) && $i <= $agora) $lives[] = ['inicio' => $i, 'fim' => strtotime($l['fim'] ?? '') ?: $i + 3600] + $l;
   if (!$lives) return $notion;
-  $primeiro = $dia(min(array_column($lives, 'inicio')));
+  $primeiro = max($dia($agora - 7 * 86400), $dia(min(array_column($lives, 'inicio'))));
+  $lives = array_filter($lives, fn($l) => $dia($l['inicio']) >= $primeiro);
   $comLive = array_flip(array_map(fn($l) => $dia($l['inicio']), $lives));
   $lista = [];
   $marcadas = []; // dia -> lives do Notion naquele dia, para completar as da Twitch
