@@ -183,11 +183,6 @@
       <div id="steam"></div>
     </section>
 
-    <section class="bloco largo">
-      <h2>Links para o OBS</h2>
-      <p>Use estes endereços em fontes do tipo Navegador.</p>
-      <div id="links"></div>
-    </section>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -289,21 +284,6 @@ function renderAdmin() {
     s.append(linha);
   });
 
-  const l = $("links"); l.replaceChildren();
-  [["Telão jogos", admin.links.telao, "Largura 1920 · Altura 1080"],
-   ["Telão jogos curtos", admin.links.telaoEntre, "Largura 1920 · Altura 1080"],
-   ["Telão frequentes", admin.links.telao + "?lista=frequentes", "Largura 1920 · Altura 1080"],
-   ["Site", admin.links.site, "Para abrir no navegador"]].forEach(([nome, url, dica]) => {
-    const linha = el("div", "copiar");
-    const b = el("button", "btn mini", "Copiar");
-    b.onclick = () => { navigator.clipboard.writeText(url); toast(`${nome} copiado`); };
-    const olho = el("button", "olho mini", "👁"); olho.title = "Mostrar por 10 segundos";
-    olho.onclick = () => mostrarPor10s(nome, renderAdmin);
-    const grupo = el("div", "grupo"); grupo.append(olho, b);
-    const info = el("div"); info.append(el("code", visiveis.has(nome) ? null : "oculto-txt", visiveis.has(nome) ? url : BOLINHAS), el("div", "dica", dica));
-    linha.append(el("b", null, nome), info, grupo);
-    l.append(linha);
-  });
 }
 
 function renderLista(boxId, opcoes, lista) {

@@ -2,7 +2,7 @@
 
 Site oficial do canal **Ric Gameplays** e sistema de votação da comunidade, em que quem assiste às lives escolhe o próximo jogo e o próximo filme.
 
-**Site:** [lives.temeron.com.br](https://lives.temeron.com.br) · **Lives:** [Twitch](https://twitch.tv/ric_gameplays) e [YouTube](https://youtube.com/@ric_lives), todos os dias às 19h · **Vídeos:** [@ric_gameplays](https://youtube.com/@ric_gameplays) · **Comunidade:** [Discord](https://discord.gg/4jtUT4HGaC)
+**Site:** [ricgameplays.com.br](https://ricgameplays.com.br) · **Lives:** [Twitch](https://twitch.tv/ric_gameplays) e [YouTube](https://youtube.com/@ric_lives), todos os dias às 19h · **Vídeos:** [@ric_gameplays](https://youtube.com/@ric_gameplays) · **Comunidade:** [Discord](https://discord.gg/4jtUT4HGaC)
 
 ## Objetivo
 

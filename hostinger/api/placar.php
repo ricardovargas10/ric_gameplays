@@ -1,5 +1,5 @@
 <?php
-// Placar do site (lives.temeron.com.br). O PC do Ric manda o placar aqui; o site lê daqui a cada poucos segundos.
+// Placar do site (ricgameplays.com.br). O PC do Ric manda o placar aqui; o site lê daqui a cada poucos segundos.
 // Ler é público. Gravar só com a chave secreta no cabeçalho X-Chave (o arquivo config.php guarda só o resumo dela).
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');

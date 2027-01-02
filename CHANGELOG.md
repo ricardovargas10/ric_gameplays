@@ -13,6 +13,15 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.0.2] - 2027-01-01
+
+### Alterado
+- **Endereço do site**: ricgameplays.com.br. O endereço antigo leva para o novo.
+- **Agenda**: os botões de salvar no celular usam o endereço novo.
+
+### Removido
+- Configurador, telão antigo e links feitos para o OBS.
+
 ## [3.0.1] - 2026-12-29
 
 ### Alterado

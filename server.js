@@ -29,7 +29,7 @@ conta.notion = conta.notion || { databaseId: DATABASE_PADRAO };
 conta.steamManual = conta.steamManual || {};
 // site na Hostinger: a chave fica em data/hostinger.json e nunca sai do PC; o site só guarda o resumo (hash) dela
 const hostinger = ler("hostinger.json", {});
-hostinger.url = hostinger.url || "https://lives.temeron.com.br/api/placar.php";
+hostinger.url = hostinger.url || "https://ricgameplays.com.br/api/placar.php";
 if (!hostinger.chave) { hostinger.chave = crypto.randomBytes(32).toString("hex"); gravarAgora("hostinger.json", hostinger); }
 const salvarConta = () => gravarAgora("conta.json", conta);
 const publicadorHostinger = criarPublicador(() => hostinger);
@@ -446,7 +446,7 @@ async function completarIgdb() {
 
 /* ---------- servidor ---------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
-const PAGINAS = { "/": "index.html", "/agenda": "agenda.html", "/votacao": "votacao.html", "/series": "votacao.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/telao-antigo": "telao-antigo.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/cinema": "cinema.html", "/privacidade": "privacidade.html", "/termos": "termos.html" };
+const PAGINAS = { "/": "index.html", "/agenda": "agenda.html", "/votacao": "votacao.html", "/series": "votacao.html", "/jogos": "jogos.html", "/frequentes": "frequentes.html", "/biblioteca": "biblioteca.html", "/telao": "telao.html", "/videos": "videos.html", "/links": "links.html", "/sobre": "sobre.html", "/apoie": "apoie.html", "/anuncie": "anuncie.html", "/cinema": "cinema.html", "/privacidade": "privacidade.html", "/termos": "termos.html" };
 
 function json(res, codigo, dados) {
   res.writeHead(codigo, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -561,7 +561,6 @@ function estadoAdmin() {
     notion: { configurado: !!conta.notion.token, databaseId: conta.notion.databaseId || DATABASE_PADRAO, ...fonte },
     hostinger: { url: hostinger.url, chaveHash: crypto.createHash("sha256").update(hostinger.chave).digest("hex"), ...publicadorHostinger.status() },
     numeros: { instagram: numeros.instagram, twitch: resumoTwitch() },
-    links: { site: BASE + "/", telao: BASE + "/telao", telaoEntre: BASE + "/telao?lista=entre" },
     steam: jogos.filter(j => j.opcao || j.entreLives).map(j => ({ id: j.id, nome: j.nome, appId: steamInfo[j.id]?.appId || null, nomeSteam: steamInfo[j.id]?.nomeSteam || null, manual: conta.steamManual[j.id] || null }))
   };
 }

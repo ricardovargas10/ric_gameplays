@@ -1,4 +1,4 @@
-// Publica uma versão do site na Hostinger (lives.temeron.com.br) e cria a Release no GitHub.
+// Publica uma versão do site na Hostinger (ricgameplays.com.br) e cria a Release no GitHub.
 //
 // Uso:
 //   node publicar-site.js --simular        confere tudo e mostra as notas; não publica nada

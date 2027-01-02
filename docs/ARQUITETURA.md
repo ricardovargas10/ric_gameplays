@@ -186,4 +186,4 @@ Instagram, WhatsApp, Spotify, LivePix, Cinefy, X e Threads aparecem como links. 
 
 ## Arquivos de versões anteriores
 
-Continuam no projeto e não fazem parte do site atual: `public/telao-antigo.html`, `public/css/site.css`, `public/js/home.js`, `public/js/inicio.js`, `public/js/rodape.js` e `configurar-obs.*`.
+Continuam no projeto e não fazem parte do site atual: `public/css/site.css`, `public/js/home.js`, `public/js/inicio.js` e `public/js/rodape.js`.

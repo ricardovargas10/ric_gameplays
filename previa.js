@@ -48,14 +48,14 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" }); res.end('{"aoVivo":true,"url":"https://twitch.tv/ric_gameplays"}'); return;
   }
   if (url.pathname.startsWith("/capas-filmes/")) { // capas do cinema: as que estão no site
-    try { const r = await fetch("https://lives.temeron.com.br" + url.pathname); res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "image/jpeg" }); res.end(Buffer.from(await r.arrayBuffer())); } catch { res.writeHead(502); res.end(); }
+    try { const r = await fetch("https://ricgameplays.com.br" + url.pathname); res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "image/jpeg" }); res.end(Buffer.from(await r.arrayBuffer())); } catch { res.writeHead(502); res.end(); }
     return;
   }
-  if (url.pathname === "/api/live.php" || url.pathname === "/api/numeros.php") { try { res.writeHead(200, { "Content-Type": "application/json" }); res.end(await (await fetch("https://lives.temeron.com.br" + url.pathname)).text()); } catch { res.writeHead(502); res.end("{}"); } return; }
+  if (url.pathname === "/api/live.php" || url.pathname === "/api/numeros.php") { try { res.writeHead(200, { "Content-Type": "application/json" }); res.end(await (await fetch("https://ricgameplays.com.br" + url.pathname)).text()); } catch { res.writeHead(502); res.end("{}"); } return; }
   if (url.pathname === "/api/agenda.php") { // com ?exemplo no endereço da página, usa a agenda de teste
     try {
       const ics = /\?exemplo/.test(req.headers.referer || "") ? fs.readFileSync(path.join(RAIZ, "../testes/agenda-exemplo.ics"), "utf8")
-        : await (await fetch("https://lives.temeron.com.br/api/agenda.php")).text(); // a agenda publicada
+        : await (await fetch("https://ricgameplays.com.br/api/agenda.php")).text(); // a agenda publicada
       res.writeHead(200, { "Content-Type": "text/calendar; charset=utf-8" }); res.end(ics);
     } catch { res.writeHead(502); res.end(); }
     return;
@@ -72,7 +72,7 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === "/api/placar.php") { // o placar publicado, guardado por 2 s para várias abas abertas
     try {
-      if (!placar || Date.now() - placar.t > 2000) placar = { t: Date.now(), dados: fetch("https://lives.temeron.com.br/api/placar.php?t=" + Date.now()).then(r => r.text()) };
+      if (!placar || Date.now() - placar.t > 2000) placar = { t: Date.now(), dados: fetch("https://ricgameplays.com.br/api/placar.php?t=" + Date.now()).then(r => r.text()) };
       let d = await placar.dados;
       if (/[?&]semjogo/.test(req.headers.referer || "")) { const x = JSON.parse(d); if (x.placar) x.placar.jogandoAgora = []; d = JSON.stringify(x); } // ?semjogo mostra a Início sem jogo longo em andamento
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(d);
@@ -89,7 +89,7 @@ http.createServer(async (req, res) => {
       let visto = 0;
       const buscar = async () => {
         try {
-          const d = await (await fetch("https://lives.temeron.com.br/api/placar.php?t=" + Date.now())).json();
+          const d = await (await fetch("https://ricgameplays.com.br/api/placar.php?t=" + Date.now())).json();
           if (d.atualizado !== visto && d.placar) { visto = d.atualizado; res.write(`event: estado\ndata: ${JSON.stringify({ ...d.placar, atualizado: d.atualizado, biblioteca: d.biblioteca || [] })}\n\n`); }
         } catch {}
       };

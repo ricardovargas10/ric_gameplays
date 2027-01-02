@@ -69,7 +69,7 @@ node publicar-site.js                  # pergunta e publica
 node publicar-site.js --voltar 2.1.2   # coloca no ar uma versão anterior
 ```
 
-A publicação para antes de qualquer envio se um teste falhar, se houver mudança sem salvar ou se o número da versão estiver errado. A versão no ar pode ser conferida em [`/versao.json`](https://lives.temeron.com.br/versao.json).
+A publicação para antes de qualquer envio se um teste falhar, se houver mudança sem salvar ou se o número da versão estiver errado. A versão no ar pode ser conferida em [`/versao.json`](https://ricgameplays.com.br/versao.json).
 
 O projeto usa só Release. Não existe Pre-release.
 
