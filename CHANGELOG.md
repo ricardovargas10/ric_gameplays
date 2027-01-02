@@ -13,6 +13,13 @@ Toda publicação é uma **Release**. Não existe Pre-release: o que ainda está
 
 ## [Ainda não lançado]
 
+## [3.1.1] - 2027-01-02
+
+### Alterado
+- **Links**: os textos dos botões começam todos na mesma linha, ao lado do ícone, com uma seta no fim. O botão do tema fica no topo da página.
+- **Links**: o símbolo do YouTube aparece antes do @ do último vídeo, e o da Twitch quando há live no ar.
+- **Links**: os canais se chamam YouTube Lives, YouTube Gameplays e YouTube Vlogs.
+
 ## [3.1.0] - 2027-01-02
 
 ### Adicionado
