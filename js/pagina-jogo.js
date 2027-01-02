@@ -5,7 +5,7 @@ import { buscarAgenda, proximaDoJogo } from "./agenda.js";
 import { CANAL, esc, slug } from "./componentes.js";
 import { videos, playlists, playlistsDoJogo, urlPlaylist, urlUltimo, SERVIDORES_HYTALE } from "./util.js";
 import { historia, situacao, estado } from "./textos-jogos.js";
-import { cena, nomeDe, cartaoJogo, pontosEpisodios, pontosVotos, etapas, etapaDe, textoVoto, plural, cartaoVideo, aoMudar } from "./pecas.js";
+import { pintarCena, nomeDe, cartaoJogo, pontosEpisodios, pontosVotos, etapas, etapaDe, textoVoto, plural, cartaoVideo, aoMudar } from "./pecas.js";
 
 const $ = id => document.getElementById(id);
 const alvo = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop() || "");
@@ -27,7 +27,7 @@ function desenhar() {
   $("nome").innerHTML = $("caminho").innerHTML = nomeDe(j);
   $("rotulo").textContent = rotulo;
   $("situacao").textContent = texto;
-  if (!$("cena").dataset.pronta) { $("cena").innerHTML = cena(j); $("cena").dataset.pronta = 1; }
+  if (!$("cena").dataset.pronta) { pintarCena($("cena"), j); $("cena").dataset.pronta = 1; }
   const disputa = ordenar(todos.filter(x => x.opcao && x.ordemMeta == null));
   $("contagem").innerHTML = naVotacao ? pontosVotos(j.votos, j.metaVotos, "pontos--resumo") + `<p class="mut">${textoVoto(j, disputa[0]?.id === j.id)}. O jogo que alcançar ${j.metaVotos} votos garante lugar nas próximas lives.</p>`
     : p ? pontosEpisodios(p.quantos) + `<p class="mut">${plural(p.quantos, "episódio publicado", "episódios publicados")}${p.ano ? " em " + p.ano : ""}</p>` : "";

@@ -5,7 +5,7 @@ import { CANAL, esc } from "./componentes.js";
 import { antesDeReordenar } from "./animacoes.js";
 import { Roleta } from "./roleta.js";
 import { historia } from "./textos-jogos.js";
-import { thumb, nomeDe, linkDe, pontosVotos, textoVoto } from "./pecas.js";
+import { cena, nomeDe, linkDe, pontosVotos, textoVoto } from "./pecas.js";
 
 /* as primeiras frases, sem cortar no meio */
 function resumo(texto, limite = 190) {
@@ -23,7 +23,7 @@ export function criarOpcoes(box, tipo) {
     const el = document.createElement("article"), trailer = idTrailer(j.trailer), jogo = tipo === "Jogo";
     el.className = "opcao";
     el.innerHTML = `
-      ${trailer ? `<button type="button" class="cena" aria-label="Assista ao trailer de ${esc(j.nome)}">${thumb(j)}<span class="toca toca--menor"></span></button>` : `<${jogo ? `a href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}"` : "div"} class="cena">${thumb(j)}</${jogo ? "a" : "div"}>`}
+      ${trailer ? `<button type="button" class="cena" aria-label="Assista ao trailer de ${esc(j.nome)}">${cena(j)}<span class="toca toca--menor"></span></button>` : `<${jogo ? `a href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}"` : "div"} class="cena">${cena(j)}</${jogo ? "a" : "div"}>`}
       <div class="opcao-texto">
         <div class="opcao-nome"><h3 class="n">${nomeDe(j)}</h3><p class="mut s">${esc((jogo ? (j.generos || []).slice(0, 2) : [j.ano, j.duracaoTexto, j.generos?.[0]]).filter(Boolean).join(", "))}</p></div>
         <p>${esc(jogo ? historia(j) : resumo(j.sinopse))}</p>

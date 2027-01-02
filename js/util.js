@@ -75,6 +75,7 @@ document.addEventListener("error", e => {
   const [proxima, ...resto] = (img.dataset.reserva || "").split("|");
   if (!proxima) return img.remove();
   if (resto.length) img.dataset.reserva = resto.join("|"); else delete img.dataset.reserva;
+  img.removeAttribute("srcset"); // o srcset vale mais que o src
   img.src = proxima;
 }, true);
 

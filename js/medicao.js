@@ -10,7 +10,8 @@ const teste = new URLSearchParams(location.search).has("testeCookies"); // para 
 let escolha = null;
 try { escolha = localStorage.getItem(CHAVE); } catch {}
 
-if (!local && !telao) {
+const quandoAbrir = fn => (document.prerendering ? document.addEventListener("prerenderingchange", fn, { once: true }) : fn()); // página adiantada só conta quando a pessoa entra nela
+if (!local && !telao) quandoAbrir(() => {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   gtag("consent", "default", {
@@ -25,7 +26,7 @@ if (!local && !telao) {
     s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
     document.head.appendChild(s);
   }
-}
+});
 
 function decidir(sim) {
   try { localStorage.setItem(CHAVE, sim ? "sim" : "nao"); } catch {}

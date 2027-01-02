@@ -10,14 +10,16 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-600.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/ponto.css">
-<script type="module" src="/js/componentes.js"></script>
+<link rel="modulepreload" href="/js/animacoes.js">
+<link rel="modulepreload" href="/js/medicao.js">
+<script type="module" blocking="render" src="/js/componentes.js"></script>
 </head>
 <body>
 <ric-topo pagina="inicio"></ric-topo>
 
 <main>
 <section class="abre"><div class="w">
-    <h1 class="xl">Lives <img class="capsula" src="/img/ric-frase.jpg" alt=""> todos os dias às&nbsp;19h, na&nbsp;<a href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener"><span class="marca marca--twitch"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2 2 6.5V20h5v3h3.5l3-3H19l3-3V2H4Zm16 12-2.5 2.5h-5L10 19v-2.5H6V4h14v10Zm-7-7h2v5h-2V7Zm-5 0h2v5H8V7Z"/></svg></span> Twitch</a> e&nbsp;<a href="https://youtube.com/@ric_lives" target="_blank" rel="noopener"><span class="marca marca--youtube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8C22 15.3 22 12 22 12ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg></span> YouTube</a></h1>
+    <h1 class="xl">Lives <img class="capsula" src="/img/ric-frase.webp" alt=""> todos os dias às&nbsp;19h, na&nbsp;<a href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener"><span class="marca marca--twitch"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2 2 6.5V20h5v3h3.5l3-3H19l3-3V2H4Zm16 12-2.5 2.5h-5L10 19v-2.5H6V4h14v10Zm-7-7h2v5h-2V7Zm-5 0h2v5H8V7Z"/></svg></span> Twitch</a> e&nbsp;<a href="https://youtube.com/@ric_lives" target="_blank" rel="noopener"><span class="marca marca--youtube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8C22 15.3 22 12 22 12ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg></span> YouTube</a></h1>
     <!-- com a live no ar, o primeiro botão vira "Assista à live agora" -->
     <div class="botoes"><a class="botao botao--principal" id="principal" href="https://twitch.tv/ric_gameplays" target="_blank" rel="noopener">Me siga na Twitch</a><a class="botao" href="/agenda">Veja a agenda</a></div>
   </div></section>

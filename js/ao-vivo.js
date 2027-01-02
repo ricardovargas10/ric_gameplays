@@ -48,15 +48,22 @@ async function conectarPublico({ aoEstado, aoVoto, todas }) {
   }
 
   let visto = null, primeira = true;
+  function receber(d) {
+    if (!d?.atualizado || d.atualizado === visto) return;
+    visto = d.atualizado;
+    if (d.biblioteca) aplicar("biblioteca", d.biblioteca, primeira);
+    if (d.placar) aplicar("placar", { ...d.placar, atualizado: d.atualizado }, primeira);
+  }
+  // a cópia guardada nesta visita aparece na hora; a nova chega em seguida
+  try { receber(JSON.parse(sessionStorage.getItem("ric-placar"))); } catch {}
   async function buscar() {
     try {
       const r = await fetch("/api/placar.php?t=" + Date.now(), { cache: "no-store" });
-      const d = r.ok ? await r.json() : null;
-      if (d?.atualizado && d.atualizado !== visto) {
-        visto = d.atualizado;
-        if (d.biblioteca) aplicar("biblioteca", d.biblioteca, primeira);
-        if (d.placar) aplicar("placar", { ...d.placar, atualizado: d.atualizado }, primeira);
+      const texto = r.ok ? await r.text() : "";
+      if (texto) {
+        receber(JSON.parse(texto));
         primeira = false;
+        try { sessionStorage.setItem("ric-placar", texto); } catch {}
       }
     } catch {} // sem internet: tenta de novo na próxima volta
     setTimeout(buscar, document.hidden ? 15000 : 3000);

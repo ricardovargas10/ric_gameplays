@@ -10,6 +10,9 @@ RewriteRule ^jogos/[a-z0-9-]+/?$ jogo.html [L]
 RewriteRule ^frequentes/?$ /jogos#frequentes [R=301,NE,L]
 # a votação dos jogos morava em /series
 RewriteRule ^series/?$ /votacao [R=301,L]
+# capa de filme em versão leve: criada na primeira visita
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^capas-filmes/([a-f0-9-]+\.(?:jpg|png|webp|gif))-p\.webp$ api/capa-leve.php?nome=$1 [L]
 # endereços sem .html: /votacao abre votacao.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

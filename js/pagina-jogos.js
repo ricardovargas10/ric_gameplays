@@ -2,7 +2,7 @@
 import { conectar, ordenar, posicoes } from "./ao-vivo.js";
 import { playlists, playlistsDoJogo, urlPlaylist, SERVIDORES_HYTALE } from "./util.js";
 import { CANAL, esc } from "./componentes.js";
-import { thumb, nomeDe, linkDe, cartaoJogo, pontosEpisodios, etapas, etapaDe, textoVoto, plural, aoMudar } from "./pecas.js";
+import { cena, nomeDe, linkDe, cartaoJogo, pontosEpisodios, etapas, etapaDe, textoVoto, plural, aoMudar } from "./pecas.js";
 import { situacao } from "./textos-jogos.js";
 
 const $ = id => document.getElementById(id);
@@ -12,7 +12,7 @@ const episodios = j => { const p = eps(j); return p ? plural(p.quantos, "episód
 
 function cartaoJogando(j) {
   const p = eps(j), [, texto] = situacao(j, p);
-  return `<article class="cartao"><a class="cena" href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}">${thumb(j)}</a><div class="dentro"><h3 class="n">${nomeDe(j)}</h3><p class="mut">${esc(texto)}</p>${p ? pontosEpisodios(p.quantos) : ""}<div class="botoes"><a class="botao botao--escuro" href="${esc(p ? urlPlaylist(p) : CANAL.twitch)}" target="_blank" rel="noopener">${p ? "Assista aos episódios" : "Assista na Twitch"}</a><a class="botao" href="${linkDe(j)}">Conheça o jogo</a></div></div></article>`;
+  return `<article class="cartao"><a class="cena" href="${linkDe(j)}" aria-label="Conheça o jogo ${esc(j.nome)}">${cena(j)}</a><div class="dentro"><h3 class="n">${nomeDe(j)}</h3><p class="mut">${esc(texto)}</p>${p ? pontosEpisodios(p.quantos) : ""}<div class="botoes"><a class="botao botao--escuro" href="${esc(p ? urlPlaylist(p) : CANAL.twitch)}" target="_blank" rel="noopener">${p ? "Assista aos episódios" : "Assista na Twitch"}</a><a class="botao" href="${linkDe(j)}">Conheça o jogo</a></div></div></article>`;
 }
 function desenhar() {
   if (!estado) return;

@@ -58,7 +58,7 @@ button { cursor: pointer; text-align: left; }
 .liga:hover { text-decoration-color: var(--red); }
 
 /* ---------- botão ---------- */
-.botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s, transform .2s var(--anda); }
 .botao:hover { background: var(--ink); color: var(--bg); box-shadow: none; }
 .botao--principal { background: var(--red); color: var(--on); box-shadow: none; }
 .botao--principal:hover { background: var(--red-2); color: var(--on); }
@@ -118,7 +118,8 @@ a.cartao .n { transition: color .2s; } a.cartao:hover .n { color: var(--red); }
 
 /* ---------- imagem ---------- */
 .cena { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; background: var(--fill); width: 100%; }
-.cena img, .cena iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; transition: transform .8s var(--anda); }
+.cena img, .cena iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; transition: transform .8s var(--anda), opacity .45s ease; }
+.camada { position: absolute; inset: 0; background: var(--fill) center / cover; } .camada[style] .so-nome { display: none; }
 a.cena:hover img, a:hover > .cena img, button.cena:hover img { transform: scale(1.03); }
 .cena--solta { border-radius: var(--r); border: 1px solid var(--line); }
 .cena .so-nome { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; background: var(--ink); color: var(--bg); }
@@ -145,7 +146,7 @@ a:hover > .cena .toca, .cena:hover .toca { transform: scale(1.1); }
 .capsula { display: inline-block; height: .8em; width: 1.6em; border-radius: 99em; object-fit: cover; vertical-align: -.07em; background: var(--red); }
 .marca { display: inline-block; position: relative; height: .8em; width: .8em; border-radius: .22em; vertical-align: -.07em; color: #FFF; margin-right: -.04em; }
 .marca svg { position: absolute; inset: 0; margin: auto; width: .5em; height: .5em; } .marca--twitch { background: #9146FF; } .marca--youtube { background: #F03; }
-.xl a { white-space: nowrap; transition: color .2s; } .xl a:hover { color: var(--red); }
+.xl a { white-space: nowrap; transition: color .2s; } .xl a:hover { color: var(--red); } .xl a[href*="twitch"]:hover { color: #9146FF; }
 /* jogo em andamento: os nomes no título trocam a imagem */
 .frase button { color: var(--ghost); letter-spacing: inherit; transition: color .2s; } .frase button:hover, .frase [aria-pressed="true"] { color: var(--ink); }
 .jogando .cena { aspect-ratio: 2.3; border-radius: var(--r); margin: clamp(22px, 2.4vw, 34px) 0 22px; }
@@ -295,7 +296,23 @@ a:hover > .cena .toca, .cena:hover .toca { transform: scale(1.1); }
 
 /* ---------- movimento (js/animacoes.js liga a classe .animado) ---------- */
 .animado .revelar { opacity: 0; transform: translateY(18px); transition: opacity .6s ease var(--atraso, 0ms), transform .8s var(--anda) var(--atraso, 0ms), border-color .2s; } .animado .revelar.revelado { opacity: 1; transform: none; }
-img.carregando { opacity: 0; }
+img.carregando { opacity: 0; } .mini img { transition: opacity .45s ease; }
+/* botão responde ao toque */
+.botao:active, .abas > *:active { transform: scale(.96); }
+/* live no ar: o ponto do botão pulsa */
+.no-ar::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: no-ar 1.6s ease-out infinite; }
+@keyframes no-ar { from { box-shadow: 0 0 0 0 currentColor; } 70%, to { box-shadow: 0 0 0 9px transparent; } }
+/* abertura da Início: a foto e os símbolos entram depois do título */
+.animado .xl .capsula, .animado .xl .marca { animation: entra .6s var(--anda) .15s backwards; } .animado .xl a:nth-of-type(2) .marca { animation-delay: .27s; }
+@keyframes entra { from { transform: scale(.4); opacity: 0; } }
+/* de uma página para outra: o topo fica parado, a marca do menu desliza e a imagem do jogo cresce */
+@view-transition { navigation: auto; }
+ric-topo { view-transition-name: topo; } .menu-baixo { view-transition-name: menu-baixo; }
+.menu a[aria-current]::after { view-transition-name: marca-menu; } .menu-baixo a[aria-current] { view-transition-name: marca-menu-baixo; }
+.jogo-topo .cena { view-transition-name: jogo; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+::view-transition-group(jogo), ::view-transition-group(marca-menu), ::view-transition-group(marca-menu-baixo) { animation-duration: .42s; animation-timing-function: var(--anda); }
+::view-transition-old(jogo), ::view-transition-new(jogo) { height: 100%; object-fit: cover; }
 
 /* ---------- telas menores ---------- */
 @media (max-width: 1080px) {
@@ -335,4 +352,4 @@ img.carregando { opacity: 0; }
 }
 @media (max-width: 480px) { .menu-baixo a { padding: 10px 11px; font-size: 15px; } }
 @media (max-width: 380px) { .menu-baixo a { padding: 10px 8px; font-size: 14px; } .link { gap: 12px; padding-right: 20px; } .link-textos span { font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
